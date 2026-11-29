@@ -241,7 +241,6 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
-        item { app.discair.ui.discover.ArtistRadioActions(pathsMbid) }
         val allSongs = sections.topSongs.items
         val songs = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)
         if (songs.isNotEmpty()) {
@@ -375,6 +374,9 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                     }
                 }
             }
+        }
+        if (!pathsMbid.isNullOrBlank()) {
+            item { app.discair.ui.discover.ArtistRadioActions(pathsMbid) }
         }
     }
     if (showPhotoPicker) ArtistPhotoPickerSheet(
