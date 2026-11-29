@@ -142,7 +142,6 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
                 }
             }
         }
-        item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item {
@@ -193,6 +192,9 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
                     itemsIndexed(d.similar, key = { i, it -> "$i|${it.name}" }) { _, a -> CoverStackArtistChip(a.name, a.artworkUrl, { open.artist(a.name, a.key, a.id, a.mbid) }) }
                 }
             }
+        }
+        if (!d.radioMbid.isNullOrBlank()) {
+            item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }
         }
     }
 }

@@ -252,7 +252,6 @@ internal fun BentoArtistContent(
         }
 
         // Top songs tile
-        item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item(key = "top-songs") {
@@ -406,6 +405,9 @@ internal fun BentoArtistContent(
                     }
                 }
             }
+        }
+        if (!d.radioMbid.isNullOrBlank()) {
+            item(key = "mixes") { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }
         }
     }
 }
