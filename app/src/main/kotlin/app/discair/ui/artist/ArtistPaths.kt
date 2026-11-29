@@ -144,11 +144,16 @@ private fun PathList(
     onKind: (PathKind) -> Unit, onStep: (Int) -> Unit, onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
+        val bodyStyle = when {
+            app.discair.ui.common.isGallery() -> app.discair.ui.common.GalleryType.small()
+            app.discair.ui.common.isBento() -> app.discair.ui.common.BentoType.body()
+            else -> MaterialTheme.typography.bodyMedium
+        }
         TrailHeader(artistName, { ArtistPhoto(artistName, null, Modifier.size(TrailSizes.HeaderPicture), circle = !app.discair.ui.common.isIndex(), rect = app.discair.ui.common.isIndex()) }, Modifier.padding(horizontal = 16.dp))
         TrailTabs(PathKind.entries.map { it.label }, PathKind.entries.indexOf(kind), { onKind(PathKind.entries[it]) })
         Text(
             kindDescription(kind, artistName, (state as? Load.Ready)?.value?.startType.orEmpty()),
-            style = if (app.discair.ui.common.isGallery()) app.discair.ui.common.GalleryType.small() else MaterialTheme.typography.bodyMedium,
+            style = bodyStyle,
             color = Ink.TextMuted,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         )
@@ -177,7 +182,7 @@ private fun PathList(
                     }
                     PathsView.Empty -> Text(
                         "No ${kind.label.lowercase()} path from $artistName yet. A path appears only when every step has evidence.",
-                        style = if (app.discair.ui.common.isGallery()) app.discair.ui.common.GalleryType.small() else MaterialTheme.typography.bodyMedium, color = Ink.TextMuted, modifier = Modifier.padding(horizontal = 16.dp),
+                        style = bodyStyle, color = Ink.TextMuted, modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
             }

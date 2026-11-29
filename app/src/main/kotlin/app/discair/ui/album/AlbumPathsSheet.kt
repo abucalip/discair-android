@@ -149,10 +149,20 @@ private fun AlbumPathList(
     onTab: (AlbumTab) -> Unit, onStep: (Int) -> Unit, onRetry: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        TrailHeader(albumName, { PathAlbumCover(artistName, albumName, Modifier.size(TrailSizes.HeaderPicture).clip(RoundedCornerShape(if (app.discair.ui.common.isIndex()) 0.dp else 4.dp))) }, Modifier.padding(horizontal = 16.dp))
+        val coverRadius = when {
+            app.discair.ui.common.isIndex() -> 0.dp
+            app.discair.ui.common.isBento() -> 10.dp
+            else -> 4.dp
+        }
+        val bodyStyle = when {
+            app.discair.ui.common.isGallery() -> app.discair.ui.common.GalleryType.small()
+            app.discair.ui.common.isBento() -> app.discair.ui.common.BentoType.body()
+            else -> MaterialTheme.typography.bodyMedium
+        }
+        TrailHeader(albumName, { PathAlbumCover(artistName, albumName, Modifier.size(TrailSizes.HeaderPicture).clip(RoundedCornerShape(coverRadius))) }, Modifier.padding(horizontal = 16.dp))
         TrailTabs(tabs.map { it.label }, tabs.indexOf(tab), { onTab(tabs[it]) })
         Text(
-            albumTabDescription(tab, albumName, seeds), style = if (app.discair.ui.common.isGallery()) app.discair.ui.common.GalleryType.small() else MaterialTheme.typography.bodyMedium, color = Ink.TextMuted,
+            albumTabDescription(tab, albumName, seeds), style = bodyStyle, color = Ink.TextMuted,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         )
         Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -173,7 +183,7 @@ private fun AlbumPathList(
                     val answer = state.value
                     if (answer.steps.isEmpty()) {
                         Text(
-                            answer.empty ?: albumPathsEmpty(tab, albumName), style = if (app.discair.ui.common.isGallery()) app.discair.ui.common.GalleryType.small() else MaterialTheme.typography.bodyMedium, color = Ink.TextMuted,
+                            answer.empty ?: albumPathsEmpty(tab, albumName), style = bodyStyle, color = Ink.TextMuted,
                             modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     } else {
