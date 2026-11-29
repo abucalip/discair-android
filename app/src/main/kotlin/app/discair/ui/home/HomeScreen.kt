@@ -96,9 +96,6 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
     val taste = rememberLoad("dashboard_taste") { repo.taste() }
     val insights = rememberLoad("dashboard_insights") { repo.insights(20) }
     val layout = app.discair.ui.theme.currentLayout()
-    val sheetStack = layout == app.discair.ui.theme.Layout.SheetStack
-    // Sticker Wall: the picks are a wall of tilted, stickered tiles; it keeps that form inside module 3.
-    val stickerWall = layout == app.discair.ui.theme.Layout.StickerWall
     val gone = remember { mutableStateListOf<String>() }
     val feedback = rememberPickFeedback { pick -> gone += pick.artist + "/" + pick.album }
     val pickList = (picks.state as? Load.Ready)?.value.orEmpty().filter { (it.artist + "/" + it.album) !in gone }
@@ -193,13 +190,11 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
                     is Load.Failed -> Inline(state.failure.message, data.retryPicks)
                     is Load.Ready ->
                         if (data.picks.isEmpty()) Muted("Nothing recommended right now.")
-                        else if (stickerWall) StickerPicksWall(data.picks.take(app.discair.ui.common.StickerWallRules.WALL_TILES), open)
                         else TodaysPick(data.picks, open, feedback)
                 }
             }
             DashModule.Arrivals ->
-                if (sheetStack) SheetRequestsSection(open)
-                else if (data.arrivals.isNotEmpty()) Box(Modifier.padding(horizontal = if (wide) 0.dp else 16.dp)) { ArrivalsModule(data.arrivals, open, onDownloads) }
+                if (data.arrivals.isNotEmpty()) Box(Modifier.padding(horizontal = if (wide) 0.dp else 16.dp)) { ArrivalsModule(data.arrivals, open, onDownloads) }
             DashModule.Taste -> if (!data.tasteFailed || data.tasteProfiles != null) {
                 Box(Modifier.padding(horizontal = if (wide) 0.dp else 16.dp)) { TasteModule(data.tasteProfiles, data.tasteLoaded) }
             }

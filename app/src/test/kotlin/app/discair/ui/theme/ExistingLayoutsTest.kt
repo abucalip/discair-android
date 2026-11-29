@@ -12,22 +12,14 @@ import org.junit.Test
 class ExistingLayoutsTest {
     private val standard = setOf(
         "night", "sand", "paper", "mist", "sage", "blush", "amoled", "forest", "ocean", "ember", "graphite", "contrast",
-        "brutlavender", "brutmint", "brutlemon", "brutcream", "brutsky", "brutposter", "brutink", "brutmidnight",
     )
     private val layouts = mapOf(
-        "tapelime" to Layout.TapeDeck, "tapecobalt" to Layout.TapeDeck, "tapetangerine" to Layout.TapeDeck,
-        "sheetviolet" to Layout.SheetStack, "sheetacid" to Layout.SheetStack, "sheetdaylight" to Layout.SheetStack,
-        "stickerpeach" to Layout.StickerWall, "softbrut" to Layout.CoverStack,
+        "softbrut" to Layout.CoverStack,
     ) + standard.associateWith { Layout.Standard }
 
     /** radius, outline, shadow */
     private val shapes = mapOf(
-        "brutlavender" to Triple(6f, 2f, 4f), "brutmint" to Triple(6f, 2f, 4f), "brutlemon" to Triple(6f, 2f, 4f),
-        "brutcream" to Triple(16f, 3f, 5f), "brutsky" to Triple(18f, 2f, 3f), "brutposter" to Triple(0f, 4f, 8f),
-        "brutink" to Triple(6f, 2f, 4f), "brutmidnight" to Triple(12f, 2f, 4f),
-        "tapelime" to Triple(2f, 2f, 5f), "tapecobalt" to Triple(2f, 2f, 5f), "tapetangerine" to Triple(2f, 2f, 5f),
-        "sheetviolet" to Triple(14f, 2f, 4f), "sheetacid" to Triple(14f, 2f, 4f), "sheetdaylight" to Triple(14f, 2f, 4f),
-        "stickerpeach" to Triple(18f, 3f, 5f), "softbrut" to Triple(10f, 1.5f, 3f),
+        "softbrut" to Triple(10f, 1.5f, 3f),
     )
 
     @Test fun everyExistingPaletteKeepsItsLayout() {

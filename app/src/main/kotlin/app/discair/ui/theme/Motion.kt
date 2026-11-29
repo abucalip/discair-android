@@ -89,11 +89,9 @@ object MotionTokens {
 }
 
 object MotionRules {
-    /** The family a theme's layout uses. The Sticker Wall has no motion of its own in 7.4, so it takes the standard family. */
+    /** The family a theme's layout uses. */
     fun familyFor(layout: Layout): MotionFamily = when (layout) {
-        Layout.Standard, Layout.StickerWall, Layout.CoverStack, Layout.Flow, Layout.Gallery, Layout.Index, Layout.Bento -> MotionFamily.Standard
-        Layout.TapeDeck -> MotionFamily.Tape
-        Layout.SheetStack -> MotionFamily.Sheet
+        Layout.Standard, Layout.CoverStack, Layout.Flow, Layout.Gallery, Layout.Index, Layout.Bento -> MotionFamily.Standard
     }
 
     /** A token's duration for a family: the table value, Tape at 60%, and 0 when the phone reduces motion. */

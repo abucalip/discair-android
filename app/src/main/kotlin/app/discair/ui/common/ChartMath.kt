@@ -63,14 +63,8 @@ object ChartRules {
     const val METER_SEGMENT_DP = 8f
     const val STAGE_COUNT = 4
 
-    /** Day and Night: rounded 3 dp tops, a 2 dp accent line (Day fills under it at 8%, Night does not). Tape and Sheet follow 7.3. */
+    /** Day and Night: rounded 3 dp tops, a 2 dp accent line (Day fills under it at 8%, Night does not). */
     fun style(family: Family, layout: Layout, light: Boolean): ChartStyle = when {
-        layout == Layout.TapeDeck -> ChartStyle(
-            MarkShape.Outlined, 2f, area = true, steppedLine = true, meterColumns = true, barRadiusDp = 0f, segmentRadiusDp = 0f,
-        )
-        layout == Layout.SheetStack -> ChartStyle(
-            MarkShape.Outlined, 3f, area = false, steppedLine = false, meterColumns = false, barRadiusDp = 0f, segmentRadiusDp = 0f,
-        )
         layout == Layout.CoverStack -> ChartStyle(
             MarkShape.Outlined, 2f, area = true, steppedLine = false, meterColumns = false, barRadiusDp = 0f, segmentRadiusDp = 0f,
         )
