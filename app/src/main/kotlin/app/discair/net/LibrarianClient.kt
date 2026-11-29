@@ -117,6 +117,15 @@ class LibrarianClient(
         return get(Request.Builder().url(url).delete().build())
     }
 
+    /** DELETE [segments] with query parameters. Same one-time re-login on 401; an error status throws. */
+    fun delete(segments: List<String>, query: Map<String, String?>): String {
+        val url = baseUrl.toHttpUrl().newBuilder().apply {
+            segments.forEach { addPathSegment(it) }
+            query.forEach { (k, v) -> if (v != null) addQueryParameter(k, v) }
+        }.build()
+        return get(Request.Builder().url(url).delete().build())
+    }
+
     /** DELETE [segments] with a JSON body (the blocklist routes take the name in the body). Same re-login and error handling. */
     fun delete(segments: List<String>, json: String): String {
         val url = baseUrl.toHttpUrl().newBuilder().apply { segments.forEach { addPathSegment(it) } }.build()
