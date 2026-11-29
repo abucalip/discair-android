@@ -162,13 +162,6 @@ fun NowPlayingSheet(state: PlayerUiState, controller: PlayerController, lyrics: 
     var crossfadeOpen by remember { mutableStateOf(false) }
     var panel by remember { mutableStateOf(0) } // Soft Brut and Flow: 2 = the queue and 1 = the lyrics open as a sheet, like the equalizer and crossfade
     val container = (androidx.compose.ui.platform.LocalContext.current.applicationContext as app.discair.DiscairApplication).container
-    // Cassette Deck: no flip card; the queue sits under the player and a lyrics button swaps it for the lyrics (view 1 is lyrics, anything else the queue).
-    val tape = app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.TapeDeck
-    LaunchedEffect(tape) { if (tape && view == 2) { view = 0; lastView = 0 } }
-    // Sheet Stack: the lyrics strip is the Lyrics view, so lyrics load while the sheet is open; the queue button and the strip open a panel (2 = queue, 1 = lyrics).
-    val sheetStack = app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.SheetStack
-    // Sticker Wall: a poster with a round transport; the queue and lyrics open from two pill buttons (view 2 = queue, 1 = lyrics).
-    val sticker = app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.StickerWall
     // Soft Brut: its own top bar and views, in CoverStackNowPlaying.kt; the queue and the lyrics are views 2 and 1 as for every theme.
     val coverStack = app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.CoverStack
     // Flow: its own top bar and player in FlowNowPlaying.kt; the queue and the lyrics open as a sheet, as on Soft Brut.
@@ -189,7 +182,7 @@ fun NowPlayingSheet(state: PlayerUiState, controller: PlayerController, lyrics: 
     val lyricsState by lyrics.state.collectAsState()
     val songId = state.current?.songId
     val nextId = state.queue.nextIndex()?.let { state.queue.items.getOrNull(it)?.songId }?.takeIf { it != songId }
-    val lyricsOpen = view == 1 || (coverStack && panel == 1) || flip.value > 0.5f || sheetStack || settings.showLyricLine // the line under the title needs them while the sheet is open
+    val lyricsOpen = view == 1 || (coverStack && panel == 1) || flip.value > 0.5f || settings.showLyricLine // the line under the title needs them while the sheet is open
     // Fetch only while the Lyrics view is open for the song that is playing; close stops everything.
     LaunchedEffect(lyricsOpen, songId, nextId) {
         if (lyricsOpen && songId != null) lyrics.open(songId, nextId) else lyrics.close()
@@ -222,7 +215,7 @@ fun NowPlayingSheet(state: PlayerUiState, controller: PlayerController, lyrics: 
             showLyrics, showFacts,
             { showLyrics = !showLyrics; settings.showLyricLine = showLyrics }, { showFacts = !showFacts; settings.showFacts = showFacts },
         )
-        val blurred = canBlur && !sticker && !coverStack && !flow && !gallery && item.coverUrl.isNotBlank()
+        val blurred = canBlur && !coverStack && !flow && !gallery && item.coverUrl.isNotBlank()
         // The playing album's disc and session photos (docs/archive/completed/artwork.md, ideas 3 and 4); nothing extra while they load or when there are none.
         val artIndex = rememberAlbumArtIndex(item)
         val slides = remember(artIndex) { app.discair.model.slideshowImages(artIndex) }
@@ -286,15 +279,8 @@ fun NowPlayingSheet(state: PlayerUiState, controller: PlayerController, lyrics: 
             if (!coverStack && !flow) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 app.discair.ui.common.PlayerIconButton(onClick = onDismiss, Modifier.size(Target)) { Icon(PlayerIcons.Down, contentDescription = "Close now playing") }
                 Spacer(Modifier.weight(1f))
-                if (tape || sheetStack || sticker) {
-                    Text(
-                        "Now playing", style = MaterialTheme.typography.labelLarge.copy(fontFamily = app.discair.ui.theme.LocalFontPair.current.mono),
-                        modifier = Modifier.semantics { heading() },
-                    )
-                } else {
-                    // Three labelled views; the selected one is announced as selected and drawn raised (not colour alone).
-                    ViewIcons(view) { view = it; lastView = it }
-                }
+                // Three labelled views; the selected one is announced as selected and drawn raised (not colour alone).
+                ViewIcons(view) { view = it; lastView = it }
                 Spacer(Modifier.weight(1f))
                 if (blurred && slides.isNotEmpty()) {
                     // Photos behind the lyrics: on or off, kept on the phone.
@@ -359,41 +345,7 @@ fun NowPlayingSheet(state: PlayerUiState, controller: PlayerController, lyrics: 
                         }
                     },
                 )
-            } else if (sticker) StickerPlayer(
-                state, controller, view, onView = { view = it; lastView = it },
-                onSignIn = onSignIn, onEqualizer = { eqOpen = true }, onCrossfade = { crossfadeOpen = true },
-                onOpenArtist = onOpenArtist, onOpenAlbum = onOpenAlbum, onCoverColor = { tint = it },
-                lyricsPanel = {
-                    LyricsPanel(
-                        if (lyricsState.songIdOrNull() == songId) lyricsState else LyricsUiState.Idle,
-                        currentLine, songId.orEmpty(), onTryAgain = { if (songId != null) lyrics.retry(songId, nextId) },
-                        Modifier.fillMaxSize().padding(vertical = 8.dp),
-                    )
-                },
-            ) else if (sheetStack) SheetPlayer(
-                state, controller, view, onView = { view = it; lastView = it },
-                lyricsState = if (lyricsState.songIdOrNull() == songId) lyricsState else LyricsUiState.Idle, currentLine = currentLine,
-                onSignIn = onSignIn, onEqualizer = { eqOpen = true }, onCrossfade = { crossfadeOpen = true },
-                onOpenArtist = onOpenArtist, onOpenAlbum = onOpenAlbum, onCoverColor = { tint = it }, line = lineUi,
-                lyricsPanel = {
-                    LyricsPanel(
-                        if (lyricsState.songIdOrNull() == songId) lyricsState else LyricsUiState.Idle,
-                        currentLine, songId.orEmpty(), onTryAgain = { if (songId != null) lyrics.retry(songId, nextId) },
-                        Modifier.fillMaxSize().padding(vertical = 8.dp),
-                    )
-                },
-            ) else if (tape) TapePlayer(
-                state, controller, showLyrics = view == 1, onToggleLyrics = { view = app.discair.ui.common.TapeDeckRules.toggleLyrics(view); lastView = view },
-                onSignIn = onSignIn, onEqualizer = { eqOpen = true }, onCrossfade = { crossfadeOpen = true },
-                onOpenArtist = onOpenArtist, onOpenAlbum = onOpenAlbum, onCoverColor = { tint = it }, line = lineUi, disc = disc,
-                lyricsPanel = {
-                    LyricsPanel(
-                        if (lyricsState.songIdOrNull() == songId) lyricsState else LyricsUiState.Idle,
-                        currentLine, songId.orEmpty(), onTryAgain = { if (songId != null) lyrics.retry(songId, nextId) },
-                        Modifier.fillMaxSize().padding(vertical = 8.dp),
-                    )
-                },
-            ) else Player(
+            } else Player(
                 state, controller, onSignIn, { eqOpen = true }, { crossfadeOpen = true }, onOpenArtist, onOpenAlbum, lineUi,
                 card = {
                     DiscSleeve(disc, state.isPlaying) {
@@ -534,20 +486,6 @@ private fun Player(state: PlayerUiState, controller: PlayerController, onSignIn:
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight, 480.dp)
                 Box(Modifier.size(side)) { card() }
-            }
-        }
-        // Cassette Deck: "Track n of m" in the mono face beside a five-bar meter that follows the real playback state.
-        if (app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.TapeDeck) {
-            val label = app.discair.ui.common.TapeDeckRules.trackLabel(state.queue.index, state.queue.items.size)
-            val reduced = app.discair.ui.theme.rememberReducedMotion()
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (label.isNotEmpty()) {
-                    Text(label, style = MaterialTheme.typography.labelMedium.copy(fontFamily = app.discair.ui.theme.LocalFontPair.current.mono), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.size(16.dp))
-                }
-                app.discair.ui.common.TapeMeter(
-                    5, app.discair.ui.common.TapeDeckRules.meterMoves(state.isPlaying, state.buffering, reduced), MaterialTheme.colorScheme.onSurface, size = 20.dp,
-                )
             }
         }
         Text(

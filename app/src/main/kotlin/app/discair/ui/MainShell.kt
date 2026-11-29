@@ -456,9 +456,6 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
             else -> Modifier
         }
         Column(Modifier.align(Alignment.BottomCenter).onSizeChanged { islandPx = it.height }.then(dockMotion)) {
-            if (app.discair.ui.common.TapeDeckRules.miniPlayerShown(app.discair.ui.theme.LocalPalette.current.layout, playerState.current != null)) {
-                app.discair.ui.player.TapeMiniPlayer(playerState, player, onOpen = { if (playerState.visible) nowPlayingOpen = true })
-            }
             if (app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.CoverStack && playerState.current != null) {
                 app.discair.ui.player.CoverStackMiniPlayer(playerState, player, onOpen = { if (playerState.visible) nowPlayingOpen = true }, modifier = Modifier.padding(bottom = if (rail) 12.dp else 8.dp))
             }

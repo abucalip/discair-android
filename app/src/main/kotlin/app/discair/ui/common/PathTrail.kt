@@ -107,7 +107,7 @@ object TrailSizes {
 @Composable
 fun trailGround(): Color {
     val p = LocalPalette.current
-    return if (isFlow() || p.brutal) p.surface else BottomSheetDefaults.ContainerColor
+    return if (isFlow() || isBento() || p.brutal) p.surface else BottomSheetDefaults.ContainerColor
 }
 
 // ---------------------------------------------------------------- header and tabs
@@ -122,13 +122,20 @@ fun TrailHeader(name: String, picture: @Composable () -> Unit, modifier: Modifie
     ) {
         picture()
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            if (isGallery()) {
-                // Gallery: the catalogue eyebrow over the name in Fraunces italic.
-                GalleryEyebrow("Paths from")
-                Text(name, color = LocalPalette.current.text, style = GalleryType.workM, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            } else {
-                Eyebrow("Paths from")
-                Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            when {
+                isGallery() -> {
+                    // Gallery: the catalogue eyebrow over the name in Fraunces italic.
+                    GalleryEyebrow("Paths from")
+                    Text(name, color = LocalPalette.current.text, style = GalleryType.workM, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                isBento() -> {
+                    BentoEyebrow("Paths from")
+                    Text(name, color = LocalPalette.current.text, style = BentoType.tileTitle(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                else -> {
+                    Eyebrow("Paths from")
+                    Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -243,6 +250,15 @@ fun TrailLinkPill(link: TrailLink, modifier: Modifier = Modifier) {
         )
         return
     }
+    if (isBento()) {
+        val p = LocalPalette.current
+        Text(
+            text, style = BentoType.small(), color = p.text,
+            modifier = modifier.background(p.raised, pillShape()).padding(horizontal = 12.dp, vertical = 5.dp)
+                .semantics(mergeDescendants = true) { heading(); contentDescription = link.spoken },
+        )
+        return
+    }
     Text(
         text, style = MaterialTheme.typography.labelLarge, color = Ink.Text, // Ink.Text: muted text fails contrast on AccentDim in Night
         modifier = modifier.background(Ink.AccentDim, pillShape()).padding(horizontal = 12.dp, vertical = 4.dp)
@@ -282,7 +298,12 @@ fun <T> TrailList(
         }
         notes.forEach { note ->
             item {
-                Text(note, style = if (isGallery()) GalleryType.small() else MaterialTheme.typography.bodySmall, color = Ink.TextMuted, modifier = Modifier.padding(top = 16.dp))
+                val noteStyle = when {
+                    isGallery() -> GalleryType.small()
+                    isBento() -> BentoType.small()
+                    else -> MaterialTheme.typography.bodySmall
+                }
+                Text(note, style = noteStyle, color = Ink.TextMuted, modifier = Modifier.padding(top = 16.dp))
             }
         }
     }
@@ -332,9 +353,12 @@ fun TrailStepRow(
         picture()
         Column(Modifier.weight(1f)) {
             val g = isGallery()
+            val b = isBento()
             val p = LocalPalette.current
-            Text(title, color = if (g) p.text else Color.Unspecified, style = if (g) GalleryType.rowWork else MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (line.isNotBlank()) Text(line, style = if (g) GalleryType.small() else MaterialTheme.typography.bodyMedium, color = if (g) p.textMuted else Ink.TextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val titleStyle = when { g -> GalleryType.rowWork; b -> BentoType.rowTitle(); else -> MaterialTheme.typography.titleMedium }
+            val lineStyle = when { g -> GalleryType.small(); b -> BentoType.body(); else -> MaterialTheme.typography.bodyMedium }
+            Text(title, color = if (g || b) p.text else Color.Unspecified, style = titleStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (line.isNotBlank()) Text(line, style = lineStyle, color = if (g || b) p.textMuted else Ink.TextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Icon(ArtIcons.Down, contentDescription = null, tint = Ink.TextMuted, modifier = Modifier.size(TrailSizes.Chevron))
     }
@@ -355,11 +379,16 @@ fun TrailOpenStep(
     modifier: Modifier = Modifier, onOpenTitle: (() -> Unit)? = null, body: @Composable ColumnScope.() -> Unit,
 ) {
     val g = isGallery()
+    val b = isBento()
     val gp = LocalPalette.current
-    val shape = themeShape(12.dp)
+    val shape = if (b) androidx.compose.foundation.shape.RoundedCornerShape(BentoRules.TILE_SMALL_RADIUS.dp) else themeShape(12.dp)
     // Gallery: a square panel on the raised ground with a hairline, no corner or shadow.
-    val panel = if (g) Modifier.background(gp.raised).border(1.dp, gp.edge) else
-        Modifier.brutalShadow(shape).clip(shape).background(Ink.Raised).border(themeBorder(BorderStroke(1.dp, Ink.Edge)), shape)
+    // Bento: a 16dp rounded tile on the raised ground.
+    val panel = when {
+        g -> Modifier.background(gp.raised).border(1.dp, gp.edge)
+        b -> Modifier.clip(shape).background(gp.raised)
+        else -> Modifier.brutalShadow(shape).clip(shape).background(Ink.Raised).border(themeBorder(BorderStroke(1.dp, Ink.Edge)), shape)
+    }
     Column(
         modifier.fillMaxWidth().then(panel)
             .padding(12.dp),
@@ -368,8 +397,10 @@ fun TrailOpenStep(
         val identity: @Composable RowScope.() -> Unit = {
             picture()
             Column(Modifier.weight(1f)) {
-                Text(title, color = if (g) gp.text else Color.Unspecified, style = if (g) GalleryType.workM else MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                lines.filter { it.isNotBlank() }.forEach { Text(it, style = if (g) GalleryType.small() else MaterialTheme.typography.bodyMedium, color = if (g) gp.textMuted else Ink.TextMuted) }
+                val titleStyle = when { g -> GalleryType.workM; b -> BentoType.tileTitle(); else -> MaterialTheme.typography.titleLarge }
+                val lineStyle = when { g -> GalleryType.small(); b -> BentoType.body(); else -> MaterialTheme.typography.bodyMedium }
+                Text(title, color = if (g || b) gp.text else Color.Unspecified, style = titleStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                lines.filter { it.isNotBlank() }.forEach { Text(it, style = lineStyle, color = if (g || b) gp.textMuted else Ink.TextMuted) }
             }
         }
         if (onOpenTitle == null) {

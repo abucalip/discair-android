@@ -141,18 +141,10 @@ class ChartMathTest {
         assertEquals(3f, day.barRadiusDp, 0f)
         val night = ChartRules.style(Family.Classic, Layout.Standard, light = false)
         assertFalse(night.area)
-        val tape = ChartRules.style(Family.Brutal, Layout.TapeDeck, light = true)
-        assertEquals(MarkShape.Outlined, tape.marks)
-        assertTrue(tape.steppedLine)
-        assertTrue(tape.meterColumns)
-        assertTrue(tape.area)
-        assertEquals(0f, tape.barRadiusDp, 0f)
-        val sheet = ChartRules.style(Family.Brutal, Layout.SheetStack, light = false)
-        assertEquals(MarkShape.Outlined, sheet.marks)
-        assertEquals(3f, sheet.lineWidthDp, 0f)
-        assertFalse(sheet.area)
-        assertFalse(sheet.steppedLine)
-        assertFalse(sheet.meterColumns)
+        val softBrut = ChartRules.style(Family.Brutal, Layout.CoverStack, light = true)
+        assertEquals(MarkShape.Outlined, softBrut.marks)
+        assertTrue(softBrut.area)
+        assertEquals(0f, softBrut.barRadiusDp, 0f)
     }
 
     @Test fun plotHeightFloorIsTheSpec() {

@@ -76,7 +76,7 @@ fun NavRail(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                app.discair.ui.common.TapeMeter(4, app.discair.ui.common.TapeDeckRules.meterMoves(playing, false, reduced), palette.text, size = 22.dp)
+                PlayBars(playing && !reduced, palette.text)
             }
         }
     }

@@ -14,25 +14,24 @@ class NavRulesTest {
         assertTrue(NavRules.railShown(840))
     }
 
-    @Test fun onlyTheCassetteDeckAndCoverStackBarsCarryDiscoverSoEveryOtherLayoutKeepsItInTheTopBar() {
-        assertTrue(NavRules.discoverInBar(Layout.TapeDeck))
+    @Test fun nonStandardBarsCarryDiscoverSoOnlyStandardKeepsItInTheTopBar() {
         assertTrue(NavRules.discoverInBar(Layout.CoverStack))
-        for (layout in Layout.values().filter { it != Layout.TapeDeck && it != Layout.CoverStack && it != Layout.Flow && it != Layout.Gallery && it != Layout.Index && it != Layout.Bento }) {
-            assertFalse(NavRules.discoverInBar(layout))
-            assertTrue(NavRules.discoverInTopBar(layout, rail = false))
+        assertFalse(NavRules.discoverInBar(Layout.Standard))
+        assertTrue(NavRules.discoverInTopBar(Layout.Standard, rail = false))
+        for (layout in Layout.values().filter { it != Layout.Standard }) {
+            assertTrue(NavRules.discoverInBar(layout))
+            assertFalse(NavRules.discoverInTopBar(layout, rail = false))
         }
     }
 
     @Test fun discoverLeavesTheTopBarOnTheRailBecauseTheRailHasIt() {
         for (layout in Layout.values()) assertFalse(NavRules.discoverInTopBar(layout, rail = true))
-        assertFalse(NavRules.discoverInTopBar(Layout.TapeDeck, rail = false))
         assertFalse(NavRules.discoverInTopBar(Layout.CoverStack, rail = false))
     }
 
     @Test fun thePlayerButtonStaysInTheNavigationExceptWhereALayoutHasAMiniPlayer() {
-        assertFalse(NavRules.playerButtonShown(Layout.TapeDeck))
-        assertFalse(NavRules.playerButtonShown(Layout.CoverStack))
-        for (layout in Layout.values().filter { it != Layout.TapeDeck && it != Layout.CoverStack && it != Layout.Flow && it != Layout.Gallery && it != Layout.Index && it != Layout.Bento }) assertTrue(NavRules.playerButtonShown(layout))
+        assertTrue(NavRules.playerButtonShown(Layout.Standard))
+        for (layout in Layout.values().filter { it != Layout.Standard }) assertFalse(NavRules.playerButtonShown(layout))
     }
 
     @Test fun theFourDestinationsAreHomeDiscoverLibrarySearchInOrder() {

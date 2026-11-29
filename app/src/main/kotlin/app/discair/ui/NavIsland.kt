@@ -92,18 +92,7 @@ fun NavIsland(
     onLibrary: () -> Unit = {},
     librarySelected: Boolean = false,
 ) {
-    // Cassette Deck: a full-width ruled bar in the owner's theme (the island's tint and pill are the Standard composition).
     val deckTheme = app.discair.ui.theme.LocalThemePalette.current ?: app.discair.ui.theme.LocalPalette.current
-    if (deckTheme.layout == app.discair.ui.theme.Layout.TapeDeck) {
-        app.discair.ui.common.TapeNavBar(
-            deckTheme, homeSelected, discoverSelected, librarySelected, onHome, onDiscover, onLibrary, onSearch, modifier,
-            homeIcon = { Icon(ArtIcons.Home, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            discoverIcon = { Icon(ArtIcons.Disc, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            libraryIcon = { Icon(ArtIcons.Lib, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            searchIcon = { Icon(ArtIcons.Search, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-        )
-        return
-    }
     // Cover Stack (Soft Brut): one outlined bar with Home, Discover, Library and Search; the mini player sits above it.
     if (deckTheme.layout == app.discair.ui.theme.Layout.CoverStack) {
         app.discair.ui.common.CoverStackNavBar(
@@ -139,30 +128,6 @@ fun NavIsland(
     // Bento: a dark floating pill bar (Home, Library, Discover, Search) with an expanding active control pill.
     if (deckTheme.layout == app.discair.ui.theme.Layout.Bento) {
         app.discair.ui.common.BentoNavBar(deckTheme, homeSelected, discoverSelected, librarySelected, onHome, onDiscover, onLibrary, onSearch, modifier)
-        return
-    }
-    // Sticker Wall: a floating pill (Search, Home, Library, Player) in the owner's theme.
-    if (deckTheme.layout == app.discair.ui.theme.Layout.StickerWall) {
-        val reduced = app.discair.ui.theme.rememberReducedMotion()
-        app.discair.ui.common.StickerPill(
-            deckTheme, homeSelected, librarySelected, playerLabel, onSearch, onHome, onLibrary, onPlayer, modifier,
-            searchIcon = { Icon(ArtIcons.Search, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            homeIcon = { Icon(ArtIcons.Home, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            libraryIcon = { Icon(ArtIcons.Lib, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            player = { app.discair.ui.common.TapeMeter(4, app.discair.ui.common.TapeDeckRules.meterMoves(playing, false, reduced), it, size = 22.dp) },
-        )
-        return
-    }
-    // Sheet Stack: one joined group (Home, Search, Library, Player) in the owner's theme.
-    if (deckTheme.layout == app.discair.ui.theme.Layout.SheetStack) {
-        val reduced = app.discair.ui.theme.rememberReducedMotion()
-        app.discair.ui.common.SheetNavGroup(
-            deckTheme, homeSelected, librarySelected, playerLabel, onHome, onSearch, onLibrary, onPlayer, modifier,
-            homeIcon = { Icon(ArtIcons.Home, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            searchIcon = { Icon(ArtIcons.Search, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            libraryIcon = { Icon(ArtIcons.Lib, contentDescription = null, tint = it, modifier = Modifier.size(24.dp)) },
-            player = { app.discair.ui.common.TapeMeter(4, app.discair.ui.common.TapeDeckRules.meterMoves(playing, false, reduced), it, size = 22.dp) },
-        )
         return
     }
     // Standard: the floating island, 64 dp high with 16 dp margins, its cells 48 dp; the current cell is filled with the accent.
@@ -218,7 +183,7 @@ private fun IslandPlayer(onClick: () -> Unit, label: String, content: @Composabl
 
 /** Four rounded bars. They bounce while music plays and stand still otherwise (paused, or nothing queued). */
 @Composable
-private fun PlayBars(playing: Boolean, color: Color) {
+internal fun PlayBars(playing: Boolean, color: Color) {
     val heights = FloatArray(RestingBars.size) { RestingBars[it] }
     if (playing) {
         val transition = rememberInfiniteTransition(label = "playBars")

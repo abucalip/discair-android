@@ -59,10 +59,9 @@ class MotionTest {
     }
 
     @Test fun layoutsMapToTheirFamilyAndTheStickerWallTakesTheStandardOne() {
-        assertEquals(MotionFamily.Standard, MotionRules.familyFor(Layout.Standard))
-        assertEquals(MotionFamily.Tape, MotionRules.familyFor(Layout.TapeDeck))
-        assertEquals(MotionFamily.Sheet, MotionRules.familyFor(Layout.SheetStack))
-        assertEquals(MotionFamily.Standard, MotionRules.familyFor(Layout.StickerWall))
+        for (layout in Layout.entries) {
+            assertEquals(MotionFamily.Standard, MotionRules.familyFor(layout))
+        }
     }
 
     @Test fun staggerWaitsFiftyMillisecondsForTheFirstFourOnly() {

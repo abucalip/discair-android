@@ -97,7 +97,7 @@ enum class Family(val label: String) { Classic("Classic"), Brutal("Brutal") }
  * navigation are arranged, never what they do. [Standard] is the composition every earlier theme has.
  */
 enum class Layout(val label: String) {
-    Standard("Standard"), TapeDeck("Cassette Deck"), SheetStack("Sheet Stack"), StickerWall("Sticker Wall"),
+    Standard("Standard"),
     CoverStack("Cover Stack"), Flow("Flow"), Gallery("Gallery"), Index("Index"), Bento("Bento"),
 }
 
@@ -199,160 +199,6 @@ object Palettes {
         minTextContrast = 7.0,
     )
 
-
-    // Brutal family (owner-approved 2026-11-02): pastel fills, hard outlines and offset shadows, varied corner radius.
-    val BrutLavender = Palette(
-        "brutlavender", "Brut · Lavender", true,
-        rail = c(0xF0EEFC), ink = c(0xF0EEFC), surface = c(0xFFFFFF), raised = c(0xDDD7F5), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x4A4570), accent = c(0xB6ACE4), accentDim = c(0xDDD7F5), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(6, 2, 4), shadowColor = c(0x000000),
-        accent2 = c(0xF28E8E), accent3 = c(0x8FD6CC), accent4 = c(0xFBE27A), minAccentContrast = 1.3,
-    )
-
-    val BrutMint = Palette(
-        "brutmint", "Brut · Mint", true,
-        rail = c(0xEEFBEC), ink = c(0xEEFBEC), surface = c(0xFFFFFF), raised = c(0xCFF3C8), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x2F5A2A), accent = c(0x97EE88), accentDim = c(0xCFF3C8), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(6, 2, 4), shadowColor = c(0x000000),
-        accent2 = c(0xFED170), accent3 = c(0x9CC9F0), accent4 = c(0xF4A6B8), minAccentContrast = 1.3,
-    )
-
-    val BrutLemon = Palette(
-        "brutlemon", "Brut · Lemon", true,
-        rail = c(0xFFFBF0), ink = c(0xFFFBF0), surface = c(0xFFFFFF), raised = c(0xFFEBC2), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x6B4E12), accent = c(0xFED170), accentDim = c(0xFFEBC2), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(6, 2, 4), shadowColor = c(0x000000),
-        accent2 = c(0xB6ACE4), accent3 = c(0x97EE88), accent4 = c(0xF29B8B), minAccentContrast = 1.3,
-    )
-
-    val BrutCream = Palette(
-        "brutcream", "Brut · Cream Pop", true,
-        rail = c(0xFBF0E6), ink = c(0xFBF0E6), surface = c(0xFFFFFF), raised = c(0xF6DFCF), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x5A4636), accent = c(0xEE6F6A), accentDim = c(0xF6DFCF), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(16, 3, 5), shadowColor = c(0x000000),
-        accent2 = c(0xA48FE8), accent3 = c(0x6FCBBF), accent4 = c(0xF8DF72), minAccentContrast = 1.3,
-    )
-
-    val BrutSky = Palette(
-        "brutsky", "Brut · Sky Pill", true,
-        rail = c(0xE8F2FB), ink = c(0xE8F2FB), surface = c(0xFFFFFF), raised = c(0xC8E1F7), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x2B4C6B), accent = c(0x8CC4F0), accentDim = c(0xC8E1F7), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(18, 2, 3), shadowColor = c(0x000000),
-        accent2 = c(0xF7B267), accent3 = c(0xF4A6C8), accent4 = c(0xA8E6A1), minAccentContrast = 1.3,
-    )
-
-    val BrutPoster = Palette(
-        "brutposter", "Brut · Poster", true,
-        rail = c(0xF3F1EA), ink = c(0xF3F1EA), surface = c(0xFFFFFF), raised = c(0xE2DFD2), edge = c(0x000000), edgeStrong = c(0x000000),
-        text = c(0x000000), textMuted = c(0x3F3D36), accent = c(0xFF5A47), accentDim = c(0xE2DFD2), onAccent = c(0x000000),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(0, 4, 8), shadowColor = c(0x000000),
-        accent2 = c(0xFFD21F), accent3 = c(0x2DD4A8), accent4 = c(0x6C8CFF), minAccentContrast = 1.3,
-    )
-
-    val BrutInk = Palette(
-        "brutink", "Brut · Ink Lavender", false,
-        rail = c(0x15121D), ink = c(0x15121D), surface = c(0x1F1B2B), raised = c(0x2B2640), edge = c(0xF3EEFF), edgeStrong = c(0xF3EEFF),
-        text = c(0xF8F5FF), textMuted = c(0xC9C1E6), accent = c(0xB6ACE4), accentDim = c(0x2B2640), onAccent = c(0x000000),
-        chartRed = c(0xFF8A80), chartRedText = c(0xFF8A80), ok = c(0x86D39B), caution = c(0xF0A640),
-        family = Family.Brutal, shape = BrutalShape(6, 2, 4), shadowColor = c(0xB6ACE4),
-        accent2 = c(0xF28E8E), accent3 = c(0x8FD6CC), accent4 = c(0xFBE27A), minAccentContrast = 1.3,
-    )
-
-    val BrutMidnight = Palette(
-        "brutmidnight", "Brut · Midnight Mint", false,
-        rail = c(0x0E1512), ink = c(0x0E1512), surface = c(0x16211C), raised = c(0x1F3029), edge = c(0x97EE88), edgeStrong = c(0x97EE88),
-        text = c(0xEEFBEC), textMuted = c(0xB5CFC0), accent = c(0x97EE88), accentDim = c(0x1F3029), onAccent = c(0x000000),
-        chartRed = c(0xFF8A80), chartRedText = c(0xFF8A80), ok = c(0x86D39B), caution = c(0xF0A640),
-        family = Family.Brutal, shape = BrutalShape(12, 2, 4), shadowColor = c(0x97EE88),
-        accent2 = c(0xFED170), accent3 = c(0x9CC9F0), accent4 = c(0xF4A6B8), minAccentContrast = 1.3,
-    )
-
-    // Round 2, Cassette Deck (owner-approved 2026-11-03): ruled lists, a ruled navigation bar and a live meter. The same three
-    // palettes as the web's Tape Deck; Cobalt's accent is the web's darkened #3D68F0 so white text on it passes.
-    val TapeLime = Palette(
-        "tapelime", "Tape · Lime", true,
-        rail = c(0xF1EEE3), ink = c(0xF1EEE3), surface = c(0xFFFDF6), raised = c(0xF1ECDC), edge = c(0x111111), edgeStrong = c(0x111111),
-        text = c(0x111111), textMuted = c(0x4F4D44), accent = c(0xC6F432), accentDim = c(0xE9F8B4), onAccent = c(0x111111),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(2, 2, 5), shadowColor = c(0x111111),
-        info = c(0x1D4FB8), okDim = c(0xD3EBD9), cautionDim = c(0xFBE6BF), dangerDim = c(0xF7D4D1), infoDim = c(0xD3DFFA),
-        chart1 = c(0xC6F432), chart2 = c(0x7C7A6E), chart3 = c(0xFFFDF6), chartGhost = c(0xF1ECDC), chartGrid = c(0x111111),
-        chartBase = c(0x111111),
-        accent2 = c(0xFF5D8F), accent3 = c(0x3D7BFF), accent4 = c(0xFFC93C), minAccentContrast = 1.1,
-        layout = Layout.TapeDeck,
-    )
-
-    val TapeCobalt = Palette(
-        "tapecobalt", "Tape · Cobalt", true,
-        rail = c(0xE6EDFB), ink = c(0xE6EDFB), surface = c(0xFBFCFF), raised = c(0xDBE5FA), edge = c(0x0E1B3D), edgeStrong = c(0x0E1B3D),
-        text = c(0x0E1B3D), textMuted = c(0x43527A), accent = c(0x3D68F0), accentDim = c(0xD3DFFF), onAccent = c(0xFFFFFF),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(2, 2, 5), shadowColor = c(0x0E1B3D),
-        accent2 = c(0xFF6B4A), accent3 = c(0xFFD23F), accent4 = c(0x9DB5FF), minAccentContrast = 3.0,
-        layout = Layout.TapeDeck,
-    )
-
-    val TapeTangerine = Palette(
-        "tapetangerine", "Tape · Tangerine", true,
-        rail = c(0xFFF0DC), ink = c(0xFFF0DC), surface = c(0xFFFAF2), raised = c(0xFBE6C8), edge = c(0x1B120A), edgeStrong = c(0x1B120A),
-        text = c(0x1B120A), textMuted = c(0x5E4A35), accent = c(0xFF8A1F), accentDim = c(0xFFE0B8), onAccent = c(0x1B120A),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(2, 2, 5), shadowColor = c(0x1B120A),
-        accent2 = c(0x1F8A70), accent3 = c(0xFFD23F), accent4 = c(0xFF5D8F), minAccentContrast = 1.3,
-        layout = Layout.TapeDeck,
-    )
-
-    // Round 2, Sheet Stack (owner-approved 2026-11-03): soft-cornered sheets, a joined navigation group, a bottom-sheet player with a
-    // volume slider. Values from docs/archive/completed/BRUT_LAYOUTS_PLAN.md section 3 ("ink" is the text and the edge; "cy" is the second tone).
-    val SheetViolet = Palette(
-        "sheetviolet", "Sheet · Violet-orange", false,
-        rail = c(0x15131F), ink = c(0x15131F), surface = c(0x221F31), raised = c(0x2E2A43), edge = c(0xF4F1FF), edgeStrong = c(0xF4F1FF),
-        text = c(0xF4F1FF), textMuted = c(0xA8A2C4), accent = c(0xFF6A3D), accentDim = c(0x2E2A43), onAccent = c(0x15131F),
-        chartRed = c(0xFF8A80), chartRedText = c(0xFF8A80), ok = c(0x86D39B), caution = c(0xF0A640),
-        family = Family.Brutal, shape = BrutalShape(14, 2, 4), shadowColor = c(0xFF6A3D),
-        info = c(0x9DB8FF), okDim = c(0x223A33), cautionDim = c(0x43351F), dangerDim = c(0x472A33), infoDim = c(0x2A3152),
-        chart1 = c(0xFF6A3D), chart2 = c(0x7A7499), chart3 = c(0x35E0D0), chartGhost = c(0x2E2A43), chartGrid = c(0x3A3552),
-        chartBase = c(0xF4F1FF),
-        accent2 = c(0x35E0D0), accent3 = c(0xFFD166), accent4 = c(0xB6A4FF), minAccentContrast = 3.0,
-        layout = Layout.SheetStack,
-    )
-
-    val SheetAcid = Palette(
-        "sheetacid", "Sheet · Acid Night", false,
-        rail = c(0x0D1210), ink = c(0x0D1210), surface = c(0x17201B), raised = c(0x22302A), edge = c(0xEEFAF0), edgeStrong = c(0xEEFAF0),
-        text = c(0xEEFAF0), textMuted = c(0x93AD9B), accent = c(0xC6F432), accentDim = c(0x22302A), onAccent = c(0x0D1210),
-        chartRed = c(0xFF8A80), chartRedText = c(0xFF8A80), ok = c(0x86D39B), caution = c(0xF0A640),
-        family = Family.Brutal, shape = BrutalShape(14, 2, 4), shadowColor = c(0xC6F432),
-        accent2 = c(0xFF5DC8), accent3 = c(0x35E0D0), accent4 = c(0xFFD166), minAccentContrast = 3.0,
-        layout = Layout.SheetStack,
-    )
-
-    val SheetDaylight = Palette(
-        "sheetdaylight", "Sheet · Daylight", true,
-        rail = c(0xF4EFE6), ink = c(0xF4EFE6), surface = c(0xFFFDF7), raised = c(0xECE4D4), edge = c(0x14121C), edgeStrong = c(0x14121C),
-        text = c(0x14121C), textMuted = c(0x5A546A), accent = c(0xFF6A3D), accentDim = c(0xFFD9CB), onAccent = c(0x14121C),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(14, 2, 4), shadowColor = c(0x14121C),
-        accent2 = c(0x2BB3A6), accent3 = c(0xFFC93C), accent4 = c(0xB6A4FF), minAccentContrast = 1.8,
-        layout = Layout.SheetStack,
-    )
-
-    // Round 2, Sticker Wall (owner-approved 2026-11-03): one palette, round shapes, tilted tiles with text stickers, a floating pill.
-    val StickerPeach = Palette(
-        "stickerpeach", "Sticker · Peach-teal", true,
-        rail = c(0xFFE8D6), ink = c(0xFFE8D6), surface = c(0xFFFAF5), raised = c(0xFFD9C0), edge = c(0x3B1F14), edgeStrong = c(0x3B1F14),
-        text = c(0x3B1F14), textMuted = c(0x6E3F2C), accent = c(0x2EC4B6), accentDim = c(0xBDF0EA), onAccent = c(0x3B1F14),
-        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B33), caution = c(0x7F4A00),
-        family = Family.Brutal, shape = BrutalShape(18, 3, 5), shadowColor = c(0x3B1F14),
-        accent2 = c(0xFF9F68), accent3 = c(0xFF6B8B), accent4 = c(0xFFD23F), minAccentContrast = 1.8,
-        layout = Layout.StickerWall,
-    )
 
     // Art themes proposal (docs/archive/completed/ANDROID_ART_THEMES_PROPOSAL.md section 3): Soft Brut, a turned-down neobrutalism. A 1.5dp ink outline, a 3dp shadow,
     // one lavender accent that is never used as text (the outline carries it). Values are the tokens of design/android-art-themes/soft-brut.css.
@@ -723,10 +569,10 @@ object Palettes {
     )
 
     /** Light themes in the order the picker shows them; the first is the default day theme. */
-    val Light: List<Palette> = listOf(Sand, Paper, Mist, Sage, Blush, BrutLavender, BrutMint, BrutLemon, BrutCream, BrutSky, BrutPoster, TapeLime, TapeCobalt, TapeTangerine, SheetDaylight, StickerPeach, SoftBrut, SoftBrutMint, SoftBrutPeach, SoftBrutSky, SoftBrutLemon, Flow, FlowForest, FlowRaspberry, FlowViolet, Gallery, GalleryCeladon, GalleryMist, GalleryBlush, GalleryButter, Index, IndexNewsprint, IndexField, Bento, BentoRiviera)
+    val Light: List<Palette> = listOf(Sand, Paper, Mist, Sage, Blush, SoftBrut, SoftBrutMint, SoftBrutPeach, SoftBrutSky, SoftBrutLemon, Flow, FlowForest, FlowRaspberry, FlowViolet, Gallery, GalleryCeladon, GalleryMist, GalleryBlush, GalleryButter, Index, IndexNewsprint, IndexField, Bento, BentoRiviera)
 
     /** Dark themes in the order the picker shows them; the first is the default night theme. */
-    val Dark: List<Palette> = listOf(Night, Amoled, Forest, Ocean, Ember, Graphite, HighContrast, BrutInk, BrutMidnight, SheetViolet, SheetAcid, SoftBrutMidnightMint, SoftBrutPlumPeach, SoftBrutNavySky, FlowEmber, FlowMoss, FlowPlum, GalleryGraphite, GalleryOxblood, GalleryMoss, IndexGraphite, IndexGraphiteBlue, IndexGraphiteCyan, IndexGraphiteMint, IndexGraphiteLime, IndexGraphiteYellow, IndexGraphiteViolet, IndexGraphitePink, IndexGraphiteCoral, BentoLicorice)
+    val Dark: List<Palette> = listOf(Night, Amoled, Forest, Ocean, Ember, Graphite, HighContrast, SoftBrutMidnightMint, SoftBrutPlumPeach, SoftBrutNavySky, FlowEmber, FlowMoss, FlowPlum, GalleryGraphite, GalleryOxblood, GalleryMoss, IndexGraphite, IndexGraphiteBlue, IndexGraphiteCyan, IndexGraphiteMint, IndexGraphiteLime, IndexGraphiteYellow, IndexGraphiteViolet, IndexGraphitePink, IndexGraphiteCoral, BentoLicorice)
 
     val All: List<Palette> = Light + Dark
 
