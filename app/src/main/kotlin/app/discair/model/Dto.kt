@@ -316,6 +316,26 @@ data class GenrePage(val sections: GenreSections = GenreSections(), val done: Do
 @Serializable
 data class ImageLookup(@SerialName("artwork_url") val artworkUrl: String? = null)
 
+@Serializable
+data class ArtistPhotoOption(
+    val source: String = "",
+    @SerialName("artwork_url") val artworkUrl: String = "",
+    @SerialName("matched_artist") val matchedArtist: String? = null,
+)
+
+@Serializable
+data class ArtistPhotoChoice(
+    @SerialName("artwork_url") val artworkUrl: String = "",
+    val source: String = "",
+)
+
+@Serializable
+data class ArtistPhotoOptions(
+    val artist: String = "",
+    val chosen: ArtistPhotoChoice? = null,
+    val options: List<ArtistPhotoOption> = emptyList(),
+)
+
 // ---- Album service links (GET /api/album-links): only services with an exact match are present
 
 @Serializable

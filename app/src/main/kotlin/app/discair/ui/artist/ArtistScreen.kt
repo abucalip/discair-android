@@ -189,19 +189,28 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
         return
     }
 
+    var showPhotoPicker by remember(route) { mutableStateOf(false) }
+    var photoVersion by remember(route) { mutableStateOf(0) }
+
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 32.dp + app.discair.ui.LocalBottomClearance.current)) {
         item {
             Box(
                 Modifier.statusBarsPadding().padding(16.dp).fillMaxWidth().height(300.dp)
                     .clip(RoundedCornerShape(12.dp)),
             ) {
-                ArtistPhoto(name, owned.firstOrNull()?.artworkUrl, Modifier.fillMaxSize(), onColor = onTint)
+                androidx.compose.runtime.key(photoVersion) {
+                    ArtistPhoto(name, owned.firstOrNull()?.artworkUrl, Modifier.fillMaxSize(), onColor = onTint)
+                }
                 Box(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(listOf(Color.Transparent, Ink.Ink.copy(alpha = 0.92f)), startY = 120f),
                     ),
                 )
                 OverlayBack(open.back, Modifier.align(Alignment.TopStart).padding(16.dp), onPhoto = true)
+                ArtistPhotoButton(
+                    onClick = { showPhotoPicker = true },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                )
                 Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                     Text(
                         name, style = MaterialTheme.typography.headlineLarge,
@@ -368,4 +377,9 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
             }
         }
     }
+    if (showPhotoPicker) ArtistPhotoPickerSheet(
+        artistName = name,
+        onChanged = { photoVersion++ },
+        onDismiss = { showPhotoPicker = false },
+    )
 }

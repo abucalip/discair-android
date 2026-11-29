@@ -86,6 +86,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import app.discair.model.ArtistPage
 import app.discair.model.GenrePage
 import app.discair.model.GenreTiles
+import app.discair.model.ArtistPhotoOptions
 import app.discair.model.ImageLookup
 import app.discair.model.LibraryAlbum
 import app.discair.model.LibraryArtist
@@ -271,6 +272,15 @@ interface LibraryRepository : AcquisitionApi {
 
     /** The owner's cover picks, library album id to artwork image id (`GET /api/artwork/choices`). Empty when unknown. */
     fun artworkChoices(): Map<String, Long> = emptyMap()
+
+    /** Available artist photo options across Deezer, Apple Music, and Wikipedia (`GET /api/artist-image/options`). */
+    fun artistImageOptions(name: String): ArtistPhotoOptions = ArtistPhotoOptions(artist = name)
+
+    /** Stores the owner's chosen artist photo (`PUT /api/artist-image/choice`). */
+    fun setArtistImageChoice(name: String, artworkUrl: String, source: String): Unit = throw UnsupportedOperationException()
+
+    /** Removes the owner's chosen artist photo (`DELETE /api/artist-image/choice`). */
+    fun clearArtistImageChoice(name: String): Unit = throw UnsupportedOperationException()
 
     /** Whether the server reports the paths feature (`features.paths` in `/api/capabilities`). Read live; false when unknown. */
     fun pathsAvailable(): Boolean = false
@@ -821,6 +831,30 @@ class LibrarianRepository(
 
     override fun artistImage(name: String) =
         lookup("artist|$name", listOf("api", "artist-image"), mapOf("name" to name))
+
+    override fun artistImageOptions(name: String): ArtistPhotoOptions {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        return read(listOf("api", "artist-image", "options"), mapOf("name" to name))
+    }
+
+    override fun setArtistImageChoice(name: String, artworkUrl: String, source: String) {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        client.put(
+            listOf("api", "artist-image", "choice"),
+            """{"name":${JsonPrimitive(name)},"artwork_url":${JsonPrimitive(artworkUrl)},"source":${JsonPrimitive(source)}}""",
+        )
+        val cacheKey = "artist|$name"
+        images[cacheKey] = artworkUrl
+        noImage -= cacheKey
+    }
+
+    override fun clearArtistImageChoice(name: String) {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        client.delete(listOf("api", "artist-image", "choice"), mapOf("name" to name))
+        val cacheKey = "artist|$name"
+        images.remove(cacheKey)
+        noImage -= cacheKey
+    }
 
     private fun lookup(cacheKey: String, segments: List<String>, query: Map<String, String?>): String? {
         images[cacheKey]?.let { return it }
