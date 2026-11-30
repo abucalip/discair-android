@@ -1,5 +1,8 @@
 package app.discair.net
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -59,6 +62,24 @@ class LibrarianClient(
     /** Called when the stored credentials are rejected on a re-login: the session cannot be recovered silently. */
     private val onSessionLost: () -> Unit = {},
 ) {
+    @Volatile
+    internal var responseGeneration = 0L
+        private set
+    internal var staleSince by mutableStateOf<Long?>(null)
+        private set
+
+    @Synchronized
+    private fun receivedResponse() {
+        responseGeneration++
+        staleSince = null
+    }
+
+    @Synchronized
+    internal fun usedOfflineCopy(startGeneration: Long, savedAtMillis: Long) {
+        // A slow request can time out after a concurrent health check already succeeded.
+        if (responseGeneration == startGeneration) staleSince = savedAtMillis
+    }
+
     /** Signs in and confirms the session by calling the health route. Throws [ConnectionException]. */
     fun signIn() {
         val status = send(Request.Builder().url("$baseUrl/api/auth/status").get().build())
@@ -228,6 +249,7 @@ class LibrarianClient(
             response.close()
             throw ConnectionException(failure)
         }
+        receivedResponse()
         return response
     }
 
@@ -262,6 +284,7 @@ class LibrarianClient(
             val text = response.body?.string().orEmpty()
             val failure = classifyStatus(response.code, errorDetail(text))
             if (failure != null) throw ConnectionException(failure)
+            receivedResponse()
             return text
         }
     }
