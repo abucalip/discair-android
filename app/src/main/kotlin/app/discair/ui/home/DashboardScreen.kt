@@ -236,7 +236,7 @@ private fun PickCard(pick: Pick, page: Int, count: Int, open: Opener, onFeedback
             },
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AlbumCover(pick.artist, pick.album, null, Modifier.size(112.dp).aspectSquare())
+            AlbumCover(pick.artist, pick.album, null, Modifier.size(112.dp).aspectSquare(), rgid = pick.releaseGroupMbid)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(pick.album, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(

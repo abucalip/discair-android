@@ -149,7 +149,7 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                         GalleryPrint(
                             GalleryPagesRules.SIMILAR_PRINT_DP.dp,
                             Modifier.clickable(role = Role.Button) { open.album(album.key, d.name, album.name, null, album.year) }.semantics { contentDescription = said },
-                        ) { AlbumCover(d.name, album.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true) }
+                        ) { AlbumCover(d.name, album.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true, rgid = album.releaseGroupMbid) }
                     }
                 }
             }

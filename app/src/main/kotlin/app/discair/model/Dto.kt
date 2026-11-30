@@ -190,6 +190,7 @@ data class MissingAlbum(
     val year: Int? = null,
     val key: String = "",
     val popularity: Long = 0,
+    @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
 )
 
 @Serializable
@@ -271,6 +272,7 @@ data class SimilarAlbum(
     val key: String = "",
     val year: Int? = null,
     val owned: Boolean = false,
+    @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
 )
 
 @Serializable
@@ -300,6 +302,7 @@ data class GenreAlbum(
     val artist: String = "",
     @SerialName("artist_key") val artistKey: String = "",
     val year: Int? = null,
+    @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
 )
 
 @Serializable
@@ -314,7 +317,10 @@ data class GenrePage(val sections: GenreSections = GenreSections(), val done: Do
 // ---- Image lookup (GET /api/artwork, /api/artist-image)
 
 @Serializable
-data class ImageLookup(@SerialName("artwork_url") val artworkUrl: String? = null)
+data class ImageLookup(
+    @SerialName("artwork_url") val artworkUrl: String? = null,
+    val retryable: Boolean = false,
+)
 
 @Serializable
 data class ArtistPhotoOption(

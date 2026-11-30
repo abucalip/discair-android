@@ -360,7 +360,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RankNumeral(i + 1)
-                        AlbumCover(album.artist, album.name, null, Modifier.size(48.dp))
+                        AlbumCover(album.artist, album.name, null, Modifier.size(48.dp), rgid = album.releaseGroupMbid)
                         Column(Modifier.weight(1f).padding(start = 16.dp)) {
                             Text(album.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(

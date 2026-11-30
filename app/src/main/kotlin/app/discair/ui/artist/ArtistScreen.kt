@@ -342,7 +342,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RankNumeral(i + 1)
-                        AlbumCover(name, album.name, null, Modifier.size(48.dp))
+                        AlbumCover(name, album.name, null, Modifier.size(48.dp), rgid = album.releaseGroupMbid)
                         Column(Modifier.weight(1f).padding(start = 16.dp)) {
                             Text(album.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val sub = listOfNotNull(album.year?.toString(), if (album.popularity > 0) abbreviate(album.popularity) + " listens" else null).joinToString(" · ")

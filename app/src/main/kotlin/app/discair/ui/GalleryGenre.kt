@@ -71,7 +71,7 @@ internal fun GalleryGenre(route: GenreRoute, loaded: Loaded<GenrePage>, open: Op
                                         GalleryCaption(
                                             a.name, GalleryPagesRules.maker(a.artist, a.year), Modifier.weight(1f), state = if (a.owned) "In library" else null,
                                             sharedKey = a.key, onClick = { open.album(a.key, a.artist, a.name, a.id, a.year) },
-                                        ) { AlbumCover(a.artist, a.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true) }
+                                        ) { AlbumCover(a.artist, a.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true, rgid = a.releaseGroupMbid) }
                                     }
                                     if (pair.size == 1) Box(Modifier.weight(1f))
                                 }

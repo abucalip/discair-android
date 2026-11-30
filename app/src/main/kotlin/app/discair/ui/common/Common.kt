@@ -294,11 +294,12 @@ fun AlbumCover(
     modifier: Modifier = Modifier,
     rect: Boolean = false,
     onColor: ((Color) -> Unit)? = null,
+    rgid: String? = null,
 ) {
     val repo = LocalRepository.current
-    val url by produceState<String?>(ownedPath?.let(repo::absolute), artist, album, ownedPath) {
+    val url by produceState<String?>(ownedPath?.let(repo::absolute), artist, album, ownedPath, rgid) {
         value = ownedPath?.let(repo::absolute)
-            ?: withContext(LookupDispatcher) { repo.albumImage(artist, album) }
+            ?: withContext(LookupDispatcher) { repo.albumImage(artist, album, rgid) }
     }
     Cover(url, modifier, rect = rect, onColor = onColor)
 }
