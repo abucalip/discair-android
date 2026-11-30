@@ -347,7 +347,7 @@ private fun androidx.compose.foundation.layout.RowScope.PickActions(pick: Pick, 
             ),
             onDismiss = { menu = false },
             header = GalleryMenuHeader(pick.album, GalleryPagesRules.menuLine(pick.artist, pick.year?.toString())) {
-                AlbumCover(pick.artist, pick.album, null, Modifier.fillMaxSize(), rect = true)
+                AlbumCover(pick.artist, pick.album, null, Modifier.fillMaxSize(), rect = true, rgid = pick.releaseGroupMbid)
             },
         )
     }

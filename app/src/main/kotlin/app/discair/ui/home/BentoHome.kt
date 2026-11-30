@@ -372,7 +372,7 @@ private fun BentoPickTile(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
-                    AlbumCover(pick.artist, pick.album, null, Modifier.size(54.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)), rect = true)
+                    AlbumCover(pick.artist, pick.album, null, Modifier.size(54.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)), rect = true, rgid = pick.releaseGroupMbid)
                     Column(Modifier.weight(1f)) {
                         BentoEyebrow(pick.artist)
                         Text(pick.album, style = BentoType.tileName(), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)

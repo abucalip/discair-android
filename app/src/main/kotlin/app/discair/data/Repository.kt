@@ -358,7 +358,7 @@ interface LibraryRepository : AcquisitionApi {
     fun search(query: String, onEvent: (SearchEvent) -> Unit)
 
     /** Cover for an album the library does not own; null when no source has one. */
-    fun albumImage(artist: String, album: String): String?
+    fun albumImage(artist: String, album: String, rgid: String? = null): String?
 
     /**
      * The library's own cover for an album it holds, found by artist and title; null when the library has no such album
@@ -798,8 +798,16 @@ class LibrarianRepository(
         return found
     }
 
-    override fun albumImage(artist: String, album: String) =
-        lookup("album|$artist|$album", listOf("api", "artwork"), mapOf("artist" to artist, "album" to album))
+    override fun albumImage(artist: String, album: String, rgid: String?): String? {
+        val cleanRgid = rgid?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+        val cacheKey = if (cleanRgid == null) "album|$artist|$album" else "album|$artist|$album|$cleanRgid"
+        val query = buildMap {
+            put("artist", artist)
+            put("album", album)
+            if (cleanRgid != null) put("rgid", cleanRgid)
+        }
+        return lookup(cacheKey, listOf("api", "artwork"), query)
+    }
 
     override fun albumYear(artist: String, album: String): Int? {
         val key = "${artist.trim().lowercase()}::${album.trim().lowercase()}"
@@ -855,13 +863,32 @@ class LibrarianRepository(
     private fun lookup(cacheKey: String, segments: List<String>, query: Map<String, String?>): String? {
         images[cacheKey]?.let { return it }
         if (cacheKey in noImage) return null
-        val url = try {
-            read<ImageLookup>(segments, query).artworkUrl?.takeIf { it.isNotBlank() }
-        } catch (e: Exception) {
-            return null // not cached, so a later visit can try again
+        val retryDelaysMs = longArrayOf(1500L, 3000L)
+        for (attempt in 0..retryDelaysMs.size) {
+            val reply = try {
+                read<ImageLookup>(segments, query)
+            } catch (e: Exception) {
+                return null // not cached, so a later visit can try again
+            }
+            val url = reply.artworkUrl?.takeIf { it.isNotBlank() }
+            if (url != null) {
+                images[cacheKey] = url
+                return url
+            }
+            if (!reply.retryable) {
+                noImage += cacheKey
+                return null
+            }
+            if (attempt < retryDelaysMs.size) {
+                try {
+                    Thread.sleep(retryDelaysMs[attempt])
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return null
+                }
+            }
         }
-        if (url == null) noImage += cacheKey else images[cacheKey] = url
-        return url
+        return null
     }
 
     private fun listQuery(q: String, sort: String, descending: Boolean?, cursor: String?) = mapOf(

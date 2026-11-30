@@ -183,7 +183,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
                             Modifier.clickable(role = Role.Button) { open.album(album.key, album.artist, album.name, null, album.year) }.semantics { contentDescription = said },
                             // The page's own print already carries this album's key; a similar album travels into the page it opens.
                             sharedKey = album.key.takeIf { it != d.route.key },
-                        ) { AlbumCover(album.artist, album.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true) }
+                        ) { AlbumCover(album.artist, album.name, null, Modifier.fillMaxWidth().aspectRatio(1f), rect = true, rgid = album.releaseGroupMbid) }
                     }
                 }
             }
