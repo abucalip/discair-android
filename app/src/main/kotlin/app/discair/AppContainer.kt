@@ -144,7 +144,22 @@ class AppContainer(val app: Application) {
             .components {
                 // Any owned-cover address that reaches the loader without the owner's pick gets it here (notifications, previews).
                 add(coil3.map.Mapper<String, String> { data, _ -> ArtworkChoices.versioned(data).takeIf { it != data } })
-                add(OkHttpNetworkFetcherFactory(callFactory = { http.newBuilder().dispatcher(okhttp3.Dispatcher().apply { maxRequestsPerHost = 6 }).build() }))
+                add(OkHttpNetworkFetcherFactory(callFactory = {
+                    http.newBuilder()
+                        .dispatcher(okhttp3.Dispatcher().apply { maxRequestsPerHost = 6 })
+                        .addNetworkInterceptor { chain ->
+                            val request = chain.request()
+                            val artworkRequest = if (request.url.host == "upload.wikimedia.org") {
+                                request.newBuilder()
+                                    .header("User-Agent", "Discair-Android (https://github.com/abucalip/discair-android)")
+                                    .build()
+                            } else {
+                                request
+                            }
+                            chain.proceed(artworkRequest)
+                        }
+                        .build()
+                }))
             }
             .build()
     }

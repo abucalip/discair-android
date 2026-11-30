@@ -824,8 +824,13 @@ class LibrarianRepository(
         }
     }
 
-    override fun artistImage(name: String) =
-        lookup("artist|$name", listOf("api", "artist-image"), mapOf("name" to name))
+    override fun artistImage(name: String): String? = try {
+        // The owner can change this selection from another client during this session.
+        read<ImageLookup>(listOf("api", "artist-image"), mapOf("name" to name))
+            .artworkUrl?.takeIf { it.isNotBlank() }?.let(::absolute)
+    } catch (_: Exception) {
+        null
+    }
 
     override fun artistImageOptions(name: String): ArtistPhotoOptions {
         if (ReadMode.isCacheOnly) throw CacheMiss()
@@ -834,21 +839,17 @@ class LibrarianRepository(
 
     override fun setArtistImageChoice(name: String, artworkUrl: String, source: String) {
         if (ReadMode.isCacheOnly) throw CacheMiss()
-        client.put(
+        val reply = client.put(
             listOf("api", "artist-image", "choice"),
             """{"name":${JsonPrimitive(name)},"artwork_url":${JsonPrimitive(artworkUrl)},"source":${JsonPrimitive(source)}}""",
         )
-        val cacheKey = "artist|$name"
-        images[cacheKey] = artworkUrl
-        noImage -= cacheKey
+        cache.put(cacheKey(listOf("api", "artist-image"), mapOf("name" to name)), reply)
     }
 
     override fun clearArtistImageChoice(name: String) {
         if (ReadMode.isCacheOnly) throw CacheMiss()
-        client.delete(listOf("api", "artist-image", "choice"), mapOf("name" to name))
-        val cacheKey = "artist|$name"
-        images.remove(cacheKey)
-        noImage -= cacheKey
+        val reply = client.delete(listOf("api", "artist-image", "choice"), mapOf("name" to name))
+        cache.put(cacheKey(listOf("api", "artist-image"), mapOf("name" to name)), reply)
     }
 
     private fun lookup(cacheKey: String, segments: List<String>, query: Map<String, String?>): String? {
