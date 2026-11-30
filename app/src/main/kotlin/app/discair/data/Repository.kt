@@ -1,8 +1,5 @@
 package app.discair.data
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import app.discair.net.ConnectionException
 import java.io.IOException
 import javax.net.ssl.SSLException
@@ -379,8 +376,7 @@ class LibrarianRepository(
     private val baseUrl: String,
     private val cache: ResponseCache = NoCache,
 ) : LibraryRepository {
-    private var stale by mutableStateOf<Long?>(null)
-    override val staleSince: Long? get() = stale
+    override val staleSince: Long? get() = client.staleSince
 
     private val images = ConcurrentHashMap<String, String>()
     private val owned = ConcurrentHashMap<String, java.util.Optional<String>>()
@@ -471,7 +467,6 @@ class LibrarianRepository(
             return
         }
         cache.put(key, page())
-        stale = null
     }
 
     override fun genrePage(tag: String) = read<GenrePage>(listOf("api", "genres", tag))
@@ -892,12 +887,13 @@ class LibrarianRepository(
         val key = cacheKey(segments, query)
         // First paint from the saved copy: no request, and the offline banner is left alone.
         if (ReadMode.isCacheOnly) return cache.get(key)?.body ?: throw CacheMiss()
+        val startGeneration = client.responseGeneration
         return try {
-            client.get(segments, query).also { cache.put(key, it); stale = null }
+            client.get(segments, query).also { cache.put(key, it) }
         } catch (e: Exception) {
             if (!isOffline(e)) throw e
             val hit = cache.get(key) ?: throw e
-            stale = hit.savedAtMillis
+            client.usedOfflineCopy(startGeneration, hit.savedAtMillis)
             hit.body
         }
     }

@@ -25,9 +25,7 @@ import org.junit.Test
 class OfflineReadTest {
     private class Net {
         var handler: (okhttp3.Request) -> Response = { error("no handler") }
-        val paths = mutableListOf<String>()
         val client: OkHttpClient = OkHttpClient.Builder().addInterceptor(Interceptor { chain ->
-            paths += chain.request().method + " " + chain.request().url.encodedPath
             handler(chain.request())
         }).build()
     }
@@ -57,6 +55,34 @@ class OfflineReadTest {
         net.handler = { reply(it, 200, picks) }
         repo.picks(5)
         assertNull(repo.staleSince) // reading live again clears the notice
+    }
+
+    @Test fun serverCheckClearsOfflineBanner() {
+        val net = Net()
+        val repo = repo(net)
+        net.handler = { reply(it, 200, picks) }
+        repo.picks(5)
+        net.handler = { throw UnknownHostException("l.test") }
+        repo.picks(5)
+        assertNotNull(repo.staleSince)
+
+        net.handler = { reply(it, 200, "{}") }
+        assertTrue(repo.serverReads(null).librarianReachable)
+        assertNull(repo.staleSince)
+    }
+
+    @Test fun olderTimeoutCannotRestoreBannerAfterLiveRead() {
+        val net = Net()
+        val repo = repo(net)
+        net.handler = { reply(it, 200, picks) }
+        repo.picks(5)
+        net.handler = {
+            net.handler = { reply(it, 200, """{"acquisitions":[]}""") }
+            repo.acquisitions()
+            throw java.net.SocketTimeoutException()
+        }
+        assertEquals("B", repo.picks(5).items.single().album)
+        assertNull(repo.staleSince)
     }
 
     @Test fun offlineWithNothingSavedStillFails() {
