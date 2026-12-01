@@ -189,6 +189,7 @@ internal fun BentoGenre(route: GenreRoute, loaded: Loaded<GenrePage>, open: Open
                                                     .clip(RoundedCornerShape(BentoRules.COVER_TILE_RADIUS.dp))
                                                     .sharedCover(a.key),
                                                 rect = true,
+                                                rgid = a.releaseGroupMbid,
                                             )
                                             Text(a.name, style = BentoType.rowTitle(), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                             Text(

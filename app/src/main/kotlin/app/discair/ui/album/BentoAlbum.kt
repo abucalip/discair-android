@@ -201,6 +201,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                                     d.artist, d.title, d.coverUrl,
                                     Modifier.size(coverSize).clip(RoundedCornerShape(BentoRules.COVER_LARGE_RADIUS.dp)).sharedCover(d.route.key),
                                     rect = true,
+                                    rgid = d.info?.releaseGroupMbid,
                                 )
                                 if (d.canPickEdition) {
                                     EditionStack(d.editionCount, d.onPickEdition, Modifier.align(Alignment.BottomStart).padding(8.dp))
@@ -445,6 +446,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                                             .clip(RoundedCornerShape(BentoRules.COVER_TILE_RADIUS.dp))
                                             .then(if (album.key != d.route.key) Modifier.sharedCover(album.key) else Modifier),
                                         rect = true,
+                                        rgid = album.releaseGroupMbid,
                                     )
                                     Text(album.name, style = BentoType.rowTitle(), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(

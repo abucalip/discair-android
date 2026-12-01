@@ -244,7 +244,7 @@ private fun MissingCard(artist: String, album: MissingAlbum, open: Opener) {
             Modifier.clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button) { open.album(album.key, artist, album.name, null, album.year) },
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            CoverStackCover(artist, album.name, null, Modifier.fillMaxWidth())
+            CoverStackCover(artist, album.name, null, Modifier.fillMaxWidth(), rgid = album.releaseGroupMbid)
             Text(album.name, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp))
         }
         GetAlbumButton(artist, album.name, pageMetadata(artist, album.name, album.year))

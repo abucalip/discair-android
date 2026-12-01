@@ -94,7 +94,7 @@ internal fun IndexGenre(route: GenreRoute, loaded: Loaded<GenrePage>, open: Open
                                         Modifier.weight(1f).clickable(role = Role.Button) { open.album(a.key, a.artist, a.name, a.id, a.year) }.semantics(mergeDescendants = true) { contentDescription = said },
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
-                                        AlbumCover(a.artist, a.name, null, Modifier.fillMaxWidth().aspectRatio(1f).sharedCover(a.key), rect = true)
+                                        AlbumCover(a.artist, a.name, null, Modifier.fillMaxWidth().aspectRatio(1f).sharedCover(a.key), rect = true, rgid = a.releaseGroupMbid)
                                         Text(a.name, style = IndexType.rowTitle().copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         IndexLabel(listOfNotNull(a.artist.ifBlank { null }, a.year?.toString()).joinToString(" · "))
                                         if (a.owned) IndexLabel("In library", color = p.ok)

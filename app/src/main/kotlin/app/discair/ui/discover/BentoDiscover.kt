@@ -223,7 +223,7 @@ private fun BentoDiscoverEntryTile(
         BentoActionSheet(
             eyebrow = "Recommendation",
             title = item.album,
-            cover = { AlbumCover(artist, item.album, null, Modifier.size(54.dp).clip(RoundedCornerShape(14.dp)), rect = true) },
+            cover = { AlbumCover(artist, item.album, null, Modifier.size(54.dp).clip(RoundedCornerShape(14.dp)), rect = true, rgid = item.effectiveReleaseGroupMbid) },
             items = listOf(
                 Triple(if (saveState == SaveState.Saved) "Remove saved" else "Save for later", BentoIcons.Bookmark, onSave),
                 Triple("Open artist · $artist", BentoIcons.MusicNote) { open.artist(artist, null, null, null) },
@@ -248,6 +248,7 @@ private fun BentoDiscoverEntryTile(
                     .then(if (sharedKey != null) Modifier.sharedCover(sharedKey) else Modifier)
                     .clickable(role = Role.Button, onClickLabel = "Open ${item.album}", onClick = openAlbum),
                 rect = true,
+                rgid = item.effectiveReleaseGroupMbid,
             )
             Spacer(Modifier.height(10.dp))
             if (!reason.isNullOrBlank()) {
@@ -312,6 +313,7 @@ private fun BentoDiscoverEntryTile(
                     .then(if (sharedKey != null) Modifier.sharedCover(sharedKey) else Modifier)
                     .clickable(role = Role.Button, onClickLabel = "Open ${item.album}", onClick = openAlbum),
                 rect = true,
+                rgid = item.effectiveReleaseGroupMbid,
             )
             Spacer(Modifier.height(8.dp))
             Text(

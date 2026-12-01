@@ -166,7 +166,7 @@ internal fun CoverStackAlbumContent(d: CoverStackAlbumData, open: Opener, list: 
                                 .clickable(role = Role.Button) { open.album(album.key, album.artist, album.name, null, album.year) },
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            CoverStackCover(album.artist, album.name, null, Modifier.fillMaxWidth())
+                            CoverStackCover(album.artist, album.name, null, Modifier.fillMaxWidth(), rgid = album.releaseGroupMbid)
                             Text(album.name, Modifier.padding(top = 6.dp), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
                             Text(album.artist, color = p.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                             // The owned state is said in words, never by colour alone.
@@ -198,7 +198,7 @@ private fun Sleeve(d: CoverStackAlbumData) {
         Box(Modifier.size(216.dp).coverStackShadow(shape, p, 4f).clip(shape)) {
             FlipCover(d.backs, 216.dp) {
                 Box(Modifier.size(216.dp)) {
-                    AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(216.dp).sharedCover(d.route.key), rect = true)
+                    AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(216.dp).sharedCover(d.route.key), rect = true, rgid = d.info?.releaseGroupMbid)
                     if (d.canPickEdition) EditionStack(d.editionCount, d.onPickEdition, Modifier.align(Alignment.BottomStart))
                 }
             }

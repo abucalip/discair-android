@@ -168,8 +168,8 @@ fun FlowHeading(title: String, modifier: Modifier = Modifier, link: String? = nu
 
 /** A cover with no outline, radius 8 unless [radius] says otherwise (flow.css `.cv`). */
 @Composable
-fun FlowCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 8) {
-    AlbumCover(artist, album, ownedPath, modifier.aspectSquare().clip(RoundedCornerShape(radius.dp)), rect = true)
+fun FlowCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 8, rgid: String? = null) {
+    AlbumCover(artist, album, ownedPath, modifier.aspectSquare().clip(RoundedCornerShape(radius.dp)), rect = true, rgid = rgid)
 }
 
 /** A round artist photo 80dp, its name under it, two lines at most, centred, in a cell 84dp wide (flow.css `.who`). */

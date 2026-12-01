@@ -167,6 +167,7 @@ private fun IndexEntry(
                 Modifier.size(cover).aspectRatio(1f).then(if (sharedKey != null) Modifier.sharedCover(sharedKey) else Modifier)
                     .clickable(role = Role.Button, onClickLabel = "Open ${item.album}", onClick = openAlbum),
                 rect = true,
+                rgid = item.effectiveReleaseGroupMbid,
             )
             Column(Modifier.weight(1f)) {
                 GalleryListsRules.entryGenre(item.genres, item.genreRowLabel)?.let { IndexLabel(it) }
@@ -226,7 +227,7 @@ private fun DismissMenu(entry: DiscoveryEntry, onDismiss: (artistToo: Boolean) -
         if (menu) app.discair.ui.common.IndexMenuSheet(
             items, onDismiss = { menu = false },
             header = app.discair.ui.common.IndexMenuHeader(item.album, item.artistName) {
-                AlbumCover(item.artistName, item.album, null, Modifier.size(app.discair.ui.common.IndexSheetRules.HEADER_ART.dp), rect = true)
+                AlbumCover(item.artistName, item.album, null, Modifier.size(app.discair.ui.common.IndexSheetRules.HEADER_ART.dp), rect = true, rgid = item.effectiveReleaseGroupMbid)
             },
         )
     }

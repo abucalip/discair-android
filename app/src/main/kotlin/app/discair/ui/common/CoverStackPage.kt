@@ -94,10 +94,10 @@ fun CoverStackHeading(title: String, modifier: Modifier = Modifier, link: String
 
 /** A cover with the 1.5dp ink outline, radius 6 unless [radius] says otherwise (mockup `.cv`). */
 @Composable
-fun CoverStackCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 6) {
+fun CoverStackCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 6, rgid: String? = null) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(radius.dp)
-    AlbumCover(artist, album, ownedPath, modifier.aspectSquare().clip(shape).border(CoverStackRules.outline(p).dp, p.edgeStrong, shape), rect = true)
+    AlbumCover(artist, album, ownedPath, modifier.aspectSquare().clip(shape).border(CoverStackRules.outline(p).dp, p.edgeStrong, shape), rect = true, rgid = rgid)
 }
 
 /** A round artist photo, 68dp, with its name under it, two lines at most (mockup `.who`). */

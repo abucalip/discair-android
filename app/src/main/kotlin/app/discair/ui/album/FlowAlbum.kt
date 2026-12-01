@@ -131,7 +131,7 @@ internal fun FlowAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyLi
                                 .clickable(role = Role.Button) { open.album(album.key, album.artist, album.name, null, album.year) },
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            FlowCover(album.artist, album.name, null, Modifier.fillMaxWidth())
+                            FlowCover(album.artist, album.name, null, Modifier.fillMaxWidth(), rgid = album.releaseGroupMbid)
                             Text(album.name, Modifier.padding(top = 6.dp), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.sp))
                             Text(album.artist, color = p.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp))
                             // The owned state is said in words, never by colour alone.
@@ -161,7 +161,7 @@ private fun Cover(d: CoverStackAlbumData, onTint: (Color) -> Unit) {
     Box(Modifier.padding(top = 2.dp, bottom = 8.dp).size(size).flowDepth(3, shape, p).clip(shape)) {
         FlipCover(d.backs, size) {
             Box(Modifier.size(size)) {
-                AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(size).sharedCover(d.route.key), rect = true, onColor = onTint)
+                AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(size).sharedCover(d.route.key), rect = true, onColor = onTint, rgid = d.info?.releaseGroupMbid)
                 if (d.canPickEdition) EditionStack(d.editionCount, d.onPickEdition, Modifier.align(Alignment.BottomStart))
             }
         }

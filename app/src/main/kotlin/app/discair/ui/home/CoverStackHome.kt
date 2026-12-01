@@ -195,12 +195,12 @@ private fun SectionHeading(title: String, link: String? = null, onLink: () -> Un
 
 /** An outlined cover: 1.5dp ink outline, radius 6 (mockup `.cv`). */
 @Composable
-private fun OutlinedCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 6) {
+private fun OutlinedCover(artist: String, album: String, ownedPath: String?, modifier: Modifier = Modifier, radius: Int = 6, rgid: String? = null) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(radius.dp)
     AlbumCover(
         artist, album, ownedPath,
-        modifier.aspectSquare().clip(shape).border(CoverStackRules.outline(p).dp, p.edgeStrong, shape), rect = true,
+        modifier.aspectSquare().clip(shape).border(CoverStackRules.outline(p).dp, p.edgeStrong, shape), rect = true, rgid = rgid,
     )
 }
 
@@ -325,7 +325,7 @@ private fun Sleeves(front: Pick?, behind: List<Pair<Int, Pick>>, count: Int, onS
                 Box(
                     sleeve.clip(shape).border(ol, p.edgeStrong, shape)
                         .clickable(role = Role.Button, onClickLabel = "Show ${entry.second.album}") { onPick(entry.first) },
-                ) { AlbumCover(entry.second.artist, entry.second.album, null, Modifier.fillMaxSize(), rect = true) }
+                ) { AlbumCover(entry.second.artist, entry.second.album, null, Modifier.fillMaxSize(), rect = true, rgid = entry.second.releaseGroupMbid) }
             } else if (front == null) {
                 Box(sleeve.clip(shape).background(p.raised).border(ol, p.edgeStrong, shape))
             }
@@ -333,7 +333,7 @@ private fun Sleeves(front: Pick?, behind: List<Pair<Int, Pick>>, count: Int, onS
         val frontModifier = Modifier.width(248.dp).aspectRatio(1f)
         if (front != null) {
             Box(frontModifier.coverStackShadow(shape, p, 4f).clip(shape).border(ol, p.edgeStrong, shape)) {
-                AlbumCover(front.artist, front.album, null, Modifier.fillMaxSize(), rect = true)
+                AlbumCover(front.artist, front.album, null, Modifier.fillMaxSize(), rect = true, rgid = front.releaseGroupMbid)
             }
         } else {
             Box(frontModifier.coverStackShadow(shape, p, 4f).clip(shape).background(p.raised).border(ol, p.edgeStrong, shape))
@@ -431,7 +431,7 @@ private fun ArrivalCards(rows: List<ArrivalRow>, open: Opener, onAll: () -> Unit
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedCover(job.artistName, job.albumName, null, Modifier.size(52.dp))
+                OutlinedCover(job.artistName, job.albumName, null, Modifier.size(52.dp), rgid = job.releaseGroup)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(job.title, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.sp))
                     Text(

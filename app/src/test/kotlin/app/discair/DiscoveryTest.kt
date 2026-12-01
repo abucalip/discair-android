@@ -113,4 +113,16 @@ class DiscoveryTest {
         assertEquals("", pickReason(entries[0].item.because, entries[0].item.similarTo))
         assertEquals("Because you listen to rock", pickReason(entries[1].item.because, entries[1].item.similarTo))
     }
+
+    @Test fun discoveryItemReadsReleaseGroupMbidWithMbidFallback() {
+        val body = """{"items":[
+            {"artist":"Steven Wilson","album":"Requiem","release_group_mbid":"9e868dc8-f6ee-4ef5-8797-32e7086e2cde","mbid":"fallback"},
+            {"artist":"Artist","album":"New Release","mbid":"8bfc7768-1f07-4a97-a440-48de346b044b"},
+            {"artist":"Artist","album":"No Mbid","release_group_mbid":" "}
+        ]}"""
+        val entries = parseDiscovery(body).entries
+        assertEquals("9e868dc8-f6ee-4ef5-8797-32e7086e2cde", entries[0].item.effectiveReleaseGroupMbid)
+        assertEquals("8bfc7768-1f07-4a97-a440-48de346b044b", entries[1].item.effectiveReleaseGroupMbid)
+        assertNull(entries[2].item.effectiveReleaseGroupMbid)
+    }
 }

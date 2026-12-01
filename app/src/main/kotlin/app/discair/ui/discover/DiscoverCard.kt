@@ -154,6 +154,7 @@ fun DiscoverCard(
                 artist, item.album, null,
                 Modifier.fillMaxWidth().aspectSquare().clickable(role = Role.Button, onClick = openAlbum),
                 rect = true,
+                rgid = item.effectiveReleaseGroupMbid,
             )
             CardMenu(entry, saveState, onSave, onDismiss, Modifier.align(Alignment.TopEnd))
             if (item.acquired) Box(Modifier.align(Alignment.BottomEnd).padding(8.dp)) { OwnedMark(true) }
