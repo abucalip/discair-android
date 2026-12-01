@@ -121,6 +121,7 @@ internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints
 internal fun GalleryDiscoverHead(list: DiscoveryList, onOpenLists: () -> Unit) {
     Column(Modifier.statusBarsPadding()) {
         GalleryPageHead("Discover", Modifier.padding(top = 10.dp).semantics { heading() }, eyebrow = GalleryListsRules.dateLine(LocalDate.now()))
+        RadioMixEntry()
         GalleryDiscoverSwitch(list, onOpenLists, Modifier.padding(top = 6.dp, bottom = 4.dp))
     }
 }

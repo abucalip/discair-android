@@ -393,3 +393,9 @@ Each theme has more than one palette, all in `ui/theme/Palette.kt` with the same
 - Port of LB-19's artist/tag seeds, familiarity/mode controls and ordered preview; native playback replaces the web save action. Controls use a stack page for phone space, with system and visible Back returning consistently.
 - Request, empty, unconfigured, error and ownership-unavailable states use text. Failed/empty/cancelled generation preserves playback; detail rechecks ownership before playing. Shared Inbox rows retain download progress and safe refusal messages.
 - Code review covered all artist layouts and the shared Discover entry. Kotlin is unsupported by the skill's automated audit (zero files checked); real-device visual, 200% font-scale, TalkBack and performance checks remain pending because no USB device was available.
+
+## Compact mix builder (owner-selected A)
+
+- Compact “Make a mix” entry above Discover’s selectors and on every Home layout, using theme buttons, colours, typography and shapes.
+- Builder groups tag and mode controls, with a bottom Generate action above the player; controls stack at large font sizes and the form scrolls above the keyboard. Existing artist seeds and preview/playback behaviour remain intact.
+- Real-device visual, TalkBack, 200% font-scale and performance checks remain pending: no USB device was connected.

@@ -77,6 +77,7 @@ internal fun CoverStackDiscoverHeader(list: DiscoveryList, onSelect: (DiscoveryL
     val lists = DiscoveryList.entries.filter { it != DiscoveryList.Insights }
     // Insights are the second tab; Lists remembers nothing of its own, so it opens the first list.
     CoverStackTitle("Discover", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), maxLines = 1)
+    RadioMixEntry()
     CoverStackTabs(
         listOf("Lists", "Insights"), if (list == DiscoveryList.Insights) 1 else 0,
         { if (it == 1) onSelect(DiscoveryList.Insights) else if (list == DiscoveryList.Insights) onSelect(lists.first()) },

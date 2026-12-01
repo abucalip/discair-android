@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import app.discair.ui.discover.RadioMixEntry
 import app.discair.data.Shelves
 import app.discair.model.FeedbackAction
 import app.discair.model.GenreTile
@@ -153,6 +154,7 @@ internal fun IndexHome(
     val taken = (listOf(settled) + stripAt).mapNotNull { items.getOrNull(it) }.map { routeKey(it.artist, it.title) }.toSet()
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom)) {
+        item(key = "make_mix") { RadioMixEntry() }
         var block = 0
         data.banner?.let { item(key = "banner") { Banner(it, retry = data.retryPicks, onServer = onServer) } }
         val headAt = block++

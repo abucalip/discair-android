@@ -261,7 +261,10 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
             // Soft Brut: Lists | Insights, then the list names (CoverStackDiscover.kt); every other theme draws the chips below.
             if (app.discair.ui.common.isCoverStack()) CoverStackDiscoverHeader(list) { if (it != list) { selected = it.name; statusLine = null } }
             // Flow: the bar above carries the large title; the one switch row and its list sheet are FlowDiscover.kt's.
-            else if (app.discair.ui.common.isFlow()) FlowDiscoverSwitch(list) { sheetOpen = true }
+            else if (app.discair.ui.common.isFlow()) {
+                RadioMixEntry()
+                FlowDiscoverSwitch(list) { sheetOpen = true }
+            }
             // Gallery: the date line and title, then Flow's one switch row in Gallery's type; it opens the same list sheet (GalleryDiscover.kt).
             else if (app.discair.ui.common.isGallery()) GalleryDiscoverHead(list) { sheetOpen = true }
             // Index: "Discover" with the entry count, then the lists as mono tabs in swipe order (IndexDiscover.kt).
@@ -272,6 +275,7 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
             else if (app.discair.ui.common.isBento()) BentoDiscoverHead(list, choose)
             else {
             PageHeading("Discover", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), large = true)
+            RadioMixEntry()
             // List names as chips in one scrolling row (docs/plans/redesign.md 8.2).
             androidx.compose.foundation.lazy.LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -291,7 +295,6 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
                 PlaylistInboxPage(onOpenInboxEdition)
                 return@Column
             }
-            RadioMixEntry()
             statusLine?.let {
                 Text(
                     it, color = Ink.ChartRedText, style = MaterialTheme.typography.bodyMedium,

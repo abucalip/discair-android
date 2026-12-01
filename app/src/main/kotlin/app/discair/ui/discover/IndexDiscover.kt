@@ -96,6 +96,7 @@ private val Gutter = IndexRules.GUTTER.dp
 internal fun IndexDiscoverHead(list: DiscoveryList, count: String?, onSelect: (DiscoveryList) -> Unit) {
     Column {
         IndexPageHead("Discover", Modifier.semantics { heading() }, count = count)
+        RadioMixEntry()
         IndexTabs(IndexListsRules.tabs, DiscoveryList.entries.indexOf(list), { onSelect(DiscoveryList.entries[it]) }, Modifier.padding(top = 12.dp))
     }
 }
