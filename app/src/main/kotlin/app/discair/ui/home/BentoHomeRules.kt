@@ -22,6 +22,7 @@ object BentoHomeRules {
         HeroTrio,
         NewlyAdded,
         PlayedAndGenres,
+        MakeMix,
         MostPlayed,
         DiscoverTeaser,
         RadioSection,
@@ -54,6 +55,7 @@ object BentoHomeRules {
         if (a.hasHeroTrio) add(TileKind.HeroTrio)
         if (a.hasNewlyAdded) add(TileKind.NewlyAdded)
         if (a.hasPlayedOrGenres) add(TileKind.PlayedAndGenres)
+        add(TileKind.MakeMix)
         if (a.hasMostPlayed) add(TileKind.MostPlayed)
         if (a.hasDiscoverTeaser) add(TileKind.DiscoverTeaser)
         if (a.hasRadioSection) add(TileKind.RadioSection)

@@ -142,6 +142,7 @@ internal fun CoverStackHome(
         { RecentlyPlayed(recent.state, open) },
         { data.insight?.let { InsightCardView(it, open) } },
         { GenresBlock(data.genres, open) },
+        { RadioMixEntry() },
         { StatStrip(data.hero, onStats) },
     )
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -151,7 +152,6 @@ internal fun CoverStackHome(
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 LazyColumn(Modifier.weight(2f), contentPadding = PaddingValues(top = 8.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     data.banner?.let { item(key = "banner") { ServiceBanner(it, onServer) } }
-                    item(key = "make_mix") { RadioMixEntry() }
                     items(2) { modules[it]() }
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 8.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -161,7 +161,6 @@ internal fun CoverStackHome(
         } else {
             LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(top = 8.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 data.banner?.let { item(key = "banner") { ServiceBanner(it, onServer) } }
-                item(key = "make_mix") { RadioMixEntry() }
                 items(modules.size) { modules[it]() }
             }
         }

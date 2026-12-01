@@ -177,7 +177,6 @@ internal fun BentoHome(
         contentPadding = PaddingValues(start = margin, end = margin, top = 4.dp, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-        item(key = "make_mix") { RadioMixEntry() }
         var tileIdx = 0
         visible.forEach { kind ->
             val idx = tileIdx++
@@ -218,6 +217,8 @@ internal fun BentoHome(
                 BentoHomeRules.TileKind.PlayedAndGenres -> item(key = "played_genres") {
                     BentoPlayedAndGenresRow(recentList, genreList, open, onLibrary, Modifier.bentoTileEnter(idx, "bento_home"))
                 }
+
+                BentoHomeRules.TileKind.MakeMix -> item(key = "make_mix") { RadioMixEntry() }
 
                 BentoHomeRules.TileKind.MostPlayed -> item(key = "most_played") {
                     BentoMostPlayedTile(frequentList.take(BentoHomeRules.MOST_PLAYED_SHOWN), open, Modifier.bentoTileEnter(idx, "bento_home"))

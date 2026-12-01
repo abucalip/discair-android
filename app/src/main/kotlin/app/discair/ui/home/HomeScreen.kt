@@ -213,6 +213,7 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
                     is Load.Ready -> GenreRow(state.value, open)
                 }
             }
+            DashModule.MakeMix -> RadioMixEntry()
             DashModule.Radio -> Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onRadio).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -232,7 +233,6 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 LazyColumn(Modifier.weight(2f), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     banner?.let { item(key = "banner") { DashboardBanner(it) } }
-                    item(key = "make_mix") { RadioMixEntry() }
                     itemsIndexed(DashModule.primary, key = { _, m -> m.name }) { i, m -> Box(Modifier.enterStagger(i)) { Module(m, true) } }
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -242,7 +242,6 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
         } else {
             LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 banner?.let { item(key = "banner") { DashboardBanner(it) } }
-                item(key = "make_mix") { RadioMixEntry() }
                 itemsIndexed(DashModule.phone, key = { _, m -> m.name }) { i, m -> Box(Modifier.enterStagger(i)) { Module(m, false) } }
             }
         }

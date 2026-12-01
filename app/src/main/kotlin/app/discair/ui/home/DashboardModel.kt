@@ -247,11 +247,11 @@ object DashboardRules {
 
 /** The modules of 8.1 in the order they appear. Phone is one column; at 840 dp the primary pane is two thirds, the secondary one third. */
 enum class DashModule {
-    Hero, Stats, Pick, Arrivals, Taste, Insight, Numbers, Shelves, Genres, Radio, Server;
+    Hero, Stats, Pick, Arrivals, Taste, Insight, Numbers, Shelves, Genres, MakeMix, Radio, Server;
 
     companion object {
-        val phone = listOf(Hero, Stats, Pick, Arrivals, Taste, Insight, Numbers, Shelves, Genres, Radio, Server)
-        val primary = listOf(Hero, Pick, Arrivals, Numbers, Shelves, Genres, Radio, Server)
+        val phone = listOf(Hero, Stats, Pick, Arrivals, Taste, Insight, Numbers, Shelves, Genres, MakeMix, Radio, Server)
+        val primary = listOf(Hero, Pick, Arrivals, Numbers, Shelves, Genres, MakeMix, Radio, Server)
         val secondary = listOf(Stats, Taste, Insight)
     }
 }
