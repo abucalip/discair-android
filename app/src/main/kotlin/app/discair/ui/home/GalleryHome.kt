@@ -1,6 +1,7 @@
 package app.discair.ui.home
 
 import android.content.Context
+import app.discair.ui.discover.RadioMixEntry
 import app.discair.ui.theme.toTween
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
@@ -139,6 +140,7 @@ internal fun GalleryHome(
     bar()
     LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(top = 0.dp, bottom = bottom)) {
         // Each block rises in turn as the page arrives (galleryArrive); the count follows the blocks actually shown.
+        item(key = "make_mix") { RadioMixEntry() }
         var block = 0
         data.banner?.let { item(key = "banner") { GalleryBanner(it, link = "Server", onLink = onServer) } }
         val heroAt = block++

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.mutableStateListOf
+import app.discair.ui.discover.RadioMixEntry
 import app.discair.ui.theme.enterStagger
 import java.time.Instant
 import androidx.compose.foundation.layout.Column
@@ -231,6 +232,7 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 LazyColumn(Modifier.weight(2f), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     banner?.let { item(key = "banner") { DashboardBanner(it) } }
+                    item(key = "make_mix") { RadioMixEntry() }
                     itemsIndexed(DashModule.primary, key = { _, m -> m.name }) { i, m -> Box(Modifier.enterStagger(i)) { Module(m, true) } }
                 }
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -240,6 +242,7 @@ fun HomeScreen(open: Opener, onRadio: () -> Unit = {}, onDownloads: () -> Unit =
         } else {
             LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(top = 16.dp, bottom = bottom), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 banner?.let { item(key = "banner") { DashboardBanner(it) } }
+                item(key = "make_mix") { RadioMixEntry() }
                 itemsIndexed(DashModule.phone, key = { _, m -> m.name }) { i, m -> Box(Modifier.enterStagger(i)) { Module(m, false) } }
             }
         }

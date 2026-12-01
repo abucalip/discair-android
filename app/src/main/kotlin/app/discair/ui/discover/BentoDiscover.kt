@@ -80,6 +80,7 @@ private val Gap = BentoRules.GRID_GAP.dp
  */
 @Composable
 internal fun BentoDiscoverHead(list: DiscoveryList, onSelect: (DiscoveryList) -> Unit) {
+    RadioMixEntry()
     BentoTabs(
         labels = DiscoveryList.entries.map { it.label },
         selectedIndex = DiscoveryList.entries.indexOf(list).coerceAtLeast(0),

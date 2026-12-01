@@ -53,7 +53,9 @@ class RadioMixActionsTest {
                 generateRadioMix(RadioMixRequest("artist", "artist"), { throw error }, { queue = it }, StandardTestDispatcher(testScheduler))
                 fail("Expected error")
             } catch (caught: Exception) {
-                assertEquals(error, caught)
+                // Coroutine stack-trace recovery may copy the exception across withContext.
+                assertEquals(error.javaClass, caught.javaClass)
+                assertEquals(error.message, caught.message)
             }
             assertEquals(existing, queue)
         }

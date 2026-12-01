@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.discair.ui.discover.RadioMixEntry
 import app.discair.data.Shelves
 import app.discair.model.FeedbackAction
 import app.discair.model.GenreTile
@@ -176,6 +177,7 @@ internal fun BentoHome(
         contentPadding = PaddingValues(start = margin, end = margin, top = 4.dp, bottom = bottom),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
+        item(key = "make_mix") { RadioMixEntry() }
         var tileIdx = 0
         visible.forEach { kind ->
             val idx = tileIdx++
