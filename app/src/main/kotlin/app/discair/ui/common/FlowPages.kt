@@ -215,13 +215,15 @@ fun FlowSmallButton(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.height(FlowPagesRules.SMALL_BUTTON.dp).then(if (label == null) Modifier.width(FlowPagesRules.SMALL_BUTTON.dp) else Modifier.padding(horizontal = 14.dp))
-                .clip(shape).background(if (primary) p.accent else p.raised),
+            Modifier.heightIn(min = FlowPagesRules.SMALL_BUTTON.dp)
+                .then(if (label == null) Modifier.width(FlowPagesRules.SMALL_BUTTON.dp) else Modifier)
+                .clip(shape).background(if (primary) p.accent else p.raised)
+                .then(if (label == null) Modifier else Modifier.padding(horizontal = 14.dp, vertical = 8.dp)),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) Icon(icon, contentDescription = null, tint = if (label == null && !primary) p.text else ink, modifier = Modifier.size(if (label == null) 18.dp else 20.dp))
             if (icon != null && label != null) Spacer(Modifier.width(4.dp))
-            if (label != null) Text(label, color = ink, maxLines = 1, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
+            if (label != null) Text(label, color = ink, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
         }
     }
 }

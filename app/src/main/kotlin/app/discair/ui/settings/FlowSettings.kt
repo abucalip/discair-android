@@ -10,14 +10,18 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,7 +62,14 @@ internal fun FlowSettingsRow(
     val tone = if (stateColor == MaterialTheme.colorScheme.onSurfaceVariant) Color.Unspecified else stateColor
     FlowListRow(
         title, modifier, state, onClick, divider, leading = { FlowIconTile(icon) },
-        trailing = trailing ?: if (onClick != null) null else ({}), stateColor = tone,
+        trailing = if (trailing != null && onClick != null) {
+            {
+                CompositionLocalProvider(LocalContentColor provides FlowRules.chevron(LocalPalette.current)) {
+                    Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) { trailing() }
+                }
+            }
+        } else trailing ?: if (onClick != null) null else ({}),
+        stateColor = tone, stateMaxLines = Int.MAX_VALUE,
     )
 }
 
@@ -94,7 +105,7 @@ internal fun FlowSettingsHead(title: String, onBack: (() -> Unit)?, barTitle: St
 /** The page's scroll column, clear of the floating navigation and the mini player. */
 @Composable
 internal fun FlowSettingsColumn(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + LocalBottomClearance.current), content = content)
+    Column(Modifier.fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 24.dp + LocalBottomClearance.current), content = content)
 }
 
 /** The Settings page: Server and services; Look and sound; Listening; Playback; then the connection buttons and Sign out. */
@@ -137,7 +148,7 @@ internal fun FlowSettingsPage(
             FlowSmallButton("Edit servers", null, false, "Edit servers", Modifier.weight(1f)) { model.editServers() }
         }
         // Destructive and rare: set apart and always confirmed (the sheet is the page's).
-        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             FlowDangerButton("Sign out…", onSignOut)
         }
     }
@@ -148,7 +159,7 @@ internal fun FlowSettingsPage(
 internal fun FlowDangerButton(label: String, onClick: () -> Unit) {
     val p = LocalPalette.current
     Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Box(Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).background(p.raised).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).background(p.raised).padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
             Text(label, color = p.chartRedText, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold))
         }
     }

@@ -384,6 +384,8 @@ internal enum class PlaybackShow { All, LookAndSound, Rest }
  * Streaming quality and scrobbling. Both are per device and apply to songs started afterwards. Soft Brut lists the Equalizer and Crossfade rows under Look and sound and the rest under Playback; every other theme shows [PlaybackShow.All]. */
 @Composable
 internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, onCrossfade: () -> Unit, show: PlaybackShow = PlaybackShow.All) {
+    val flow = app.discair.ui.common.isFlow()
+    val helpPadding = if (flow) Modifier.padding(bottom = 16.dp) else Modifier
     val settings = container.playerSettings
     var rate by remember { mutableStateOf(settings.maxBitRate) }
     var scrobble by remember { mutableStateOf(settings.scrobbling) }
@@ -410,7 +412,7 @@ internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, 
     }
     Text(
         "Original plays the file as it is and keeps songs gapless. A lower rate converts on the server and saves data, but the converted stream can leave a short gap between songs. It applies to songs you start after changing it.",
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = helpPadding, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     app.discair.ui.settings.SettingsRow(
         app.discair.ui.player.PlayerIcons.MusicNote, "Scrobble plays",
@@ -421,14 +423,15 @@ internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, 
     Text(
         if (scrobble) "Songs you play here are added to your listening history, which also shapes your recommendations."
         else "Plays are not sent, so they will not change your history or recommendations.",
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = helpPadding, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     // Songs saved with "Download to device": how many, how much room they take, and one way to clear them.
     val offline = container.offline
     val offlineStatus by offline.status.collectAsState()
     val savedCount = offlineStatus.count { it.value == app.discair.player.OfflineStatus.Done }
     val offlineScope = androidx.compose.runtime.rememberCoroutineScope()
-    Row(Modifier.fillMaxWidth().heightIn(min = Target), verticalAlignment = Alignment.CenterVertically) {
+    if (flow) app.discair.ui.common.FlowDivider()
+    Row(Modifier.fillMaxWidth().heightIn(min = Target).then(if (flow) Modifier.padding(vertical = 12.dp) else Modifier), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text("Downloaded songs", style = MaterialTheme.typography.titleMedium)
             Text(
