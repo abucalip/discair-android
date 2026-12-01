@@ -22,8 +22,8 @@ android {
         applicationId = "app.discair"
         minSdk = 33
         targetSdk = 33
-        versionCode = 21
-        versionName = "1.8.3"
+        versionCode = 22
+        versionName = "1.8.4"
     }
 
     signingConfigs {
