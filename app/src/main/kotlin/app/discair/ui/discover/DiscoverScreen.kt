@@ -146,7 +146,7 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
     }
 
     val loaded = rememberLoad(list) {
-        if (list == DiscoveryList.Insights) emptyList()
+        if (list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox) emptyList()
         else if (list == DiscoveryList.Daily) kotlinx.coroutines.runBlocking {
             // The four lens lists are read together, not one after the other.
             val cacheOnly = app.discair.data.ReadMode.isCacheOnly
@@ -264,7 +264,7 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
             else if (app.discair.ui.common.isFlow()) FlowDiscoverSwitch(list) { sheetOpen = true }
             // Gallery: the date line and title, then Flow's one switch row in Gallery's type; it opens the same list sheet (GalleryDiscover.kt).
             else if (app.discair.ui.common.isGallery()) GalleryDiscoverHead(list) { sheetOpen = true }
-            // Index: "Discover" with the entry count, then the seven lists as mono tabs in swipe order (IndexDiscover.kt).
+            // Index: "Discover" with the entry count, then the lists as mono tabs in swipe order (IndexDiscover.kt).
             else if (app.discair.ui.common.isIndex()) IndexDiscoverHead(
                 list, app.discair.ui.common.IndexListsRules.headCount(list, (loaded.state as? Load.Ready)?.value?.let { s -> FlowDiscoverRules.sections(list, s, hidden).map { it.count } }), choose,
             )
@@ -287,8 +287,11 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
                 }
             }
             }
+            if (list == DiscoveryList.PlaylistInbox) {
+                PlaylistInboxPage(onOpenInboxEdition)
+                return@Column
+            }
             RadioMixEntry()
-            PlaylistInboxShelf(onOpenInboxEdition)
             statusLine?.let {
                 Text(
                     it, color = Ink.ChartRedText, style = MaterialTheme.typography.bodyMedium,
