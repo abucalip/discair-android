@@ -64,7 +64,7 @@ class LibraryViewModelTest {
         override fun artistBio(artist: String): String? = null
         override fun search(query: String, onEvent: (app.discair.model.SearchEvent) -> Unit) = Unit
         override fun albumLinks(artist: String, album: String, mbid: String?) = app.discair.model.AlbumLinks()
-        override fun albumImage(artist: String, album: String): String? = null
+        override fun albumImage(artist: String, album: String, rgid: String?): String? = null
         override fun artistImage(name: String): String? = null
         override fun acquireAlbum(artist: String, album: String, metadata: kotlinx.serialization.json.JsonObject) = app.discair.model.GetState.Idle
         override fun acquireTrack(artist: String, album: String, title: String, trackNumber: Int?, year: Int?, metadata: kotlinx.serialization.json.JsonObject?) = app.discair.model.GetState.Idle

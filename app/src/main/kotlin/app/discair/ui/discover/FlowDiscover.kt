@@ -24,6 +24,8 @@ import app.discair.ui.common.FlowListRow
 import app.discair.ui.common.ModalBottomSheet
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -268,9 +270,10 @@ internal object FlowDiscoverRules {
     /** One row of the list sheet: the list, its icon and the line under its name. */
     class SheetRow(val list: DiscoveryList, val icon: ImageVector, val subtitle: String)
 
-    /** The sheet's rows in [DiscoveryList.entries] order: the five lists, then (under "Yours") Saved and Insights. */
+    /** The sheet's rows in [DiscoveryList.entries] order: the lists, then (under "Yours") Saved and Insights. */
     val sheetRows: List<SheetRow> = listOf(
         SheetRow(DiscoveryList.Daily, ArtIcons.Sun, "Four lists, new each day"),
+        SheetRow(DiscoveryList.PlaylistInbox, ArtIcons.Disc, "Playlists delivered to your inbox"),
         SheetRow(DiscoveryList.DeepDive, ArtIcons.Album, "More from artists you play, by genre"),
         SheetRow(DiscoveryList.NewReleases, ArtIcons.MusicNote, "Recent albums near your taste"),
         SheetRow(DiscoveryList.Classics, ArtIcons.Lib, "Well-known albums you do not own"),
@@ -284,6 +287,7 @@ internal object FlowDiscoverRules {
 
     /** The short name the switch shows (owner decision O2); the sheet and everything else keep [DiscoveryList.label]. */
     fun switchName(list: DiscoveryList): String = when (list) {
+        DiscoveryList.PlaylistInbox -> "Inbox"
         DiscoveryList.Classics -> "Collection"
         DiscoveryList.Personal -> "Personal"
         else -> list.label
@@ -331,7 +335,7 @@ internal fun FlowDiscoverSwitch(list: DiscoveryList, onOpen: () -> Unit) {
     }
 }
 
-/** The sheet that lists every list (frame B2): the five lists, then Saved and Insights under "Yours". No counts and no covers. */
+/** The sheet that lists every list (frame B2): the lists, then Saved and Insights under "Yours". No counts and no covers. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FlowListSheet(list: DiscoveryList, onSelect: (DiscoveryList) -> Unit, onDismiss: () -> Unit) {
@@ -354,7 +358,7 @@ internal fun FlowListSheet(list: DiscoveryList, onSelect: (DiscoveryList) -> Uni
         }
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = p.rail) {
-        Column(Modifier.padding(bottom = 16.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             Text(
                 "Lists", Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).semantics { heading() }, color = p.text,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),

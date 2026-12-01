@@ -1,19 +1,26 @@
 package app.discair.ui.discover
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,8 +31,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +46,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import app.discair.R
 import app.discair.model.AcquisitionJob
 import app.discair.model.InboxDownload
 import app.discair.model.InboxEdition
@@ -45,12 +58,14 @@ import app.discair.net.ConnectionFailure
 import app.discair.net.classifyException
 import app.discair.player.QueueItem
 import app.discair.ui.LocalBottomClearance
+import app.discair.ui.common.ArtIcons
 import app.discair.ui.common.BackBar
 import app.discair.ui.common.Button
 import app.discair.ui.common.Load
 import app.discair.ui.common.LocalAcquisitions
 import app.discair.ui.common.LocalRepository
 import app.discair.ui.common.OutlinedButton
+import app.discair.ui.common.OutlinedIconButton
 import app.discair.ui.common.PageHeading
 import app.discair.ui.common.rememberLoad
 import java.time.OffsetDateTime
@@ -64,40 +79,42 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun PlaylistInboxShelf(onOpen: (Long) -> Unit) {
+internal fun PlaylistInboxPage(onOpen: (Long) -> Unit) {
     val repo = LocalRepository.current
     val inbox = rememberLoad(repo) { repo.playlistInbox() }
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        PageHeading("Playlist Inbox", Modifier.padding(horizontal = 16.dp))
-        when (val state = inbox.state) {
-            Load.Loading -> InboxStatus("Loading playlists…")
-            is Load.Failed -> InboxStatus(state.failure.message, inbox.reload)
-            is Load.Ready -> {
-                val playlists = state.value
-                if (playlists.items.isEmpty()) {
-                    InboxStatus(
-                        if (playlists.state == "unconfigured") "Connect ListenBrainz in Settings to receive playlists."
-                        else "No playlists have arrived yet.",
-                    )
-                } else {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(playlists.items, key = { it.id }) { edition ->
-                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.medium) {
-                                Column(
-                                    Modifier.width(238.dp).clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                                        onOpen(edition.id)
-                                    }.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                ) {
-                                    Text(edition.displayTitle, style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    EditionMetadata(edition)
-                                }
+    when (val state = inbox.state) {
+        Load.Loading -> InboxStatus("Loading playlists…")
+        is Load.Failed -> InboxStatus(state.failure.message, inbox.reload)
+        is Load.Ready -> {
+            val playlists = state.value
+            if (playlists.items.isEmpty()) {
+                InboxStatus(
+                    if (playlists.state == "unconfigured") "Connect ListenBrainz in Settings to receive playlists."
+                    else "No playlists have arrived yet.",
+                )
+            } else {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp,
+                        bottom = 24.dp + LocalBottomClearance.current),
+                ) {
+                    items(playlists.items, key = { it.id }) { edition ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(edition.id) }
+                                .padding(vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            EditionSleeve(edition, Modifier.weight(0.8f).widthIn(max = 160.dp)
+                                .aspectRatio(1f).clip(MaterialTheme.shapes.small))
+                            Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(edition.displayTitle, style = MaterialTheme.typography.titleLarge,
+                                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                EditionMetadata(edition)
                             }
+                            Icon(ArtIcons.Chevron, null, Modifier.size(18.dp))
                         }
+                        HorizontalDivider()
                     }
                 }
             }
@@ -106,10 +123,18 @@ internal fun PlaylistInboxShelf(onOpen: (Long) -> Unit) {
 }
 
 @Composable
+private fun EditionSleeve(edition: InboxEdition, modifier: Modifier) {
+    val cover = if (edition.source == "cf") R.drawable.inbox_picks else R.drawable.inbox_grooves
+    Image(painterResource(cover), contentDescription = null, modifier, contentScale = ContentScale.Crop)
+}
+
+@Composable
 internal fun InboxEditionScreen(id: Long, onBack: () -> Unit, onPlay: (List<QueueItem>) -> Unit) {
     val repo = LocalRepository.current
     MatchedTracksScreen(id, "Playlist Inbox", { repo.inboxEdition(id) },
-        { position -> repo.downloadInboxTrack(id, position) }, onBack, onPlay) { EditionMetadata(it) }
+        { position -> repo.downloadInboxTrack(id, position) }, onBack, onPlay,
+        artwork = { EditionSleeve(it, Modifier.fillMaxWidth().aspectRatio(3.6f)) },
+    ) { EditionMetadata(it) }
 }
 
 @Composable
@@ -128,6 +153,7 @@ internal fun RadioMixDetailScreen(id: String, onBack: () -> Unit, onPlay: (List<
 private fun MatchedTracksScreen(
     id: Any, label: String, load: () -> InboxEdition, download: (Int) -> InboxDownload,
     onBack: () -> Unit, onPlay: (List<QueueItem>) -> Unit,
+    artwork: (@Composable (InboxEdition) -> Unit)? = null,
     metadata: @Composable (InboxEdition) -> Unit,
 ) {
     val repo = LocalRepository.current
@@ -201,31 +227,41 @@ private fun MatchedTracksScreen(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp + LocalBottomClearance.current),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (artwork != null) item { artwork(currentEdition) }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         PageHeading(currentEdition.displayTitle, large = true)
                         metadata(currentEdition)
-                        Button(onClick = {
-                            if (!playing) {
-                                playing = true
-                                scope.launch {
-                                    try {
-                                        val fresh = withContext(Dispatchers.IO) { load() }
-                                        edition = fresh
-                                        val items = fresh.playbackItems()
-                                        if (items.isNotEmpty()) {
-                                            onPlay(items)
-                                            refreshProblem = null
-                                        } else refreshProblem = "No confirmed owned tracks are available to play."
-                                    } catch (e: CancellationException) {
-                                        throw e
-                                    } catch (e: Exception) {
-                                        refreshProblem = classifyException(e, networkAvailable = true).message
-                                    } finally { playing = false }
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (!playing) {
+                                    playing = true
+                                    scope.launch {
+                                        try {
+                                            val fresh = withContext(Dispatchers.IO) { load() }
+                                            edition = fresh
+                                            val items = fresh.playbackItems()
+                                            if (items.isNotEmpty()) {
+                                                onPlay(items)
+                                                refreshProblem = null
+                                            } else refreshProblem = "No confirmed owned tracks are available to play."
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            refreshProblem = classifyException(e, networkAvailable = true).message
+                                        } finally { playing = false }
+                                    }
                                 }
+                            }, enabled = playback.isNotEmpty() && !playing, modifier = Modifier.weight(1f, fill = false)) {
+                                Icon(ArtIcons.Play, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (playing) "Checking ownership…" else "Play owned tracks")
                             }
-                        }, enabled = playback.isNotEmpty() && !playing) { Text(if (playing) "Checking ownership…" else "Play owned tracks") }
-                        OutlinedButton(onClick = { refresh++ }) { Text("Refresh status") }
+                            OutlinedIconButton(onClick = { refresh++ }, modifier = Modifier.size(48.dp)) {
+                                Icon(ArtIcons.Refresh, "Refresh status")
+                            }
+                        }
                         refreshProblem?.let { InboxStatus(it) }
                         if (currentEdition.tracks.isEmpty()) Text(if (label == "Mix") "This mix has no tracks." else "This playlist has no tracks.")
                     }
@@ -291,40 +327,54 @@ private fun EditionMetadata(edition: InboxEdition) {
 
 @Composable
 private fun TrackRow(track: InboxTrack, action: InboxAction?, job: AcquisitionJob?, downloadsEnabled: Boolean, onDownload: () -> Unit) {
-    Column(Modifier.fillMaxWidth()) {
-        Text("${track.position + 1}. ${track.displayTitle}", style = MaterialTheme.typography.titleSmall)
-        val metadata = listOfNotNull(track.artist, track.album).filter(String::isNotBlank).joinToString(" · ")
-        if (metadata.isNotEmpty()) Text(metadata, style = MaterialTheme.typography.bodyMedium)
-        val ownership = when (track.matchState) {
-            "owned" -> "Owned"
-            "missing" -> "Missing"
-            "ambiguous" -> "Ambiguous match"
-            else -> "Ownership unavailable"
+    val status = track.downloadStatus(action)
+    val result = (action as? InboxAction.Result)?.reply
+    val failure = action as? InboxAction.Failed
+    val liveJob = job?.takeIf { it.status == status }
+    val percent = liveJob?.progress?.percent?.toInt()
+    val message = when {
+        action == InboxAction.Pending -> "Requesting download…"
+        failure != null -> failure.message
+        status == "imported" || status == "owned" -> "Waiting for library ownership to refresh"
+        percent != null -> "${statusInfo(status.orEmpty()).label} · $percent%"
+        else -> result?.message ?: liveJob?.error ?: liveJob?.message ?: status?.let { statusInfo(it).label }
+    }
+    val retry = failure?.retryable ?: (inboxDownloadRetryable(status) ||
+        (result?.ok == false && status != "identity_conflict" && !inboxDownloadActive(status)))
+    val canDownload = action == null && status == null && track.matchState in setOf("missing", "ambiguous")
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HorizontalDivider()
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text((track.position + 1).toString().padStart(2, '0'), style = MaterialTheme.typography.labelMedium)
+            Column(Modifier.weight(1f)) {
+                Text(track.displayTitle, style = MaterialTheme.typography.titleMedium)
+                val metadata = listOfNotNull(track.artist, track.album).filter(String::isNotBlank).joinToString(" · ")
+                if (metadata.isNotEmpty()) Text(metadata, style = MaterialTheme.typography.bodySmall)
+                if (track.matchState != "owned") {
+                    Text(when (track.matchState) {
+                        "missing" -> "Missing"
+                        "ambiguous" -> "Ambiguous match"
+                        else -> "Ownership unavailable"
+                    }, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            if (track.matchState == "owned") {
+                Row(Modifier.border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.small)
+                    .padding(horizontal = 6.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(ArtIcons.Check, null, Modifier.size(16.dp))
+                    Text("Owned", style = MaterialTheme.typography.labelMedium)
+                }
+            } else if (downloadsEnabled && action != InboxAction.Pending && (canDownload || retry)) {
+                val label = if (retry && status != "dismissed") "Try again" else "Download"
+                OutlinedIconButton(onClick = onDownload, modifier = Modifier.size(48.dp)) {
+                    Icon(if (retry) ArtIcons.Refresh else ArtIcons.Download, "$label · ${track.displayTitle}")
+                }
+            }
         }
-        Text(ownership, style = MaterialTheme.typography.bodySmall)
-        if (track.matchState != "owned") {
-            val status = track.downloadStatus(action)
-            val result = (action as? InboxAction.Result)?.reply
-            val failure = action as? InboxAction.Failed
-            val liveJob = job?.takeIf { it.status == status }
-            val percent = liveJob?.progress?.percent?.toInt()
-            val message = when {
-                action == InboxAction.Pending -> "Requesting download…"
-                failure != null -> failure.message
-                status == "imported" || status == "owned" -> "Waiting for library ownership to refresh"
-                percent != null -> "${statusInfo(status.orEmpty()).label} · $percent%"
-                else -> result?.message ?: liveJob?.error ?: liveJob?.message ?: status?.let { statusInfo(it).label }
-            }
-            if (message != null) {
-                Text(message, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            }
-            val retry = failure?.retryable ?: (inboxDownloadRetryable(status) ||
-                (result?.ok == false && status != "identity_conflict" && !inboxDownloadActive(status)))
-            val canDownload = action == null && status == null && track.matchState in setOf("missing", "ambiguous")
-            if (downloadsEnabled && action != InboxAction.Pending && (canDownload || retry)) {
-                OutlinedButton(onClick = onDownload) { Text(if (retry && status != "dismissed") "Try again" else "Download") }
-            }
+        if (track.matchState != "owned" && message != null) {
+            Text(message, style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
 }
