@@ -274,7 +274,7 @@ fun FlowGroup(modifier: Modifier = Modifier, content: @Composable androidx.compo
 @Composable
 fun FlowListRow(
     title: String, modifier: Modifier = Modifier, state: String = "", onClick: (() -> Unit)? = null, divider: Boolean = false,
-    leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, stateColor: Color = Color.Unspecified,
+    leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null, stateColor: Color = Color.Unspecified, stateMaxLines: Int = 1,
 ) {
     val p = LocalPalette.current
     Column(modifier) {
@@ -289,7 +289,7 @@ fun FlowListRow(
             leading?.invoke()
             Column(Modifier.weight(1f)) {
                 Text(title, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp))
-                if (state.isNotEmpty()) Text(state, color = if (stateColor == Color.Unspecified) p.textMuted else stateColor, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp))
+                if (state.isNotEmpty()) Text(state, color = if (stateColor == Color.Unspecified) p.textMuted else stateColor, maxLines = stateMaxLines, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 18.sp))
             }
             if (trailing != null) trailing() else Icon(ArtIcons.Chevron, contentDescription = null, tint = FlowRules.chevron(LocalPalette.current), modifier = Modifier.size(16.dp))
         }
