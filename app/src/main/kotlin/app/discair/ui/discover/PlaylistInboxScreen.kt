@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.discair.R
 import app.discair.model.AcquisitionJob
+import app.discair.model.GetState
 import app.discair.model.InboxDownload
 import app.discair.model.InboxEdition
 import app.discair.model.InboxTrack
@@ -61,6 +62,7 @@ import app.discair.ui.LocalBottomClearance
 import app.discair.ui.common.ArtIcons
 import app.discair.ui.common.BackBar
 import app.discair.ui.common.Button
+import app.discair.ui.common.GetButton
 import app.discair.ui.common.Load
 import app.discair.ui.common.LocalAcquisitions
 import app.discair.ui.common.LocalRepository
@@ -365,11 +367,9 @@ private fun TrackRow(track: InboxTrack, action: InboxAction?, job: AcquisitionJo
                     Icon(ArtIcons.Check, null, Modifier.size(16.dp))
                     Text("Owned", style = MaterialTheme.typography.labelMedium)
                 }
-            } else if (downloadsEnabled && action != InboxAction.Pending && (canDownload || retry)) {
-                val label = if (retry && status != "dismissed") "Try again" else "Download"
-                OutlinedIconButton(onClick = onDownload, modifier = Modifier.size(48.dp)) {
-                    Icon(if (retry) ArtIcons.Refresh else ArtIcons.Download, "$label · ${track.displayTitle}")
-                }
+            } else if (downloadsEnabled) {
+                val getState = inboxSongButtonState(status, message, action == InboxAction.Pending, canDownload, retry)
+                if (getState != null) GetButton("song", track.displayTitle, getState, onDownload)
             }
         }
         if (track.matchState != "owned" && message != null) {
@@ -377,6 +377,16 @@ private fun TrackRow(track: InboxTrack, action: InboxAction?, job: AcquisitionJo
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
+}
+
+internal fun inboxSongButtonState(
+    status: String?, message: String?, pending: Boolean, canDownload: Boolean, retry: Boolean,
+): GetState? = when {
+    pending -> GetState.Pending
+    retry && status != "dismissed" -> GetState.Failed(message.orEmpty())
+    canDownload || retry -> GetState.Idle
+    inboxDownloadActive(status) || status == "imported" || status == "owned" -> GetState.Requested(message)
+    else -> null
 }
 
 @Composable
