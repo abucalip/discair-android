@@ -140,7 +140,6 @@ internal fun GalleryHome(
     bar()
     LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(top = 0.dp, bottom = bottom)) {
         // Each block rises in turn as the page arrives (galleryArrive); the count follows the blocks actually shown.
-        item(key = "make_mix") { RadioMixEntry() }
         var block = 0
         data.banner?.let { item(key = "banner") { GalleryBanner(it, link = "Server", onLink = onServer) } }
         val heroAt = block++
@@ -159,6 +158,7 @@ internal fun GalleryHome(
         data.insight?.let { card -> val at = block++; item(key = "week") { Column(Modifier.galleryArrive(at)) { ThisWeek(card, open) } } }
         if (data.arrivals.isNotEmpty()) { val at = block++; item(key = "arrivals") { Column(Modifier.galleryArrive(at)) { Arrivals(data.arrivals.take(2), open, onDownloads) } } }
         item(key = "genres") { Genres(data.genres, open, onLibrary) }
+        item(key = "make_mix") { RadioMixEntry() }
         item(key = "library") { LibraryLine(GalleryHomeRules.libraryLine(data.hero, artistTotal), onStats) }
     }
     }

@@ -154,7 +154,6 @@ internal fun IndexHome(
     val taken = (listOf(settled) + stripAt).mapNotNull { items.getOrNull(it) }.map { routeKey(it.artist, it.title) }.toSet()
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom)) {
-        item(key = "make_mix") { RadioMixEntry() }
         var block = 0
         data.banner?.let { item(key = "banner") { Banner(it, retry = data.retryPicks, onServer = onServer) } }
         val headAt = block++
@@ -202,6 +201,7 @@ internal fun IndexHome(
             item(key = "arrivals") { Arrivals(data.arrivals.take(2), open, onDownloads, Modifier.indexArrive(arrivalsBlock)) }
         }
         item(key = "genres") { Genres(data.genres, open, onLibrary) }
+        item(key = "make_mix") { RadioMixEntry() }
         item(key = "library") { LibraryLine(IndexHomeRules.libraryLine(data.hero?.count, artistTotal, data.hero?.added30), onStats) }
     }
 }

@@ -114,9 +114,10 @@ class DashboardModelTest {
 
     @Test fun `the order of the modules matches 8 1`() {
         assertEquals(
-            listOf("Hero", "Stats", "Pick", "Arrivals", "Taste", "Insight", "Numbers", "Shelves", "Genres", "Radio", "Server"),
+            listOf("Hero", "Stats", "Pick", "Arrivals", "Taste", "Insight", "Numbers", "Shelves", "Genres", "MakeMix", "Radio", "Server"),
             DashModule.phone.map { it.name },
         )
+        assertEquals(DashModule.Genres, DashModule.primary[DashModule.primary.indexOf(DashModule.MakeMix) - 1])
         assertEquals(DashModule.phone.toSet(), (DashModule.primary + DashModule.secondary).toSet())
     }
 

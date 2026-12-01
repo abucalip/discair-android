@@ -54,6 +54,7 @@ class BentoHomeRulesTest {
             listOf(
                 BentoHomeRules.TileKind.Pick,
                 BentoHomeRules.TileKind.PlayedAndGenres,
+                BentoHomeRules.TileKind.MakeMix,
                 BentoHomeRules.TileKind.Arrivals,
                 BentoHomeRules.TileKind.LibraryLine,
             ),
