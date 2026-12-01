@@ -293,7 +293,7 @@ fun ArrivalsModule(rows: List<ArrivalRow>, open: Opener, onAll: () -> Unit) {
                     .clickable(role = Role.Button) { open.album(routeKey(job.artistName, job.albumName), job.artistName, job.albumName, null, job.year) },
                 horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                AlbumCover(job.artistName, job.albumName, null, Modifier.size(56.dp).aspectSquare())
+                AlbumCover(job.artistName, job.albumName, null, Modifier.size(56.dp).aspectSquare(), rgid = job.releaseGroup)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(job.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(

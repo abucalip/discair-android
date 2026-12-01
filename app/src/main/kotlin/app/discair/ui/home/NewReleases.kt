@@ -86,7 +86,7 @@ private fun ReleaseTile(entry: DiscoveryEntry, open: Opener) {
             .clickable(role = Role.Button) { open.album(routeKey(artist, item.album), artist, item.album, null, item.year) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AlbumCover(artist, item.album, null, Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)), rect = true)
+        AlbumCover(artist, item.album, null, Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)), rect = true, rgid = item.effectiveReleaseGroupMbid)
         Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             Text(item.album, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(

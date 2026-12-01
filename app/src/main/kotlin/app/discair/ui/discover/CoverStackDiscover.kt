@@ -144,7 +144,7 @@ internal fun CoverStackDiscoverCard(
     val openAlbum = { open.album(routeKey(artist, item.album), artist, item.album, null, item.year) }
     var menu by remember { mutableStateOf(false) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        CoverStackCover(artist, item.album, null, Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = openAlbum), radius = CoverStackRules.radius(p).toInt())
+        CoverStackCover(artist, item.album, null, Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = openAlbum), radius = CoverStackRules.radius(p).toInt(), rgid = item.effectiveReleaseGroupMbid)
         Text(
             item.album, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp),

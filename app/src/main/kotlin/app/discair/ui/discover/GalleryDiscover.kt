@@ -291,7 +291,7 @@ private fun GalleryDiscoverTile(
     Column(modifier.fillMaxWidth()) {
         Box {
             GalleryPrint(GalleryListsRules.TILE_PRINT_DP.dp, Modifier.fillMaxWidth(), small = true, sharedKey = sharedKey) {
-                AlbumCover(artist, item.album, null, Modifier.fillMaxWidth().aspectRatio(1f).clickable(role = Role.Button, onClickLabel = "Open ${item.album}", onClick = openAlbum), rect = true)
+                AlbumCover(artist, item.album, null, Modifier.fillMaxWidth().aspectRatio(1f).clickable(role = Role.Button, onClickLabel = "Open ${item.album}", onClick = openAlbum), rect = true, rgid = item.effectiveReleaseGroupMbid)
             }
             GalleryPrintGet(entry, Modifier.align(Alignment.BottomEnd))
         }

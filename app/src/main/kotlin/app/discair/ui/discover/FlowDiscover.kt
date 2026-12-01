@@ -111,6 +111,7 @@ internal fun FlowDiscoverGridCard(
             FlowCover(
                 artist, item.album, null, Modifier.fillMaxWidth().flowDepth(1, coverShape, p).clickable(role = Role.Button, onClick = openAlbum),
                 radius = FlowDiscoverRules.GRID_COVER_RADIUS,
+                rgid = item.effectiveReleaseGroupMbid,
             )
             // The 34 dp circle sits 8 dp from the corner; its touch box is 48 dp, so the box is 1 dp from it.
             Box(Modifier.align(Alignment.BottomEnd).padding(end = 1.dp, bottom = 1.dp).size(Target), contentAlignment = Alignment.Center) {

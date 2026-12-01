@@ -69,7 +69,7 @@ internal fun FlowJob(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlowCover(job.artistName, job.albumName, null, Modifier.size(64.dp).clickable(role = Role.Button, onClickLabel = "Open album", onClick = openAlbum))
+            FlowCover(job.artistName, job.albumName, null, Modifier.size(64.dp).clickable(role = Role.Button, onClickLabel = "Open album", onClick = openAlbum), rgid = job.releaseGroup)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     job.title, color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,

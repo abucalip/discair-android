@@ -294,6 +294,7 @@ private fun BentoPickTile(
                                 .then(if (page == pager.settledPage) Modifier.sharedCover(key) else Modifier)
                                 .clickable(role = Role.Button, onClickLabel = "Open ${pick.album}", onClick = openAlbum),
                             rect = true,
+                            rgid = pick.releaseGroupMbid,
                         )
                         Column(
                             Modifier.weight(1f).heightIn(min = 124.dp),
@@ -669,6 +670,7 @@ private fun BentoDiscoverTeaserTile(picks: List<Pick>, onDiscover: () -> Unit, m
                         second.artist, second.album, null,
                         Modifier.offset(x = 20.dp).size(50.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)),
                         rect = true,
+                        rgid = second.releaseGroupMbid,
                     )
                 }
                 picks.firstOrNull()?.let { first ->
@@ -676,6 +678,7 @@ private fun BentoDiscoverTeaserTile(picks: List<Pick>, onDiscover: () -> Unit, m
                         first.artist, first.album, null,
                         Modifier.size(54.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)),
                         rect = true,
+                        rgid = first.releaseGroupMbid,
                     )
                 }
             }
@@ -824,7 +827,7 @@ private fun BentoArrivalsTile(rows: List<ArrivalRow>, open: Opener, onDownloads:
                     subtitle = row.detail,
                     showDivider = !(live || row.failed) && idx < rows.lastIndex,
                     onClick = { open.album(routeKey(job.artist, job.album), job.artist, job.album, null, null) },
-                    lead = { AlbumCover(job.artist, job.album, null, Modifier.size(46.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)), rect = true) },
+                    lead = { AlbumCover(job.artist, job.album, null, Modifier.size(46.dp).clip(RoundedCornerShape(BentoRules.COVER_ROW_RADIUS.dp)), rect = true, rgid = job.releaseGroup) },
                     trail = {
                         when {
                             pct != null -> Text("${Math.round(pct)}%", style = BentoType.time(), color = p.control)

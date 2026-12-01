@@ -250,6 +250,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                                 artist, title, app.discair.model.coverUrlFor(info?.artworkUrl, choice),
                                 Modifier.size(240.dp).aspectSquare().sharedCover(route.key),
                                 onColor = onTint,
+                                rgid = rgid,
                             )
                             // The album's file quality, as a label on the lower right corner of the artwork.
                             info?.quality?.takeIf { it.isNotBlank() }?.let { QualityTag(it, Modifier.align(Alignment.BottomEnd)) }

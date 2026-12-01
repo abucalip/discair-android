@@ -81,7 +81,7 @@ internal fun CoverStackGenre(route: GenreRoute, loaded: Loaded<GenrePage>, open:
                                             .clickable(role = Role.Button) { open.album(a.key, a.artist, a.name, a.id, a.year) },
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
-                                        CoverStackCover(a.artist, a.name, null, Modifier.fillMaxWidth(), radius = CoverStackRules.radius(p).toInt())
+                                        CoverStackCover(a.artist, a.name, null, Modifier.fillMaxWidth(), radius = CoverStackRules.radius(p).toInt(), rgid = a.releaseGroupMbid)
                                         Text(a.name, Modifier.padding(top = 6.dp), color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp))
                                         Text(
                                             listOfNotNull(a.artist.ifBlank { null }, a.year?.toString()).joinToString(" · ").ifEmpty { " " },

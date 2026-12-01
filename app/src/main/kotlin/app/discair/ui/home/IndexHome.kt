@@ -250,9 +250,9 @@ private fun Banner(text: String, retry: () -> Unit, onServer: () -> Unit) {
 // ----- the lead ------------------------------------------------------------------------------------------------
 
 /** What the lead and the strip show for one album, from a pick or a shelf album. */
-internal class LeadItem(val artist: String, val title: String, val year: Int?, val genre: String?, val albumId: String?, val artworkUrl: String?, val owned: Boolean, val playCount: Int?)
+internal class LeadItem(val artist: String, val title: String, val year: Int?, val genre: String?, val albumId: String?, val artworkUrl: String?, val owned: Boolean, val playCount: Int?, val releaseGroupMbid: String? = null)
 
-private fun Pick.lead() = LeadItem(artist, album, year, genres.firstOrNull(), null, null, false, null)
+private fun Pick.lead() = LeadItem(artist, album, year, genres.firstOrNull(), null, null, false, null, releaseGroupMbid)
 
 private fun ShelfAlbum.lead() = LeadItem(artist, name, year, null, id.ifBlank { null }, artworkUrl, owned, playCount)
 
@@ -285,6 +285,7 @@ private fun Lead(tab: FlowHomeRules.Tab, item: LeadItem, at: Int, total: Int, pi
         AlbumCover(
             item.artist, item.title, item.artworkUrl,
             Modifier.size(168.dp).then(if (shared) Modifier.sharedCover(key) else Modifier).clickable(role = Role.Button, onClickLabel = "Open ${item.title}", onClick = openAlbum), rect = true,
+            rgid = item.releaseGroupMbid,
         )
         Column(Modifier.weight(1f).heightIn(min = 168.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
@@ -300,7 +301,7 @@ private fun Lead(tab: FlowHomeRules.Tab, item: LeadItem, at: Int, total: Int, pi
     Row(Modifier.fillMaxWidth().padding(start = Gutter, end = 4.dp, top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         // The sheets' header: the cover, "PICK 01 / 12 · ARTIST" (or ALBUM for New and Played) and the title (mockup sheets, frame 1).
         val header = IndexMenuHeader(item.title, IndexSheetRules.eyebrow(if (tab == FlowHomeRules.Tab.Picks) "Pick" else "Album", at + 1, total, item.artist)) {
-            AlbumCover(item.artist, item.title, item.artworkUrl, Modifier.size(IndexSheetRules.HEADER_ART.dp), rect = true)
+            AlbumCover(item.artist, item.title, item.artworkUrl, Modifier.size(IndexSheetRules.HEADER_ART.dp), rect = true, rgid = item.releaseGroupMbid)
         }
         if (tab == FlowHomeRules.Tab.Picks) { if (pick != null) PickActions(pick, feedback, header) } else PlayActions(item, header)
     }
@@ -366,7 +367,7 @@ private fun Strip(items: List<LeadItem>, shown: List<Int>, open: Opener, onLead:
                 ),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                AlbumCover(item.artist, item.title, item.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f).sharedCover(key), rect = true)
+                AlbumCover(item.artist, item.title, item.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f).sharedCover(key), rect = true, rgid = item.releaseGroupMbid)
                 IndexLabel(IndexHomeRules.number(index))
             }
         }
@@ -524,7 +525,7 @@ private fun Arrivals(rows: List<ArrivalRow>, open: Opener, onDownloads: () -> Un
                     IndexRow(
                         job.album, meta = row.detail, divider = !(live || row.failed) && i < rows.size - 1,
                         onClick = { open.album(routeKey(job.artist, job.album), job.artist, job.album, null, null) },
-                        lead = { AlbumCover(job.artist, job.album, null, Modifier.size(48.dp), rect = true) },
+                        lead = { AlbumCover(job.artist, job.album, null, Modifier.size(48.dp), rect = true, rgid = job.releaseGroup) },
                         trail = {
                             when {
                                 percent != null -> Text("${Math.round(percent)}%", style = IndexType.label(), color = p.accent)

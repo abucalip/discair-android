@@ -59,7 +59,7 @@ import app.discair.ui.theme.LocalPalette
 private val Gutter = IndexRules.GUTTER.dp
 
 /** One square of the Albums grid: an album in the library, or one the provider lists and the library lacks (drawn at half strength, with GET). */
-private class GridAlbum(val name: String, val year: Int?, val key: String, val id: String?, val artworkUrl: String?, val owned: Boolean)
+private class GridAlbum(val name: String, val year: Int?, val key: String, val id: String?, val artworkUrl: String?, val owned: Boolean, val releaseGroupMbid: String? = null)
 
 /*
  * Index's Artist page (Layout.Index). Spec: docs/plans/INDEX_THEME.md step I3; mockup: docs/design/index/pages/album-artist-genre.html, frame 3.
@@ -86,7 +86,7 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
     val grid = remember(d.owned, missing) {
         // The library's albums first, then the ones to get, each by year: an artist with many to get still shows what the owner has.
         d.owned.map { GridAlbum(it.name, it.year, it.key, it.id, it.artworkUrl, true) }.sortedWith(compareBy(nullsLast()) { it.year }) +
-            missing.map { GridAlbum(it.name, it.year, it.key, null, null, false) }.sortedWith(compareBy(nullsLast()) { it.year })
+            missing.map { GridAlbum(it.name, it.year, it.key, null, null, false, it.releaseGroupMbid) }.sortedWith(compareBy(nullsLast()) { it.year })
     }
     val rows = remember(d.sections, genres, d.owned.size) {
         val base = IndexPagesRules.artistRows(
@@ -200,7 +200,7 @@ private fun AlbumSquare(artist: String, a: GridAlbum, open: Opener, modifier: Mo
         modifier.clickable(role = Role.Button) { open.album(a.key, artist, a.name, a.id, a.year) }.semantics(mergeDescendants = true) { contentDescription = said },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        AlbumCover(artist, a.name, a.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f).alpha(if (a.owned) 1f else 0.5f), rect = true)
+        AlbumCover(artist, a.name, a.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f).alpha(if (a.owned) 1f else 0.5f), rect = true, rgid = a.releaseGroupMbid)
         IndexLabel(a.year?.toString() ?: "—")
         if (!a.owned) IndexLabel("Get", color = p.accent)
     }

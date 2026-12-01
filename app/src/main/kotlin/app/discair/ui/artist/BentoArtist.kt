@@ -72,6 +72,7 @@ private class BentoArtistAlbum(
     val id: String?,
     val artworkUrl: String?,
     val owned: Boolean,
+    val releaseGroupMbid: String? = null,
 )
 
 /**
@@ -105,7 +106,7 @@ internal fun BentoArtistContent(
         val own = d.owned.map { BentoArtistAlbum(it.name, it.year, it.key, it.id, it.artworkUrl, true) }
             .sortedWith(compareBy(nullsLast()) { it.year })
         val miss = (if (showAllMissing) missing else missing.take(8))
-            .map { BentoArtistAlbum(it.name, it.year, it.key, null, null, false) }
+            .map { BentoArtistAlbum(it.name, it.year, it.key, null, null, false, it.releaseGroupMbid) }
             .sortedWith(compareBy(nullsLast()) { it.year })
         own + miss
     }
@@ -333,6 +334,7 @@ internal fun BentoArtistContent(
                                                 .clip(RoundedCornerShape(BentoRules.COVER_TILE_RADIUS.dp))
                                                 .alpha(if (a.owned) 1f else 0.62f),
                                             rect = true,
+                                            rgid = a.releaseGroupMbid,
                                         )
                                         if (!a.owned) {
                                             BentoTag("Get", Modifier.align(Alignment.BottomStart).padding(6.dp), tone = BentoTone.Warm)

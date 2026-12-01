@@ -64,10 +64,13 @@ data class DiscoveryItem(
     val lens: String? = null,
     /** Collection (classics): how many albums by this artist the library holds. */
     @SerialName("artist_library_album_count") val libraryAlbumCount: Int? = null,
+    @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
+    val mbid: String? = null,
 ) {
     val artistName get() = artist.ifBlank { albumArtist }
     val effectiveListeners get() = listeners
     val effectivePlaycount get() = playcount
+    val effectiveReleaseGroupMbid: String? get() = releaseGroupMbid?.takeIf { it.isNotBlank() } ?: mbid?.takeIf { it.isNotBlank() }
 }
 
 /**

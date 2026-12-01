@@ -115,7 +115,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
                 GalleryPrint(print, sharedKey = d.route.key) {
                     FlipCover(d.backs, cover) {
                         Box(Modifier.size(cover)) {
-                            AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(cover), rect = true)
+                            AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(cover), rect = true, rgid = d.info?.releaseGroupMbid)
                             if (d.canPickEdition) EditionStack(d.editionCount, d.onPickEdition, Modifier.align(Alignment.BottomStart))
                         }
                     }

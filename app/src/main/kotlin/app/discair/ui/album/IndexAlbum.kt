@@ -183,6 +183,7 @@ internal fun IndexAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                                 AlbumCover(
                                     album.artist, album.name, null,
                                     Modifier.fillMaxWidth().aspectRatio(1f).then(if (album.key != d.route.key) Modifier.sharedCover(album.key) else Modifier), rect = true,
+                                    rgid = album.releaseGroupMbid,
                                 )
                             }
                         }
@@ -252,7 +253,7 @@ private fun MissingHead(d: CoverStackAlbumData) {
     val cover = IndexPagesRules.MISSING_COVER_DP.dp
     Row(Modifier.fillMaxWidth().indexArrive(0).padding(start = Gutter, end = Gutter, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.size(cover)) {
-            FlipCover(d.backs, cover) { AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(cover).sharedCover(d.route.key), rect = true) }
+            FlipCover(d.backs, cover) { AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(cover).sharedCover(d.route.key), rect = true, rgid = d.info?.releaseGroupMbid) }
         }
         Text(
             d.title, Modifier.weight(1f).semantics { heading() }, style = IndexType.leadTitle().copy(fontSize = 32.sp, lineHeight = 30.sp),

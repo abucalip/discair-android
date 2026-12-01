@@ -101,7 +101,7 @@ fun TitleText(
  * share a few threads. That leaves the connection free for the page data the screen is waiting on.
  */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-val LookupDispatcher = Dispatchers.IO.limitedParallelism(3)
+val LookupDispatcher = Dispatchers.IO.limitedParallelism(6)
 
 /** Years come from a rate-limited catalogue: one at a time, as on the web. */
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
