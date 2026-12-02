@@ -28,6 +28,7 @@ object IndexListsRules {
         DiscoveryList.NewReleases -> "New releases"
         DiscoveryList.Classics -> "Collection"
         DiscoveryList.Personal -> "Personal"
+        DiscoveryList.CoverColor -> "Cover color"
         DiscoveryList.Saved -> "Saved"
         DiscoveryList.Insights -> "Insights"
     }
@@ -36,7 +37,7 @@ object IndexListsRules {
 
     /** The count beside "Discover": every entry the list shows. Null (no superscript) for Insights, while loading, or when the list is empty. */
     fun headCount(list: DiscoveryList, entryCounts: List<Int>?): String? =
-        if (list == DiscoveryList.Insights || entryCounts == null) null else entryCounts.sum().takeIf { it > 0 }?.toString()
+        if (list == DiscoveryList.Insights || list == DiscoveryList.CoverColor || entryCounts == null) null else entryCounts.sum().takeIf { it > 0 }?.toString()
 
     /** "Cocteau Twins · 1990": the maker and the year, either left out when unknown. */
     fun maker(artist: String, year: Int?): String = listOfNotNull(artist.ifBlank { null }, year?.toString()).joinToString(" · ")

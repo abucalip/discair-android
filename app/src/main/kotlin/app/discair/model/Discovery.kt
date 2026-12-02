@@ -17,6 +17,8 @@ enum class DiscoveryList(val path: String, val label: String, val empty: String)
     NewReleases("new_releases", "New releases", "No new releases found."),
     Classics("classics", "Add to your collection", "No suggestions yet."),
     Personal("personal", "Personal discoveries", "No personal discoveries yet."),
+    /** Browse album covers by color (`GET /api/discovery/cover-color`, LB-34). */
+    CoverColor("cover_color", "Cover color", "No covers matched this color."),
     Saved("for_me", "Saved", "Nothing saved yet."),
     /** Not a discovery list: Server V2 insight cards (`GET /api/insights`), shown by their own page. */
     Insights("insights", "Insights", "No insights yet."),
