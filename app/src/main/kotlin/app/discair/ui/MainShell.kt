@@ -411,7 +411,7 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
                         Opaque {
                             DiscoverScreen(open, onOpenInboxEdition = { id ->
                                 nav.navigate(InboxEditionRoute(id)) { launchSingleTop = true }
-                            })
+                            }, onOpenFreshRelease = { album -> nav.navigate(album) })
                         }
                     }
                 }

@@ -86,7 +86,9 @@ private const val SIMILAR_ARTISTS_SHOWN = 5
 @Composable
 fun AlbumScreen(route: AlbumRoute, open: Opener) {
     val repo = LocalRepository.current
-    val loaded = rememberStreamLoad<AlbumPage>(route) { show -> repo.albumPageStream(route.key, route.id, route.artist, route.name, route.year, show) }
+    val loaded = rememberStreamLoad<AlbumPage>(route) { show ->
+        repo.albumPageStream(route.key, route.id, route.artist, route.name, route.year, route.mbid, show)
+    }
     var tint by remember(route) { mutableStateOf<Color?>(null) }
     val list = androidx.compose.foundation.lazy.rememberLazyListState()
     // The Paths button shows whenever the server reports the feature (live, never from the saved copies); Neighbours by ear only with sonic.
@@ -139,7 +141,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
     // The Booklet tab exists only when the index has booklet pages: no placeholder, no empty tab.
     val booklet = remember(artIndex) { app.discair.model.bookletView(artIndex) }
     // Playback is for albums in the library only; the id is the Navidrome album id the page already carries.
-    val albumId = (info?.id ?: route.id)?.takeIf { owned && it.isNotBlank() }
+    val albumId = (info?.id ?: route.id)?.takeIf { owned && !route.browseOnly && it.isNotBlank() }
     val play = app.discair.ui.player.LocalPlayActions.current
     // Edition picker (docs/archive/completed/artwork.md, idea 7): the owner's pick is stored on the server, which serves it on every screen.
     val editions = remember(artIndex) { app.discair.model.coverEditions(artIndex) }
@@ -291,7 +293,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                     onPaths = if (pathsOn) ({ showPaths = true }) else null,
                 )
                 // The album-level Get stays until every track is in the library (ACQ-08).
-                if (!owned || tracks.any { !it.owned }) GetAlbumButton(
+                if (!route.browseOnly && (!owned || tracks.any { !it.owned })) GetAlbumButton(
                     artist, title, pageMetadata(artist, title, year, info?.releaseGroupMbid),
                 )
             }
@@ -328,7 +330,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                             Text("%d:%02d".format(it / 60, it % 60), style = MaterialTheme.typography.labelMedium.copy(fontFamily = app.discair.ui.theme.LocalFontPair.current.mono), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         // Only a song the library lacks has a Get slot; an owned row puts the length right beside its menu.
-                        if (!t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) {
+                        if (!route.browseOnly && !t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) {
                             GetSongButton(artist, title, t.title, t.number, year)
                         }
                         if (t.owned && albumId != null) app.discair.ui.player.RowMoreMenu(

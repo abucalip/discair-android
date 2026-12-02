@@ -28,6 +28,8 @@ data class AlbumRoute(
     val name: String,
     val id: String? = null,
     val year: Int? = null,
+    val mbid: String? = null,
+    val browseOnly: Boolean = false,
 )
 
 @Serializable

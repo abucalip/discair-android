@@ -17,6 +17,9 @@ import app.discair.model.parseAcquisitions
 import app.discair.model.replyMessage
 import app.discair.model.trackLaunchBody
 import app.discair.model.DiscoveryResult
+import app.discair.model.FreshReleases
+import app.discair.model.FreshReleaseType
+import app.discair.model.FreshReleaseView
 import app.discair.model.FeedbackAction
 import app.discair.model.FeedbackReply
 import app.discair.model.SearchEvent
@@ -159,7 +162,7 @@ interface LibraryRepository : AcquisitionApi {
      * The album page as it fills in: [onPage] gets the page after each section the server finishes, as
      * the web does, so the header and tracks show before the slow network sections arrive.
      */
-    fun albumPageStream(key: String, id: String?, artist: String?, name: String?, year: Int?, onPage: (AlbumPage) -> Unit) =
+    fun albumPageStream(key: String, id: String?, artist: String?, name: String?, year: Int?, mbid: String? = null, onPage: (AlbumPage) -> Unit) =
         onPage(albumPage(key, id, artist, name, year))
 
     /** The artist page as it fills in; owned albums arrive first. */
@@ -172,6 +175,8 @@ interface LibraryRepository : AcquisitionApi {
 
     /** One discovery list in the server's order. [list] is a path name such as `new_releases` or a lens name. */
     fun discovery(list: String, count: Int): DiscoveryResult
+
+    fun freshReleases(view: FreshReleaseView, type: FreshReleaseType): FreshReleases = throw UnsupportedOperationException()
 
     fun previewRadioMix(request: app.discair.model.RadioMixRequest): app.discair.model.RadioMix = throw UnsupportedOperationException()
     fun radioMix(id: String): app.discair.model.RadioMix = throw UnsupportedOperationException()
@@ -408,11 +413,11 @@ class LibrarianRepository(
         )
     }
 
-    override fun albumPageStream(key: String, id: String?, artist: String?, name: String?, year: Int?, onPage: (AlbumPage) -> Unit) {
+    override fun albumPageStream(key: String, id: String?, artist: String?, name: String?, year: Int?, mbid: String?, onPage: (AlbumPage) -> Unit) {
         val (artistKey, albumKey) = key.split("/", limit = 2).let { it[0] to it.getOrElse(1) { "" } }
         streamSections(
             listOf("api", "albums", artistKey, albumKey),
-            mapOf("id" to id, "artist" to artist, "name" to name, "year" to year?.toString()),
+            mapOf("id" to id, "artist" to artist, "name" to name, "year" to year?.toString(), "mbid" to mbid),
         ) { onPage(ApiJson.decodeFromString(AlbumPage.serializer(), it)) }
     }
 
@@ -479,6 +484,14 @@ class LibrarianRepository(
 
     override fun discovery(list: String, count: Int) =
         parseDiscovery(fetch(listOf("api", "discovery", list), mapOf("count" to "$count")))
+
+    override fun freshReleases(view: FreshReleaseView, type: FreshReleaseType): FreshReleases {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        return ApiJson.decodeFromString(client.get(
+            listOf("api", "discovery", "fresh-releases"),
+            mapOf("view" to view.parameter, "release_type" to type.parameter, "count" to "150"),
+        ))
+    }
 
     override fun previewRadioMix(request: app.discair.model.RadioMixRequest): app.discair.model.RadioMix {
         if (ReadMode.isCacheOnly) throw CacheMiss()

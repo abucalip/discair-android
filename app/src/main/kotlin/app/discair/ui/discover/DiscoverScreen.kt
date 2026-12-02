@@ -50,10 +50,12 @@ import androidx.compose.ui.unit.dp
 import app.discair.model.DiscoveryEntry
 import app.discair.model.DiscoveryList
 import app.discair.model.DiscoveryResult
+import app.discair.model.FreshReleaseView
 import app.discair.model.FeedbackAction
 import app.discair.model.InsightCard
 import app.discair.model.InsightVerb
 import app.discair.model.LensLists
+import app.discair.ui.AlbumRoute
 import app.discair.ui.Opener
 import app.discair.ui.common.Load
 import app.discair.ui.common.LocalRepository
@@ -84,12 +86,14 @@ private fun countFor(list: DiscoveryList) = when (list) {
 internal data class Section(val title: String?, val path: String, val result: DiscoveryResult?, val error: String?)
 
 @Composable
-fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
+fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit, onOpenFreshRelease: (AlbumRoute) -> Unit) {
     val repo = LocalRepository.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var selected by rememberSaveable { mutableStateOf(DiscoveryList.Daily.name) }
     val list = DiscoveryList.valueOf(selected)
+    var releaseView by rememberSaveable { mutableStateOf<FreshReleaseView?>(null) }
+    val freshView = releaseView.takeIf { list == DiscoveryList.NewReleases }
     var statusLine by remember { mutableStateOf<String?>(null) }
     var sheetOpen by remember { mutableStateOf(false) }
     val saves = remember { mutableStateMapOf<String, SaveState>() }
@@ -145,8 +149,8 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
         }
     }
 
-    val loaded = rememberLoad(list) {
-        if (list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox) emptyList()
+    val loaded = rememberLoad(list, freshView) {
+        if (freshView != null || list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox) emptyList()
         else if (list == DiscoveryList.Daily) kotlinx.coroutines.runBlocking {
             // The four lens lists are read together, not one after the other.
             val cacheOnly = app.discair.data.ReadMode.isCacheOnly
@@ -294,6 +298,19 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit) {
             if (list == DiscoveryList.PlaylistInbox) {
                 PlaylistInboxPage(onOpenInboxEdition)
                 return@Column
+            }
+            if (list == DiscoveryList.NewReleases) {
+                val feeds = FreshReleaseView.entries
+                SegmentedTabs(
+                    listOf("MusicBrainz") + feeds.map { it.label },
+                    (releaseView?.ordinal ?: -1) + 1,
+                    { releaseView = feeds.getOrNull(it - 1); statusLine = null },
+                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+                if (freshView != null) {
+                    FreshReleasesPage(freshView, onOpenFreshRelease)
+                    return@Column
+                }
             }
             statusLine?.let {
                 Text(

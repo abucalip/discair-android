@@ -399,3 +399,7 @@ Each theme has more than one palette, all in `ui/theme/Palette.kt` with the same
 - Compact “Make a mix” entry above Discover’s selectors and on every Home layout, using theme buttons, colours, typography and shapes.
 - Builder groups tag and mode controls, with a bottom Generate action above the player; controls stack at large font sizes and the form scrolls above the keyboard. Existing artist seeds and preview/playback behaviour remain intact.
 - Real-device visual, TalkBack, 200% font-scale and performance checks remain pending: no USB device was connected.
+
+## Fresh Releases (LB-25)
+
+- The New releases feed switcher uses the theme’s segmented tabs. Wrapping type chips use 48 dp touch targets, and album rows use a lazy list keyed by release group. Loading, retry, and MusicBrainz fallback stay in Discover.
