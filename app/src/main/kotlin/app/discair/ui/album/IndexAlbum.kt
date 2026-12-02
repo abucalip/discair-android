@@ -148,13 +148,13 @@ internal fun IndexAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                     if (d.pathsOn) IndexButton("Paths", d.onPaths, kind = IndexButtonKind.Ghost, icon = IndexIcons.Paths)
                 }
                 // The album-level Get stays until every track is in the library (ACQ-08).
-                if (!d.owned || d.tracks.any { !it.owned }) {
+                if (!d.route.browseOnly && (!d.owned || d.tracks.any { !it.owned })) {
                     IndexGetButton(
                         indexGetOf(hub.getState(d.artist, d.title)), { hub.getAlbum(d.artist, d.title, metadata) },
                         idleLabel = "Get album", small = d.owned,
                     )
                 }
-                if (!d.owned) SaveButton(d.artist, d.title, metadata)
+                if (!d.route.browseOnly && !d.owned) SaveButton(d.artist, d.title, metadata)
             }
         }
         item { IndexTabs(tabs, tab, { chosen = tabs[it] }, Modifier.indexArrive(3).padding(top = 14.dp)) }
@@ -315,7 +315,7 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
             )
             t.durationSeconds?.let { IndexLabel(IndexPagesRules.clock(it), Modifier.padding(end = 4.dp)) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
-            if (!t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
+            if (!d.route.browseOnly && !t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
             else if (albumId != null) MoreMenu(
                 "More ways to play ${t.title}",
                 listOf(

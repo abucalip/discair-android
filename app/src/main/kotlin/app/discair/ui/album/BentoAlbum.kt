@@ -261,7 +261,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                         BentoButton("Paths", d.onPaths, kind = BentoButtonKind.Outline, icon = BentoIcons.Paths)
                     }
                 }
-                if (!d.owned || d.tracks.any { !it.owned }) {
+                if (!d.route.browseOnly && (!d.owned || d.tracks.any { !it.owned })) {
                     BentoGetButton(
                         state = hub.getState(d.artist, d.title),
                         onGet = { hub.getAlbum(d.artist, d.title, metadata) },
@@ -269,7 +269,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                         idleLabel = "Get album",
                     )
                 }
-                if (!d.owned) {
+                if (!d.route.browseOnly && !d.owned) {
                     BentoSaveButton(d.artist, d.title, metadata)
                 }
             }
@@ -320,7 +320,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                             )
                             Spacer(Modifier.height(2.dp))
                             Text(
-                                if (genre != null) "Open genre" else if (d.owned) "Ready to play" else "Available to get",
+                                if (genre != null) "Open genre" else if (d.route.browseOnly) "Browse only" else if (d.owned) "Ready to play" else "Available to get",
                                 style = BentoType.small(),
                                 color = t.onToneMuted,
                                 maxLines = 1,
@@ -381,7 +381,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                                     }
                                 },
                                 trail = {
-                                    if (!tr.owned) {
+                                    if (!d.route.browseOnly && !tr.owned) {
                                         GetSongButton(d.artist, d.title, tr.title, tr.number, d.year)
                                     } else if (albumId != null) {
                                         BentoIconButton(

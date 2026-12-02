@@ -144,7 +144,7 @@ internal fun CoverStackAlbumContent(d: CoverStackAlbumData, open: Opener, list: 
                     ) { Icon(ArtIcons.Paths, contentDescription = "Paths from this album", Modifier.size(20.dp)) }
                 }
                 // The album-level Get stays until every track is in the library (ACQ-08).
-                if (!d.owned || d.tracks.any { !it.owned }) GetAlbumButton(d.artist, d.title, pageMetadata(d.artist, d.title, d.year, d.info?.releaseGroupMbid))
+                if (!d.route.browseOnly && (!d.owned || d.tracks.any { !it.owned })) GetAlbumButton(d.artist, d.title, pageMetadata(d.artist, d.title, d.year, d.info?.releaseGroupMbid))
             }
         }
         if (d.tracks.isNotEmpty()) {
@@ -262,7 +262,7 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
             )
             t.durationSeconds?.let { Text("%d:%02d".format(it / 60, it % 60), color = p.textMuted, style = MaterialTheme.typography.bodySmall) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
-            if (!t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
+            if (!d.route.browseOnly && !t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
             if (t.owned && albumId != null) RowMoreMenu(
                 t.title,
                 listOf(

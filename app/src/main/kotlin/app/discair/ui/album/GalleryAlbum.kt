@@ -149,7 +149,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
                     GalleryButton("Shuffle", { play.playAlbum(albumId, shuffle = true) }, kind = GalleryButtonKind.Text, icon = GalleryIcons.Shuffle)
                     // The server builds album paths from an album in the library, by its Navidrome id.
                     if (d.pathsOn) GalleryButton("Paths", d.onPaths, kind = GalleryButtonKind.Text, icon = GalleryIcons.Paths)
-                } else {
+                } else if (!d.route.browseOnly) {
                     GalleryGetAlbumButton(d.artist, d.title, metadata)
                     GallerySaveButton(d.artist, d.title, metadata)
                 }
@@ -157,7 +157,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
         }
         if (note != null) item {
             // Every song of an album in the library keeps its own Get; the album-level Get stays until every track is in the library (ACQ-08).
-            GalleryNote(note, Modifier.padding(top = 14.dp), trailing = if (d.owned) ({ GalleryGetAlbumButton(d.artist, d.title, metadata, primary = false) }) else null)
+            GalleryNote(note, Modifier.padding(top = 14.dp), trailing = if (!d.route.browseOnly && d.owned) ({ GalleryGetAlbumButton(d.artist, d.title, metadata, primary = false) }) else null)
         }
         item { GalleryTabs(tabs, tab, { chosen = tabs[it] }, Modifier.galleryArrive(3).padding(top = if (d.owned) 24.dp else 20.dp)) }
         when (tabs[tab]) {
@@ -248,7 +248,7 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
             )
             t.durationSeconds?.let { Text(GalleryPagesRules.clock(it), color = p.textMuted, style = GalleryType.time, modifier = Modifier.padding(end = 4.dp)) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
-            if (!t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
+            if (!d.route.browseOnly && !t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }
             else if (albumId != null) GalleryMenuButton(
                 "More ways to play ${t.title}",
                 listOf(
