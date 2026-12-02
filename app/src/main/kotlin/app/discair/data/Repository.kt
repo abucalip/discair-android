@@ -178,6 +178,8 @@ interface LibraryRepository : AcquisitionApi {
 
     fun freshReleases(view: FreshReleaseView, type: FreshReleaseType): FreshReleases = throw UnsupportedOperationException()
 
+    fun coverColor(color: String, count: Int = 25): app.discair.model.CoverColorResponse = throw UnsupportedOperationException()
+
     fun previewRadioMix(request: app.discair.model.RadioMixRequest): app.discair.model.RadioMix = throw UnsupportedOperationException()
     fun radioMix(id: String): app.discair.model.RadioMix = throw UnsupportedOperationException()
     fun downloadRadioMixTrack(id: String, position: Int): app.discair.model.InboxDownload = throw UnsupportedOperationException()
@@ -490,6 +492,14 @@ class LibrarianRepository(
         return ApiJson.decodeFromString(client.get(
             listOf("api", "discovery", "fresh-releases"),
             mapOf("view" to view.parameter, "release_type" to type.parameter, "count" to "150"),
+        ))
+    }
+
+    override fun coverColor(color: String, count: Int): app.discair.model.CoverColorResponse {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        return ApiJson.decodeFromString(client.get(
+            listOf("api", "discovery", "cover-color"),
+            mapOf("color" to color, "count" to count.toString()),
         ))
     }
 
