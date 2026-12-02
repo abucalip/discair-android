@@ -150,7 +150,7 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit, onOpenFresh
     }
 
     val loaded = rememberLoad(list, freshView) {
-        if (freshView != null || list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox) emptyList()
+        if (freshView != null || list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox || list == DiscoveryList.CoverColor) emptyList()
         else if (list == DiscoveryList.Daily) kotlinx.coroutines.runBlocking {
             // The four lens lists are read together, not one after the other.
             val cacheOnly = app.discair.data.ReadMode.isCacheOnly
@@ -299,6 +299,10 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit, onOpenFresh
                 PlaylistInboxPage(onOpenInboxEdition)
                 return@Column
             }
+            if (list == DiscoveryList.CoverColor) {
+                CoverColorPage(onOpenFreshRelease)
+                return@Column
+            }
             if (list == DiscoveryList.NewReleases) {
                 val feeds = FreshReleaseView.entries
                 SegmentedTabs(
@@ -439,7 +443,7 @@ private fun ListBody(
     }
     // Flow: one grid with a heading per section and no pager; sideways swipes are the screen's (switchBy).
     if (app.discair.ui.common.isFlow()) {
-        FlowDiscoverGrid(list, FlowDiscoverRules.sections(list, sections, hidden), open, saves, onSave, onDismiss, emptyNote)
+        FlowDiscoverGrid(list, FlowDiscoverRules.sections(list, sections, hidden), open, saves, list == DiscoveryList.Saved, onSave, onDismiss, emptyNote)
         return
     }
     val pages = pagesFor(list, sections, hidden)

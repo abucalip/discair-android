@@ -165,6 +165,7 @@ internal fun galleryListIcon(list: DiscoveryList): ImageVector = when (list) {
     DiscoveryList.NewReleases -> GalleryIcons.MusicNote
     DiscoveryList.Classics -> GalleryIcons.Lib
     DiscoveryList.Personal -> GalleryIcons.Paths
+    DiscoveryList.CoverColor -> GalleryIcons.Album
     DiscoveryList.Saved -> GalleryIcons.Bookmark
     DiscoveryList.Insights -> GalleryIcons.Wave
 }

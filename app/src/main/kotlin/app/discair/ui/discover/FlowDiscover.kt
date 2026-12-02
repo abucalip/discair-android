@@ -278,6 +278,7 @@ internal object FlowDiscoverRules {
         SheetRow(DiscoveryList.NewReleases, ArtIcons.MusicNote, "Recent albums near your taste"),
         SheetRow(DiscoveryList.Classics, ArtIcons.Lib, "Well-known albums you do not own"),
         SheetRow(DiscoveryList.Personal, ArtIcons.Paths, "Further from what you play"),
+        SheetRow(DiscoveryList.CoverColor, ArtIcons.Album, "Browse album covers by color"),
         SheetRow(DiscoveryList.Saved, ArtIcons.Bookmark, "Albums you kept for later"),
         SheetRow(DiscoveryList.Insights, ArtIcons.Wave, "Your taste and what it notices"),
     )
@@ -290,6 +291,7 @@ internal object FlowDiscoverRules {
         DiscoveryList.PlaylistInbox -> "Inbox"
         DiscoveryList.Classics -> "Collection"
         DiscoveryList.Personal -> "Personal"
+        DiscoveryList.CoverColor -> "Cover color"
         else -> list.label
     }
 
