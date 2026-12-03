@@ -72,7 +72,7 @@ private const val MISSING_SHOWN = 10
 
 /**
  * Flow's Artist page (mockup flow/album-artist-genre, frame 2): the photo runs full width behind the status bar with the name, the album count
- * and a round Play button over a dark fade at its foot, Top songs as plain rows, then strips of the albums in the library, the missing albums
+ * and a round Play button over a dark fade at its foot, the biography, top tracks as plain rows, then strips of the albums in the library, the missing albums
  * (with Get) and similar artists. Paths sits beside Play, as on the Soft Brut page; Shuffle, Play next and Add to queue are in the three-dot menu.
  * The data is [CoverStackArtistData], the same the Soft Brut page takes.
  */
@@ -148,19 +148,19 @@ internal fun FlowArtistContent(d: CoverStackArtistData, open: Opener, list: Lazy
                 }
             }
         }
+        val bio = d.sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item {
                 FlowHeading(
-                    "Top songs", Modifier.padding(top = 12.dp, bottom = 4.dp),
-                    link = if (allSongs.size > SONGS_SHOWN && !showAllSongs) "All top songs" else null, onLink = onAllSongs,
+                    "Top Tracks", Modifier.padding(top = 12.dp, bottom = 4.dp),
+                    link = if (allSongs.size > SONGS_SHOWN && !showAllSongs) "All top tracks" else null, onLink = onAllSongs,
                 )
             }
             val shown = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)
             items(shown.size) { i -> TopSongRow(d, shown[i], i < shown.lastIndex) }
         }
-        val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         if (d.collage.isNotEmpty()) item { ArtistPhotoStrip(d.collage, d.name, open) }
         if (owned.isNotEmpty()) {
             item { FlowHeading("In your library", Modifier.padding(top = 20.dp, bottom = 10.dp)) }

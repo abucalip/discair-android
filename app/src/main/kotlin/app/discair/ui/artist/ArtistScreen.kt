@@ -241,6 +241,8 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
+        val bio = sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         val allSongs = sections.topSongs.items
         val songs = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)
         if (songs.isNotEmpty()) {
@@ -248,7 +250,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                 Panel(Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(
-                            "Top songs", style = MaterialTheme.typography.headlineMedium,
+                            "Top Tracks", style = MaterialTheme.typography.headlineMedium,
                             modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
                         )
                         songs.forEachIndexed { i, song ->
@@ -288,14 +290,12 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                             OutlinedButton(
                                 onClick = { showAllSongs = true },
                                 modifier = Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = Target),
-                            ) { Text("All top songs") }
+                            ) { Text("All top tracks") }
                         }
                     }
                 }
             }
         }
-        val bio = sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         if (collage.isNotEmpty()) item { ArtistPhotoStrip(collage, name, open) }
         if (owned.isNotEmpty()) {
             item { Heading("In your library", Modifier.padding(horizontal = 16.dp)) }
