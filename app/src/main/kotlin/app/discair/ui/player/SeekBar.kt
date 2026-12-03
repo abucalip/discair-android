@@ -13,7 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.disabled
@@ -21,6 +24,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.discair.model.fold
 import app.discair.ui.theme.Ink
+import kotlin.math.pow
+import androidx.compose.runtime.rememberUpdatedState
 
 private val Thumb = 4.dp
 private val ThumbActive = 12.dp
@@ -38,8 +43,41 @@ fun SeekBar(fraction: Float, enabled: Boolean, onChange: (Float) -> Unit, onFini
     val trackColor = Ink.Edge
     val fill = Ink.Accent
     val dot = if (enabled) Ink.Accent else Ink.EdgeStrong
+    val progress = rememberUpdatedState(fraction)
+    val ribbon = if (peaks != null && peaks.size > 1) Modifier.drawWithCache {
+        val left = pad.toPx()
+        val width = (size.width - 2 * left).coerceAtLeast(0f)
+        val count = (width / 4.dp.toPx()).toInt().coerceIn(2, peaks.size)
+        val heights = ribbonHeights(peaks.fold(count))
+        val center = size.height / 2
+        val step = width / count
+        fun x(i: Int) = left + step * (i + 0.5f)
+        fun half(i: Int) = (heights[i] * size.height * 0.42f).coerceAtLeast(0.5f)
+        val path = Path().apply {
+            moveTo(left, center - half(0))
+            lineTo(x(0), center - half(0))
+            for (i in 1 until count) {
+                val mid = left + i * step
+                cubicTo(mid, center - half(i - 1), mid, center - half(i), x(i), center - half(i))
+            }
+            lineTo(left + width, center - half(count - 1))
+            lineTo(left + width, center + half(count - 1))
+            lineTo(x(count - 1), center + half(count - 1))
+            for (i in count - 2 downTo 0) {
+                val mid = left + (i + 1) * step
+                cubicTo(mid, center + half(i + 1), mid, center + half(i), x(i), center + half(i))
+            }
+            lineTo(left, center + half(0))
+            close()
+        }
+        onDrawBehind {
+            val split = left + width * progress.value.coerceIn(0f, 1f)
+            clipRect(right = split) { drawPath(path, fill.copy(alpha = 0.25f)) }
+            clipRect(left = split) { drawPath(path, trackColor.copy(alpha = 0.25f)) }
+        }
+    } else Modifier
     Canvas(
-        modifier.fillMaxWidth().height(48.dp)
+        modifier.fillMaxWidth().height(48.dp).then(ribbon)
             .semantics { if (!enabled) disabled() }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
@@ -59,18 +97,8 @@ fun SeekBar(fraction: Float, enabled: Boolean, onChange: (Float) -> Unit, onFini
         val inset = pad.toPx()
         val y = size.height / 2
         if (peaks != null && peaks.size > 1) {
-            // The sound graph is the track: quiet bars from the middle line, the played part in the accent, a thin marker at the position.
-            val width = size.width - 2 * inset
-            val count = (width / 4.dp.toPx()).toInt().coerceIn(20, peaks.size)
-            val bars = peaks.fold(count)
-            val slot = width / count
-            val x = inset + width * fraction.coerceIn(0f, 1f)
+            val x = inset + (size.width - 2 * inset) * fraction.coerceIn(0f, 1f)
             val maxHalf = size.height * 0.42f
-            for (i in 0 until count) {
-                val cx = inset + slot * (i + 0.5f)
-                val half = (bars[i] * maxHalf).coerceAtLeast(1.5.dp.toPx())
-                drawLine(if (cx <= x) fill.copy(alpha = 0.95f) else trackColor, Offset(cx, y - half), Offset(cx, y + half), strokeWidth = slot * 0.62f, cap = StrokeCap.Round)
-            }
             drawLine(dot, Offset(x, y - maxHalf - 2.dp.toPx()), Offset(x, y + maxHalf + 2.dp.toPx()), strokeWidth = (if (active) 4.dp else 2.dp).toPx(), cap = StrokeCap.Round)
             return@Canvas
         }
@@ -170,5 +198,12 @@ fun SeekBar(fraction: Float, enabled: Boolean, onChange: (Float) -> Unit, onFini
         drawLine(trackColor, Offset(inset, y), Offset(size.width - inset, y), strokeWidth = track, cap = StrokeCap.Round)
         drawLine(fill, Offset(inset, y), Offset(x, y), strokeWidth = track, cap = StrokeCap.Round)
         drawCircle(dot, radius.toPx(), Offset(x, y))
+    }
+}
+
+internal fun ribbonHeights(peaks: FloatArray): FloatArray {
+    val maximum = peaks.maxOrNull() ?: 0f
+    return FloatArray(peaks.size) { i ->
+        if (maximum > 0f) (peaks[i] / maximum).pow(14) else 0f
     }
 }
