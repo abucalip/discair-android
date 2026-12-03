@@ -12,7 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pins Bento's three palettes, five tones per palette, contrast ratios, nav order, and picker grouping. */
+/** Pins Bento's palettes, five tones per palette, contrast ratios, nav order, and picker grouping. */
 class BentoTest {
     private fun lin(v: Float): Double = v.toDouble().let { if (it <= 0.03928) it / 12.92 else ((it + 0.055) / 1.055).pow(2.4) }
     private fun lum(c: Color) = 0.2126 * lin(c.red) + 0.7152 * lin(c.green) + 0.0722 * lin(c.blue)
@@ -21,12 +21,15 @@ class BentoTest {
         return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)
     }
 
-    @Test fun threePalettesInBentoGroupWithDayAndNightSlots() {
+    @Test fun palettesAppearInTheBentoGroupAndTheirDayOrNightSlots() {
+        val day = listOf("bento", "bento_riviera", "bento_cassis", "bento_saffron", "bento_mineral")
+        val night = listOf("bento_licorice", "bento_carbon")
         val bento = ThemeGroups.shown(Palettes.All, "Bento", null)
-        assertEquals(listOf("bento", "bento_riviera", "bento_licorice"), bento.map { it.id })
-        assertEquals(listOf("bento", "bento_riviera"), ThemeGroups.shown(Palettes.All, "Bento", true).map { it.id })
-        assertEquals(listOf("bento_licorice"), ThemeGroups.shown(Palettes.All, "Bento", false).map { it.id })
+        assertEquals(day + night, bento.map { it.id })
+        assertEquals(day, ThemeGroups.shown(Palettes.All, "Bento", true).map { it.id })
+        assertEquals(night, ThemeGroups.shown(Palettes.All, "Bento", false).map { it.id })
         assertTrue(bento.all { it.layout == Layout.Bento && it.suggestedFontId == "bento" })
+        assertEquals((day + night).toSet(), BentoTones.byId.keys)
     }
 
     @Test fun sorbetLicoriceAndRivieraPinSpecHexValues() {
@@ -41,7 +44,7 @@ class BentoTest {
     }
 
     @Test fun tonesMeetContrastOnEveryBentoPalette() {
-        for (p in listOf(Palettes.Bento, Palettes.BentoLicorice, Palettes.BentoRiviera)) {
+        for (p in Palettes.All.filter { it.layout == Layout.Bento }) {
             val t = BentoTones.of(p.id)
             for ((name, fill) in listOf("warm" to t.warm, "sun" to t.sun, "leaf" to t.leaf, "bloom" to t.bloom, "sky" to t.sky)) {
                 val c = contrast(t.onTone, fill)
@@ -50,6 +53,7 @@ class BentoTest {
                 assertTrue("${p.label} onToneMuted on $name is %.2f, needs >= 4.5".format(cm), cm >= 4.5)
             }
             assertTrue("${p.label} onDeep on deep", contrast(t.onDeep, t.deep) >= 7.0)
+            assertTrue("${p.label} deepEyebrow on deep", contrast(t.deepEyebrow, t.deep) >= 4.5)
             assertTrue("${p.label} barIcon on bar", contrast(t.barIcon, t.bar) >= 7.0)
         }
     }
