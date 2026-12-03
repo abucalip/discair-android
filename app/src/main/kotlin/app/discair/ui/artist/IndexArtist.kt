@@ -178,7 +178,7 @@ private fun TopSongRow(d: CoverStackArtistData, song: TopSong, i: Int, modifier:
         lead = { AlbumCover(d.name, onAlbum ?: song.name, ownedAlbum?.artworkUrl, Modifier.size(48.dp), rect = true) },
         trail = {
             // Only a song that names its album can be filed with it (ACQ-08).
-            if (!song.owned && onAlbum != null) GetSongButton(d.name, onAlbum, song.name, null, null)
+            if (song.canGet && onAlbum != null) GetSongButton(song.artist ?: d.name, onAlbum, song.name, null, null)
             if (song.owned && albumId != null) MoreMenu(
                 "More ways to play ${song.name}",
                 listOf(

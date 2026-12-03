@@ -182,7 +182,11 @@ data class TopSong(
     val source: String? = null,
     val owned: Boolean = false,
     val album: String? = null,
-)
+    val artist: String? = null,
+    @SerialName("download_eligible") val downloadEligible: Boolean? = null,
+) {
+    val canGet: Boolean get() = !owned && downloadEligible != false
+}
 
 @Serializable
 data class MissingAlbum(

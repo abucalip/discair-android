@@ -227,7 +227,7 @@ private fun TopSongRow(d: CoverStackArtistData, song: TopSong, divider: Boolean)
                 onAlbum?.let { Text(it, color = p.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall) }
             }
             // Only a song that names its album can be filed with it (ACQ-08).
-            if (!song.owned && onAlbum != null) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(d.name, onAlbum, song.name, null, null) }
+            if (song.canGet && onAlbum != null) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(song.artist ?: d.name, onAlbum, song.name, null, null) }
             if (song.owned && albumId != null) RowMoreMenu(
                 song.name,
                 listOf(
