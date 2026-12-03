@@ -77,8 +77,8 @@ private class BentoArtistAlbum(
 
 /**
  * Bento's Artist page (Layout.Bento). Spec: BENTO_THEME.md step B3 (album-artist-genre, frame 3).
- * Photo tile (20dp radius), name, genre chips, Play / Shuffle / Paths pills, top songs tile, owned & missing albums with
- * "Get" tags, biography tile, photo strip, and similar artists tile.
+ * Photo tile (20dp radius), name, genre chips, Play / Shuffle / Paths pills, biography and top tracks tiles, owned & missing albums with
+ * "Get" tags, photo strip, and similar artists tile.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -219,7 +219,7 @@ internal fun BentoArtistContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BentoButton(
-                        "Play top songs",
+                        "Play top tracks",
                         { play.playArtist(artistId, shuffle = false) },
                         icon = BentoIcons.Play,
                         modifier = Modifier.weight(1f),
@@ -252,17 +252,43 @@ internal fun BentoArtistContent(
             }
         }
 
-        // Top songs tile
+        // Biography tile
+        val bio = d.sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) {
+            item(key = "bio") {
+                var expanded by remember(bio) { mutableStateOf(false) }
+                BentoTile(
+                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(1, pageKey),
+                    tone = BentoTone.Sky,
+                ) {
+                    BentoTileHeader("About", tone = BentoTone.Sky)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        bio,
+                        style = BentoType.body(),
+                        color = t.onTone,
+                        maxLines = if (expanded) Int.MAX_VALUE else 6,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!expanded) {
+                        Spacer(Modifier.height(8.dp))
+                        BentoButton("Read more", { expanded = true }, kind = BentoButtonKind.Outline, small = true, tone = BentoTone.Sky)
+                    }
+                }
+            }
+        }
+
+        // Top tracks tile
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item(key = "top-songs") {
                 val shown = if (showAllSongs) allSongs else allSongs.take(5)
                 BentoTile(
-                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(1, pageKey),
+                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(2, pageKey),
                     tone = BentoTone.Surface,
                 ) {
                     BentoTileHeader(
-                        "Top songs",
+                        "Top Tracks",
                         actionLabel = if (!showAllSongs && allSongs.size > 5) "See all" else null,
                         onAction = onAllSongs,
                     )
@@ -306,7 +332,7 @@ internal fun BentoArtistContent(
         if (allAlbums.isNotEmpty()) {
             item(key = "albums") {
                 BentoTile(
-                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(2, pageKey),
+                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
                     tone = BentoTone.Surface,
                 ) {
                     BentoTileHeader(
@@ -346,32 +372,6 @@ internal fun BentoArtistContent(
                             }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
-                    }
-                }
-            }
-        }
-
-        // Biography tile
-        val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
-            item(key = "bio") {
-                var expanded by remember(bio) { mutableStateOf(false) }
-                BentoTile(
-                    Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
-                    tone = BentoTone.Sky,
-                ) {
-                    BentoTileHeader("About", tone = BentoTone.Sky)
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        bio,
-                        style = BentoType.body(),
-                        color = t.onTone,
-                        maxLines = if (expanded) Int.MAX_VALUE else 6,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!expanded) {
-                        Spacer(Modifier.height(8.dp))
-                        BentoButton("Read more", { expanded = true }, kind = BentoButtonKind.Outline, small = true, tone = BentoTone.Sky)
                     }
                 }
             }

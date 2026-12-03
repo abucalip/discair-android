@@ -63,8 +63,8 @@ private class GridAlbum(val name: String, val year: Int?, val key: String, val i
 
 /*
  * Index's Artist page (Layout.Index). Spec: docs/plans/INDEX_THEME.md step I3; mockup: docs/design/index/pages/album-artist-genre.html, frame 3.
- * A 150 by 180 photo beside the name and the data list (Genre, Owned "5 of 9", Plays, Active), then Play / Shuffle / Paths, numbered top songs, the albums as
- * a four-column grid with the ones to get, the biography, the photo strip and similar artists. The data is [CoverStackArtistData]; the new I0 fields
+ * A 150 by 180 photo beside the name and the data list (Genre, Owned "5 of 9", Plays, Active), then Play / Shuffle / Paths, the biography, numbered top tracks, the albums as
+ * a four-column grid with the ones to get, the photo strip and similar artists. The data is [CoverStackArtistData]; the new I0 fields
  * (plays, active years, owned of total) are shown only when the server sends them.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -120,10 +120,15 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                 if (d.canPaths) IndexButton("Paths", d.onPaths, kind = IndexButtonKind.Ghost, icon = IndexIcons.Paths)
             }
         }
+        val bio = d.sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) {
+            item { IndexSectionHead("About") }
+            item { About(bio) }
+        }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             val more = allSongs.size > IndexPagesRules.SONGS_SHOWN && !showAllSongs
-            item { IndexSectionHead("Top songs", Modifier.indexArrive(2), meta = "Plays", link = if (more) "All" else null, onLink = onAllSongs) }
+            item { IndexSectionHead("Top Tracks", Modifier.indexArrive(2), meta = "Plays", link = if (more) "All" else null, onLink = onAllSongs) }
             val shown = if (showAllSongs) allSongs else allSongs.take(IndexPagesRules.SONGS_SHOWN)
             shown.forEachIndexed { i, song -> item { TopSongRow(d, song, i, Modifier.indexArrive(3 + i)) } }
         }
@@ -139,11 +144,6 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                     }
                 }
             }
-        }
-        val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
-            item { IndexSectionHead("About") }
-            item { About(bio) }
         }
         if (d.collage.isNotEmpty()) item { ArtistPhotoStrip(d.collage, d.name, open) }
         if (d.similar.isNotEmpty()) {

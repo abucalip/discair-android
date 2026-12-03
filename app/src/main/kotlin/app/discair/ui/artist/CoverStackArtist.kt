@@ -84,7 +84,7 @@ internal class CoverStackArtistData(
 
 /**
  * Soft Brut's Artist page (mockup soft-brut/album-artist-genre, frame 2): a round outlined photo beside the name, Play and Shuffle,
- * Top songs as plain rows, then strips of the albums in the library, the missing albums (with Get) and similar artists.
+ * the biography, top tracks as plain rows, then strips of the albums in the library, the missing albums (with Get) and similar artists.
  */
 @Composable
 internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list: LazyListState, showAllSongs: Boolean, onAllSongs: () -> Unit, showAllMissing: Boolean, onAllMissing: () -> Unit) {
@@ -142,19 +142,19 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
                 }
             }
         }
+        val bio = d.sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item {
                 CoverStackHeading(
-                    "Top songs", Modifier.padding(top = 4.dp, bottom = 4.dp),
-                    link = if (allSongs.size > SONGS_SHOWN && !showAllSongs) "All top songs" else null, onLink = onAllSongs,
+                    "Top Tracks", Modifier.padding(top = 4.dp, bottom = 4.dp),
+                    link = if (allSongs.size > SONGS_SHOWN && !showAllSongs) "All top tracks" else null, onLink = onAllSongs,
                 )
             }
             val shown = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)
             items(shown.size) { i -> TopSongRow(d, shown[i], i < shown.lastIndex) }
         }
-        val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
         if (d.collage.isNotEmpty()) item { ArtistPhotoStrip(d.collage, d.name, open) }
         if (owned.isNotEmpty()) {
             item { CoverStackHeading("In your library", Modifier.padding(top = 16.dp, bottom = 8.dp)) }

@@ -62,7 +62,7 @@ import app.discair.ui.theme.LocalPalette
 /*
  * Gallery's Artist page (Layout.Gallery). Spec: docs/archive/completed/GALLERY_THEME.md section 10; mockup: docs/design/gallery/pages/album-artist-genre.html, frame 3.
  * A 200dp photo print, the catalogue line (albums in the library, the years they span), the name in Fraunces italic and the genres, Play / Shuffle / Paths,
- * then Top songs as rows, In your library as captioned prints, Missing albums with Get, the biography and similar artists. The data is [CoverStackArtistData].
+ * then the biography, top tracks as rows, In your library as captioned prints, Missing albums with Get, and similar artists. The data is [CoverStackArtistData].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -116,10 +116,15 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                 if (d.canPaths) GalleryButton("Paths", d.onPaths, kind = GalleryButtonKind.Text, icon = GalleryIcons.Paths)
             }
         }
+        val bio = d.sections.bio.bio?.text.orEmpty()
+        if (bio.isNotBlank()) {
+            item { GallerySectionHead("About") }
+            item { GalleryReadMore(bio, Modifier.padding(horizontal = gutter)) }
+        }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             val more = allSongs.size > GalleryPagesRules.SONGS_SHOWN && !showAllSongs
-            item { Column(Modifier.galleryArrive(3)) { GallerySectionHead("Top songs", link = if (more) "All top songs" else null, onLink = onAllSongs) } }
+            item { Column(Modifier.galleryArrive(3)) { GallerySectionHead("Top Tracks", link = if (more) "All top tracks" else null, onLink = onAllSongs) } }
             val shown = if (showAllSongs) allSongs else allSongs.take(GalleryPagesRules.SONGS_SHOWN)
             itemsIndexed(shown) { i, song -> Column(Modifier.galleryArrive(3)) { TopSongRow(d, song, i < shown.lastIndex) } }
         }
@@ -153,11 +158,6 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                     }
                 }
             }
-        }
-        val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
-            item { GallerySectionHead("About") }
-            item { GalleryReadMore(bio, Modifier.padding(horizontal = gutter)) }
         }
         if (d.collage.isNotEmpty()) item { ArtistPhotoStrip(d.collage, d.name, open) }
         if (d.similar.isNotEmpty()) {
