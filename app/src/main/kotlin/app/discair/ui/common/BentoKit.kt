@@ -198,10 +198,46 @@ class BentoTones(
             chip = c(0xFFFFFF), shadowColor = Color(19, 32, 30),
         )
 
+        val Cassis = BentoTones(
+            warm = c(0xF5C7D2), sun = c(0xF6DFBA), leaf = c(0xD0E1B9), bloom = c(0xDED0F4), sky = c(0xD0D9EE),
+            onTone = c(0x311E2A), onToneMuted = c(0x594054),
+            bar = c(0x352032), barIcon = c(0xF3DCEB),
+            deep = c(0x542744), onDeep = c(0xFFF0F7), deepEyebrow = c(0xF6B4D2),
+            chip = c(0xFFFAFD), shadowColor = c(0x352032),
+        )
+
+        val Saffron = BentoTones(
+            warm = c(0xF7C399), sun = c(0xF3D681), leaf = c(0xD6DDB0), bloom = c(0xEBCBD2), sky = c(0xBEDBD9),
+            onTone = c(0x302315), onToneMuted = c(0x5B4530),
+            bar = c(0x33261B), barIcon = c(0xF3E2CB),
+            deep = c(0x573723), onDeep = c(0xFFF1D7), deepEyebrow = c(0xF8D486),
+            chip = c(0xFFFCF2), shadowColor = c(0x33261B),
+        )
+
+        val Mineral = BentoTones(
+            warm = c(0xEBD3C6), sun = c(0xE3E6BB), leaf = c(0xBDDED3), bloom = c(0xD5D8EB), sky = c(0xBBDCEC),
+            onTone = c(0x1D3039), onToneMuted = c(0x3F5662),
+            bar = c(0x1A2D39), barIcon = c(0xDAEAF1),
+            deep = c(0x163F50), onDeep = c(0xEAF7FB), deepEyebrow = c(0x9EE2ED),
+            chip = c(0xF9FCFE), shadowColor = c(0x1A2D39),
+        )
+
+        val Carbon = BentoTones(
+            warm = c(0x312623), sun = c(0x302D20), leaf = c(0x26341F), bloom = c(0x2B2735), sky = c(0x233038),
+            onTone = c(0xF1F3EA), onToneMuted = c(0xCBCFC0),
+            bar = c(0x242424), barIcon = c(0xDFE2D8),
+            deep = c(0x2B3423), onDeep = c(0xF2F6EB), deepEyebrow = c(0xD2EC9A),
+            chip = c(0x1C1C1C), shadowColor = Color.Black,
+        )
+
         val byId: Map<String, BentoTones> = mapOf(
             "bento" to Sorbet,
             "bento_licorice" to Licorice,
             "bento_riviera" to Riviera,
+            "bento_cassis" to Cassis,
+            "bento_saffron" to Saffron,
+            "bento_mineral" to Mineral,
+            "bento_carbon" to Carbon,
         )
 
         fun of(id: String?): BentoTones = byId[id] ?: Sorbet

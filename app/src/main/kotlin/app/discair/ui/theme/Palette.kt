@@ -536,7 +536,6 @@ object Palettes {
         layout = Layout.Index, suggestedFontId = "index",
     )
 
-    // Bento (BENTO_THEME.md 4.2): two day palettes (Sorbet, Riviera) and one night palette (Licorice), one layout.
     // The five tile tones and bar/deep colours live in BentoTones (ui/common/BentoKit.kt), keyed by id (decision B1).
     val Bento = Palette(
         "bento", "Bento · Sorbet", true,
@@ -568,11 +567,51 @@ object Palettes {
         layout = Layout.Bento, suggestedFontId = "bento",
     )
 
+    val BentoCassis = Palette(
+        "bento_cassis", "Bento · Cassis", true,
+        rail = c(0xFFFAFD), ink = c(0xF6EDF2), surface = c(0xFFFAFD), raised = c(0xEADCE5), edge = c(0xE4D4DF), edgeStrong = c(0x816C7C),
+        text = c(0x321D2B), textMuted = c(0x664A5C), accent = c(0x842654), onAccent = c(0xFFFFFF),
+        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B3A), caution = c(0x7F4A00), info = c(0x1F5A8A),
+        chart2 = c(0x816C7C), chart3 = c(0xE4D4DF),
+        control = c(0x842654), onControl = c(0xFFFFFF), mat = c(0xFFFAFD), minAccentContrast = 4.5,
+        layout = Layout.Bento, suggestedFontId = "bento",
+    )
+
+    val BentoSaffron = Palette(
+        "bento_saffron", "Bento · Saffron", true,
+        rail = c(0xFFFCF2), ink = c(0xF9F0DC), surface = c(0xFFFCF2), raised = c(0xEFE3CB), edge = c(0xE9D9BA), edgeStrong = c(0x7C6B50),
+        text = c(0x312317), textMuted = c(0x64513A), accent = c(0x8A4906), onAccent = c(0xFFFFFF),
+        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B3A), caution = c(0x7F4A00), info = c(0x1F5A8A),
+        chart2 = c(0x7C6B50), chart3 = c(0xE9D9BA),
+        control = c(0x8A4906), onControl = c(0xFFFFFF), mat = c(0xFFFCF2), minAccentContrast = 4.5,
+        layout = Layout.Bento, suggestedFontId = "bento",
+    )
+
+    val BentoMineral = Palette(
+        "bento_mineral", "Bento · Mineral", true,
+        rail = c(0xF9FCFE), ink = c(0xEAF1F4), surface = c(0xF9FCFE), raised = c(0xDDE8EC), edge = c(0xD4E2E8), edgeStrong = c(0x687E89),
+        text = c(0x1C2B36), textMuted = c(0x455B67), accent = c(0x005D70), onAccent = c(0xFFFFFF),
+        chartRed = c(0xB3261E), chartRedText = c(0xB3261E), ok = c(0x1B6B3A), caution = c(0x7F4A00), info = c(0x1F5A8A),
+        chart2 = c(0x687E89), chart3 = c(0xD4E2E8),
+        control = c(0x005D70), onControl = c(0xFFFFFF), mat = c(0xF9FCFE), minAccentContrast = 4.5,
+        layout = Layout.Bento, suggestedFontId = "bento",
+    )
+
+    val BentoCarbon = Palette(
+        "bento_carbon", "Bento · Carbon", false,
+        rail = c(0x1C1C1C), ink = c(0x101010), surface = c(0x1C1C1C), raised = c(0x282828), edge = c(0x333333), edgeStrong = c(0x82847C),
+        text = c(0xF1F2EE), textMuted = c(0xC0C2B9), accent = c(0xC9EC78), onAccent = c(0x20280F),
+        chartRed = c(0xFF8A73), chartRedText = c(0xFF8A73), ok = c(0x8FD6A0), caution = c(0xF2A65A), info = c(0x8FB8E8),
+        chart2 = c(0x82847C), chart3 = c(0x333333),
+        control = c(0xC9EC78), onControl = c(0x20280F), mat = c(0x282828), minAccentContrast = 4.5,
+        layout = Layout.Bento, suggestedFontId = "bento",
+    )
+
     /** Light themes in the order the picker shows them; the first is the default day theme. */
-    val Light: List<Palette> = listOf(Sand, Paper, Mist, Sage, Blush, SoftBrut, SoftBrutMint, SoftBrutPeach, SoftBrutSky, SoftBrutLemon, Flow, FlowForest, FlowRaspberry, FlowViolet, Gallery, GalleryCeladon, GalleryMist, GalleryBlush, GalleryButter, Index, IndexNewsprint, IndexField, Bento, BentoRiviera)
+    val Light: List<Palette> = listOf(Sand, Paper, Mist, Sage, Blush, SoftBrut, SoftBrutMint, SoftBrutPeach, SoftBrutSky, SoftBrutLemon, Flow, FlowForest, FlowRaspberry, FlowViolet, Gallery, GalleryCeladon, GalleryMist, GalleryBlush, GalleryButter, Index, IndexNewsprint, IndexField, Bento, BentoRiviera, BentoCassis, BentoSaffron, BentoMineral)
 
     /** Dark themes in the order the picker shows them; the first is the default night theme. */
-    val Dark: List<Palette> = listOf(Night, Amoled, Forest, Ocean, Ember, Graphite, HighContrast, SoftBrutMidnightMint, SoftBrutPlumPeach, SoftBrutNavySky, FlowEmber, FlowMoss, FlowPlum, GalleryGraphite, GalleryOxblood, GalleryMoss, IndexGraphite, IndexGraphiteBlue, IndexGraphiteCyan, IndexGraphiteMint, IndexGraphiteLime, IndexGraphiteYellow, IndexGraphiteViolet, IndexGraphitePink, IndexGraphiteCoral, BentoLicorice)
+    val Dark: List<Palette> = listOf(Night, Amoled, Forest, Ocean, Ember, Graphite, HighContrast, SoftBrutMidnightMint, SoftBrutPlumPeach, SoftBrutNavySky, FlowEmber, FlowMoss, FlowPlum, GalleryGraphite, GalleryOxblood, GalleryMoss, IndexGraphite, IndexGraphiteBlue, IndexGraphiteCyan, IndexGraphiteMint, IndexGraphiteLime, IndexGraphiteYellow, IndexGraphiteViolet, IndexGraphitePink, IndexGraphiteCoral, BentoLicorice, BentoCarbon)
 
     val All: List<Palette> = Light + Dark
 

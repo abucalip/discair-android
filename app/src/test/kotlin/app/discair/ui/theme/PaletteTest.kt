@@ -19,11 +19,11 @@ class PaletteTest {
         assertTrue("${p.label}: $what on $bgName is %.2f, needs %.1f".format(got, need), got >= need)
     }
 
-    @Test fun fiftyThemesWithUniqueIds() {
-        assertEquals(50, Palettes.All.size)
-        assertEquals(24, Palettes.Light.size)
-        assertEquals(26, Palettes.Dark.size)
-        assertEquals(42, Palettes.All.count { it.family == Family.Classic })
+    @Test fun themesHaveUniqueIdsAndExpectedCounts() {
+        assertEquals(54, Palettes.All.size)
+        assertEquals(27, Palettes.Light.size)
+        assertEquals(27, Palettes.Dark.size)
+        assertEquals(46, Palettes.All.count { it.family == Family.Classic })
         assertEquals(8, Palettes.All.count { it.family == Family.Brutal })
         assertTrue(Palettes.All.all { (it.family == Family.Brutal) == (it.shape != null) })
         assertEquals(Palettes.All.size, Palettes.All.map { it.id }.toSet().size)
