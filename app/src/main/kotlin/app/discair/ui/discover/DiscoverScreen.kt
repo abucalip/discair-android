@@ -443,7 +443,7 @@ private fun ListBody(
     }
     // Flow: one grid with a heading per section and no pager; sideways swipes are the screen's (switchBy).
     if (app.discair.ui.common.isFlow()) {
-        FlowDiscoverGrid(list, FlowDiscoverRules.sections(list, sections, hidden), open, saves, list == DiscoveryList.Saved, onSave, onDismiss, emptyNote)
+        FlowDiscoverGrid(list, FlowDiscoverRules.sections(list, sections, hidden), open, saves, onSave, onDismiss, emptyNote)
         return
     }
     val pages = pagesFor(list, sections, hidden)
