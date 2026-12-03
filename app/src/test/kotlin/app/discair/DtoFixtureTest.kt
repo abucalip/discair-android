@@ -22,6 +22,20 @@ import org.junit.Test
 
 /** Every Phase 2 DTO must decode the recorded response for its route. */
 class DtoFixtureTest {
+    @Test fun topTracksUseServerDownloadEligibilityWhenProvided() {
+        val page = ApiJson.decodeFromString<ArtistPage>(
+            """{"sections":{"top_songs":{"items":[
+                {"name":"Legacy track","album":"A"},
+                {"name":"Eligible","artist":"Credited artist","album":"B","download_eligible":true},
+                {"name":"Insufficient metadata","album":"C","download_eligible":false},
+                {"name":"Owned","album":"D","owned":true}
+            ]}}}""",
+        )
+        val songs = page.sections.topSongs.items
+        assertEquals(listOf(true, true, false, false), songs.map { it.canGet })
+        assertEquals("Credited artist", songs[1].artist)
+    }
+
     private fun body(path: String): String {
         val text = javaClass.classLoader!!.getResource("librarian/$path.json")!!.readText()
         return Json.parseToJsonElement(text).jsonObject["response"]!!.jsonObject["body"].toString()

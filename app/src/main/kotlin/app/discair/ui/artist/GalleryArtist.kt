@@ -195,7 +195,7 @@ private fun TopSongRow(d: CoverStackArtistData, song: TopSong, divider: Boolean)
         lead = { GalleryPrint(GalleryPagesRules.ROW_PRINT_DP.dp) { AlbumCover(d.name, onAlbum ?: song.name, ownedAlbum?.artworkUrl, Modifier.fillMaxWidth().aspectRatio(1f), rect = true) } },
         trail = {
             // Only a song that names its album can be filed with it (ACQ-08).
-            if (!song.owned && onAlbum != null) Box(Modifier.padding(end = 0.dp)) { GetSongButton(d.name, onAlbum, song.name, null, null) }
+            if (song.canGet && onAlbum != null) Box(Modifier.padding(end = 0.dp)) { GetSongButton(song.artist ?: d.name, onAlbum, song.name, null, null) }
             if (song.owned && albumId != null) GalleryMenuButton(
                 "More ways to play ${song.name}",
                 listOf(

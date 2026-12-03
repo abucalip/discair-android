@@ -273,8 +273,8 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                                 Text(abbreviate(song.listenCount), style = MaterialTheme.typography.labelMedium.copy(fontFamily = app.discair.ui.theme.LocalFontPair.current.mono), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.width(8.dp))
                                 // Only a song that names its album can be filed with it (ACQ-08).
-                                if (!song.owned && onAlbum != null) Box(Modifier.size(Target), contentAlignment = Alignment.Center) {
-                                    GetSongButton(name, onAlbum, song.name, null, null)
+                                if (song.canGet && onAlbum != null) Box(Modifier.size(Target), contentAlignment = Alignment.Center) {
+                                    GetSongButton(song.artist ?: name, onAlbum, song.name, null, null)
                                 }
                                 if (song.owned && albumId != null) app.discair.ui.player.RowMoreMenu(
                                     song.name,
