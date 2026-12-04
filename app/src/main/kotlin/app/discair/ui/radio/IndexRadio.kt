@@ -2,6 +2,13 @@ package app.discair.ui.radio
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import app.discair.player.SLEEP_TIMER_MINUTES
+import app.discair.player.sleepTimerText
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -104,8 +111,7 @@ object IndexRadioRules {
     const val TAB_HEARD = 1
     val tabs: List<String> = listOf("Stations", "Heard")
 
-    /** The live page's plate height and the initials on it (index.css: 300dp, Inter Tight 120). */
-    const val PLATE = 300
+    /** The live page's plate initials size (Inter Tight 120); the plate itself is square. */
     const val PLATE_INITIALS_SP = 120
 
     /** "01": a row's number. */
@@ -145,6 +151,19 @@ object IndexRadioRules {
     /** The live page's line over the song: "FIP Groove · now", or "FIP Groove · paused" while it is not playing. */
     fun airLine(station: String, playing: Boolean): String =
         listOfNotNull(station.trim().takeIf { it.isNotEmpty() }, if (playing) "now" else "paused").joinToString(" · ")
+
+    /** The word under the sleep cell: "Sleep" when off, else the minutes left ("37 min"), rounded up like [app.discair.player.sleepTimerText]. */
+    fun sleepWord(remainingMs: Long?): String =
+        if (remainingMs == null) "Sleep" else "${((remainingMs + 59_999) / 60_000).toInt().coerceAtLeast(1)} min"
+
+    /** The wide Download bar: its words on the left and a short hint on the right ("ready in ~30 s" while it waits), or null for no hint. */
+    fun downloadBar(download: RadioDownload): Pair<String, String?> = when (download) {
+        RadioDownload.Waiting -> "Download this song" to "ready in ~30 s"
+        RadioDownload.Ready -> "Download this song" to null
+        RadioDownload.Done -> download.label to "see Downloads"
+        RadioDownload.Owned -> "In your library" to null
+        else -> download.label to null
+    }
 }
 
 /** A station's logo on its initials tile (`raised`, Inter Tight): the tile shows while the logo loads and when there is none. */
@@ -307,19 +326,10 @@ internal fun IndexHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, reload
 
 // ----- 2. live radio ----------------------------------------------------------------------------------------------
 
-/** One transport cell: a 22dp glyph in `text`, 48dp to touch. */
-@Composable
-private fun TransportCell(icon: ImageVector, label: String, onClick: () -> Unit, state: String? = null, tint: androidx.compose.ui.graphics.Color = LocalPalette.current.text) {
-    Box(
-        Modifier.size(IndexRules.TOUCH_MIN.dp).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label; if (state != null) stateDescription = state },
-        contentAlignment = Alignment.Center,
-    ) { Icon(icon, null, tint = tint, modifier = Modifier.size(IndexRules.ICON.dp)) }
-}
-
 /**
- * The live page on the `surface` page, risen like Now Playing (IndexPlayerFrame): the bar, the station plate (300dp, `raised`, the initials under the logo or
- * the song's cover) with the ON AIR tag, "FIP Groove · now" in `accent`, the song, its artist line, Get this song, then the favourite, Play and Heard. The sleep
- * timer, the notes about the stream and the status words stay as on every theme.
+ * The live page on the `surface` page, risen like Now Playing (IndexPlayerFrame), cover first: the bar, a square plate filled by the song's cover (or the
+ * station logo, initials under it) with the ON AIR tag and the logo badge, "FIP Groove · now", the song and artist, one labelled row of Save, Sleep, Play and
+ * Heard, then the wide Download bar with its wait hint. The notes about the stream and the status words stay as on every theme.
  */
 @Composable
 internal fun IndexRadioNow(
@@ -331,10 +341,19 @@ internal fun IndexRadioNow(
     Column(Modifier.fillMaxSize().background(p.surface).navigationBarsPadding()) {
         IndexPlayerBar("Live radio", "Close now playing", onDismiss, listOf("Heard on radio" to onOpenHeard))
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
-            Box(Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp).fillMaxWidth().height(IndexRadioRules.PLATE.dp).background(p.raised), contentAlignment = Alignment.Center) {
+            // Cover first: a square plate filled edge to edge by the song's cover (or the logo), with the station logo badge once a song cover shows.
+            Box(
+                Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp).fillMaxWidth().widthIn(max = 480.dp).aspectRatio(1f).background(p.raised),
+                contentAlignment = Alignment.Center,
+            ) {
                 Text(GalleryHomeRules.initials(item.title), color = p.text, style = IndexType.display().copy(fontSize = IndexRadioRules.PLATE_INITIALS_SP.sp, lineHeight = IndexRadioRules.PLATE_INITIALS_SP.sp), maxLines = 1)
-                if (artwork != null) Cover(artwork, Modifier.size(IndexRadioRules.PLATE.dp), rect = true)
+                if (artwork != null) Cover(artwork, Modifier.fillMaxSize(), rect = true)
                 IndexTag(CoverStackRadioRules.airTag(state.isPlaying), Modifier.align(Alignment.TopStart).padding(12.dp), accent = state.isPlaying)
+                if (live.logoUrl.isNotBlank() && item.coverUrl != live.logoUrl) {
+                    Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).size(48.dp).clip(CircleShape).background(p.surface).border(2.dp, p.text, CircleShape)) {
+                        Cover(live.logoUrl, Modifier.fillMaxSize().clip(CircleShape), rect = true)
+                    }
+                }
             }
             Column(Modifier.fillMaxWidth().padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 16.dp)) {
                 IndexLabel(IndexRadioRules.airLine(item.title, state.isPlaying), color = p.accent)
@@ -350,39 +369,70 @@ internal fun IndexRadioNow(
                 if (state.signInRequired) IndexButton("Sign in again", { controller.dismissSignIn(); onDismiss() }, kind = IndexButtonKind.Ghost, small = true)
                 if (state.waitingForNetwork || live.unreachable) IndexButton("Retry now", radio::retry, kind = IndexButtonKind.Ghost, small = true)
             }
-            if (live.proxied) {
-                val download = live.download
-                IndexButton(
-                    CoverStackRadioRules.getLabel(download), { live.now?.playId?.let(radio::download) },
-                    Modifier.padding(start = IndexRules.GUTTER.dp, top = 16.dp).semantics { contentDescription = "${download.label}: this song" },
-                    icon = IndexIcons.Get, enabled = download.enabled,
+            // One transport row, each cell labelled: Save, Sleep, Play, Heard.
+            val left by sleep.remainingMs.collectAsState()
+            var sleepOpen by remember { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                LabelledCell(
+                    IndexIcons.Heart, "Save", if (live.favourite) "Remove ${item.title} from favourites" else "Add ${item.title} to favourites", radio::toggleFavourite,
+                    state = if (live.favourite) "Favourite" else "Not a favourite", tint = if (live.favourite) p.accent else p.text, modifier = Modifier.weight(1f),
                 )
-            }
-            Row(Modifier.fillMaxWidth().padding(start = 60.dp, end = 60.dp, top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                // The favourite: the heart in `accent` with the word under it while the station is one (never the colour alone).
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    TransportCell(
-                        IndexIcons.Heart, if (live.favourite) "Remove ${item.title} from favourites" else "Add ${item.title} to favourites", radio::toggleFavourite,
-                        state = if (live.favourite) "Favourite" else "Not a favourite", tint = if (live.favourite) p.accent else p.text,
-                    )
-                    if (live.favourite) IndexLabel("Favourite", color = p.accent)
-                }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    LabelledCell(IndexIcons.Moon, IndexRadioRules.sleepWord(left), "${sleepTimerText(left)}. Change", { sleepOpen = true }, tint = if (left != null) p.accent else p.text)
+                    androidx.compose.material3.DropdownMenu(expanded = sleepOpen, onDismissRequest = { sleepOpen = false }) {
+                        SLEEP_TIMER_MINUTES.forEach { minutes ->
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("$minutes minutes") }, onClick = { sleep.start(minutes); sleepOpen = false }, modifier = Modifier.heightIn(min = IndexRules.TOUCH_MIN.dp))
+                        }
+                        if (left != null) androidx.compose.material3.DropdownMenuItem(text = { Text("Turn off") }, onClick = { sleep.cancel(); sleepOpen = false }, modifier = Modifier.heightIn(min = IndexRules.TOUCH_MIN.dp))
+                    }
+                }
+                Box(Modifier.weight(1.4f), contentAlignment = Alignment.Center) {
                     Box(
-                        Modifier.size(64.dp).clip(RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp)).background(p.control)
+                        Modifier.size(72.dp).clip(RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp)).background(p.control)
                             .clickable(role = Role.Button, onClick = controller::playPause).semantics { contentDescription = if (state.isPlaying) "Pause" else "Play" },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(if (state.isPlaying) IndexIcons.Pause else IndexIcons.Play, null, tint = p.onControl, modifier = Modifier.size(IndexRules.ICON.dp)) }
+                    ) { Icon(if (state.isPlaying) IndexIcons.Pause else IndexIcons.Play, null, tint = p.onControl, modifier = Modifier.size(28.dp)) }
                 }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { TransportCell(IndexIcons.Queue, "Heard on radio", onOpenHeard) }
+                LabelledCell(IndexIcons.Queue, "Heard", "Heard on radio", onOpenHeard, modifier = Modifier.weight(1f))
+            }
+            if (live.proxied) {
+                val download = live.download
+                val (words, hint) = IndexRadioRules.downloadBar(download)
+                Row(
+                    Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 20.dp).fillMaxWidth().heightIn(min = IndexRules.TOUCH_MIN.dp)
+                        .clip(RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp))
+                        .border(1.5.dp, if (download.enabled) p.accent else p.textMuted, RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp))
+                        .clickable(enabled = download.enabled, role = Role.Button) { live.now?.playId?.let(radio::download) }
+                        .semantics { contentDescription = "${download.label}: this song" }
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(if (download == RadioDownload.Owned || download == RadioDownload.Done) IndexIcons.Check else IndexIcons.Get, null, tint = if (download.enabled) p.accent else p.textMuted, modifier = Modifier.size(IndexRules.ICON_INLINE.dp))
+                    Text(words, Modifier.weight(1f).padding(start = 8.dp), style = IndexType.body(), color = if (download.enabled) p.accent else p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (hint != null) Text(hint, style = IndexType.body(), color = p.textMuted, maxLines = 1)
+                }
             }
             live.message?.let {
                 IndexMuted(it, Modifier.fillMaxWidth().padding(horizontal = IndexRules.GUTTER.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
-            Spacer(Modifier.height(8.dp))
-            SleepTimerControl(sleep)
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** A transport cell with its word under the glyph (mono caps, `textMuted`), 48dp to touch. */
+@Composable
+private fun LabelledCell(
+    icon: ImageVector, word: String, label: String, onClick: () -> Unit, state: String? = null,
+    tint: androidx.compose.ui.graphics.Color = LocalPalette.current.text, modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier.heightIn(min = IndexRules.TOUCH_MIN.dp).clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { contentDescription = label; if (state != null) stateDescription = state },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.padding(top = 4.dp).size(IndexRules.ICON.dp))
+        IndexLabel(word, Modifier.padding(top = 4.dp, bottom = 4.dp), color = if (tint == LocalPalette.current.text) LocalPalette.current.textMuted else tint)
     }
 }
 
