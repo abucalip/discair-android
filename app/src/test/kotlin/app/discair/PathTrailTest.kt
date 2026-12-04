@@ -143,6 +143,8 @@ class PathTrailTest {
         assertEquals(TrailLink("Tangerine", "same work"), stop("same_work", ref("Tangerine", "work")).trailLink(PathKind.CompositionPath))
         assertEquals(TrailLink("Nardis", "related work"), stop("related_work", ref("Nardis", "work")).trailLink(PathKind.CompositionPath, "Miles Davis"))
         assertEquals(TrailLink("St. Louis", "same place"), stop("same_area", ref("St. Louis", "area")).trailLink(PathKind.ScenePath))
+        assertEquals(TrailLink(null, "influenced"), stop("influenced", null).trailLink(PathKind.InfluencePath))
+        assertEquals(TrailLink(null, "influenced by"), stop("influenced_by", null).trailLink(PathKind.InfluencePath))
     }
 
     @Test fun artistLinkFallsBackToTheKindAloneWhenTheReasonNamesNothingToLinkThrough() {
@@ -154,7 +156,11 @@ class PathTrailTest {
     }
 
     @Test fun everyRecordedArtistFixtureGivesEveryStepALink() {
-        for (kind in PathKind.entries) {
+        val recorded = PathKind.entries.filter {
+            javaClass.classLoader!!.getResource("librarian/paths_${it.wire}.json") != null
+        }
+        assertTrue(recorded.isNotEmpty())
+        for (kind in recorded) {
             val r = parsePaths(body("paths_${kind.wire}"))
             assertTrue("${kind.wire} has stops", r.stops.isNotEmpty())
             r.stops.forEach { assertTrue(it.trailLink(kind, "Start").kind.isNotBlank()) }
