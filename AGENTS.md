@@ -24,6 +24,7 @@ This repository (`abucalip/discair-android`) holds the native Android client for
   ```sh
   JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew testDebugUnitTest --tests '<filter>'
   ```
+- **Update CI tests every session:** Each session working on `discair-android` must update the CI workflow (`.github/workflows/ci.yml`) so CI runs the relevant tests for the changed code.
 - Report exactly what ran and what did not. Never claim a pass that was not run.
 
 ## Change cycle
