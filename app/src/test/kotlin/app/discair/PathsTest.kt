@@ -122,9 +122,9 @@ class PathsTest {
         assertEquals(PathsView.Empty, r.view())
     }
 
-    @Test fun exactlyTheFivePathKindsAreOffered() {
+    @Test fun exactlyTheSixPathKindsAreOffered() {
         assertEquals(
-            listOf("follow_the_musician", "sideman_to_leader", "label_path", "composition_path", "scene_path"),
+            listOf("follow_the_musician", "sideman_to_leader", "label_path", "composition_path", "scene_path", "influence_path"),
             PathKind.entries.map { it.wire },
         )
     }

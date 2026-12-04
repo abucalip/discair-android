@@ -175,9 +175,9 @@ class IndexTest {
         assertEquals(f.id, AppearanceRules.sanitizeFont(f.id))
     }
 
-    @Test fun theIconSetHasAll48Glyphs() {
+    @Test fun theIconSetHasAll49Glyphs() {
         val glyphs = IndexIcons::class.java.declaredMethods.count { it.name.startsWith("get") && it.returnType == androidx.compose.ui.graphics.vector.ImageVector::class.java }
-        assertEquals(48, glyphs)
+        assertEquals(49, glyphs)
         assertEquals(2f, strokeWidth(IndexIcons.Home))
     }
 
