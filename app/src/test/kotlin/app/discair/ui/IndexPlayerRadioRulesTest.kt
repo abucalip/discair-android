@@ -69,6 +69,19 @@ class IndexPlayerRadioRulesTest {
     private fun station(name: String, lastPlayedAt: Double? = null) = RadioStation("s-$name", name, true, "", null, "/logo", false, emptyList(), lastPlayedAt)
     private fun play(artist: String?, station: String = "FIP", heardAt: Double? = null) = RadioPlay(1, station, artist, "Movie", null, false, false, heardAt)
 
+    @Test fun theSleepCellSaysSleepOrTheMinutesLeft() {
+        assertEquals("Sleep", IndexRadioRules.sleepWord(null))
+        assertEquals("37 min", IndexRadioRules.sleepWord(36 * 60_000L + 1))
+        assertEquals("1 min", IndexRadioRules.sleepWord(1L))
+    }
+
+    @Test fun theDownloadBarHintsTheWaitAndTheOutcome() {
+        assertEquals("Download this song" to "ready in ~30 s", IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Waiting))
+        assertEquals("Download this song" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Ready))
+        assertEquals("In your library" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Owned))
+        assertEquals("Try again" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Failed))
+    }
+
     @Test fun aStationWasLastHeardAtItsLatestPlayOrSong() {
         val songs = listOf(play("Tom Misch", "FIP", at("2026-11-17T07:00:00Z")), play("Nala", "KEXP", at("2026-11-17T12:00:00Z")))
         assertEquals(at("2026-11-17T07:00:00Z"), IndexRadioRules.lastHeardAt(station("FIP", at("2026-11-15T07:00:00Z")), songs))

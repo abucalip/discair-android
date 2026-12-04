@@ -321,23 +321,18 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
                         modifier = Modifier.semantics { heading() })
                     OutlinedTextField(tag, { tag = it }, modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = "Tag" }, enabled = !busy,
-                        placeholder = { Text("e.g. jazz") }, singleLine = true,
-                        supportingText = { Text("Use a genre, mood or style.") })
+                        placeholder = { Text("Search a genre, mood or style") }, singleLine = true)
+                    TagChips(tag, enabled = !busy) { tag = it }
                 }
             }
             item {
                 if (artist) MixChoices("Familiarity", familiarity,
                     listOf("familiar" to "Familiar", "explore" to "Explore", "deep_cuts" to "Deep cuts", "lineage" to "Roots & Lineage"), !busy) { familiarity = it }
-                else MixChoices("Mode", mode, listOf("easy" to "Easy", "medium" to "Medium", "hard" to "Hard"), !busy) { mode = it }
+                else ModeCards(mode, !busy) { mode = it }
             }
             if (!artist) item {
-                val shape = themeShape(16.dp)
-                Row(Modifier.fillMaxWidth().clip(shape).background(p.raised).padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(ArtIcons.Info, null, Modifier.size(20.dp), tint = p.textMuted)
-                    Text("Preview your mix, play owned tracks and download discoveries.", color = p.textMuted,
-                        style = MaterialTheme.typography.bodyMedium)
-                }
+                Text("Preview your mix, play owned tracks and download discoveries.", color = p.textMuted,
+                    style = MaterialTheme.typography.bodySmall)
             }
             item { message?.let { Text(it, color = p.text,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
@@ -367,10 +362,87 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
                 }
             }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 enabled = !busy && (artistMbid != null || tag.trim().length in 1..80)) {
-                Text(if (busy) "Generating mix…" else if (artist) "Start Artist Radio" else "Generate mix")
+                Text(RadioMixRules.generateLabel(busy, artist, tag.takeIf { artistMbid == null }))
                 if (!busy) {
                     Spacer(Modifier.width(12.dp))
                     Icon(ArtIcons.Chevron, null, Modifier.size(20.dp))
+                }
+            }
+        }
+    }
+}
+
+/** The words for the Make a mix page; no domain rules, only what the screen says. */
+internal object RadioMixRules {
+    /** Starting points under the tag field; a tap fills the field. The server still decides what the tag finds. */
+    val suggestedTags = listOf("jazz", "afrobeat", "ambient", "cumbia", "krautrock", "soul", "house", "folk")
+
+    /** The three modes, each with what it does in plain words and how many of three bars it fills. */
+    data class Mode(val value: String, val title: String, val description: String, val level: Int)
+    val modes = listOf(
+        Mode("easy", "Easy", "Close matches and well-known tracks", 1),
+        Mode("medium", "Medium", "A wider mix with some deeper cuts", 2),
+        Mode("hard", "Hard", "Far-reaching and obscure", 3),
+    )
+
+    /** "Generate jazz mix" once a tag is typed; "Generate mix" without one; "Generating mix…" while busy. */
+    fun generateLabel(busy: Boolean, artist: Boolean, tag: String?): String {
+        val t = tag?.trim().orEmpty()
+        return when {
+            busy -> "Generating mix…"
+            artist -> "Start Artist Radio"
+            t.isNotEmpty() && t.length <= 24 -> "Generate $t mix"
+            else -> "Generate mix"
+        }
+    }
+}
+
+/** Tappable tag suggestions; the one matching the field is filled. Wraps onto more lines as needed. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun TagChips(tag: String, enabled: Boolean, choose: (String) -> Unit) {
+    val p = LocalPalette.current
+    val shape = themeShape(if (p.layout == Layout.Index || p.layout == Layout.Gallery) 2.dp else 12.dp)
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(top = 4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioMixRules.suggestedTags.forEach { t ->
+            val on = tag.trim().equals(t, ignoreCase = true)
+            Box(
+                Modifier.heightIn(min = 40.dp).clip(shape).background(if (on) p.accent else Color.Transparent)
+                    .border(1.dp, if (on) p.accent else p.edge, shape)
+                    .selectable(selected = on, enabled = enabled, role = Role.RadioButton) { choose(t) }
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(t, color = if (on) p.onAccent else p.text, style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+}
+
+/** "How adventurous?": one outlined card per mode with its description and filled bars; the chosen one is outlined in the accent. */
+@Composable
+private fun ModeCards(selected: String, enabled: Boolean, choose: (String) -> Unit) {
+    val p = LocalPalette.current
+    val shape = themeShape(if (p.layout == Layout.Index || p.layout == Layout.Gallery) 2.dp else 12.dp)
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("How adventurous?", color = p.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        RadioMixRules.modes.forEach { m ->
+            val on = m.value == selected
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(if (on) p.accentDim else Color.Transparent)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) p.accent else p.edge, shape)
+                    .selectable(selected = on, enabled = enabled, role = Role.RadioButton) { choose(m.value) }
+                    .semantics(mergeDescendants = true) {}
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(m.title, color = p.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(m.description, color = p.textMuted, style = MaterialTheme.typography.bodySmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat(3) { i -> Box(Modifier.size(width = 6.dp, height = 14.dp).background(if (i < m.level) p.accent else p.edge)) }
                 }
             }
         }

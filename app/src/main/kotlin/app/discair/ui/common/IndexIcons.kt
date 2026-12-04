@@ -134,6 +134,9 @@ object IndexIcons {
     val Swap = stroked("swap",
         "M3 17c4 0 5-10 9-10s5 10 9 10M3 7c4 0 5 10 9 10s5-10 9-10",
     )
+    val Moon = stroked("moon",
+        "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+    )
     val Sun = stroked("sun",
         "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",
         "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4",
