@@ -89,4 +89,33 @@ class RadioMixRepositoryTest {
         }
         assertTrue(requests.isEmpty())
     }
+
+    @Test fun savedMixesListPinUnpinAndExportHitExpectedRoutes() {
+        val id = "0123456789abcdef0123456789abcdef"
+        body = """{"items":[{"preview_id":"$id","kind":"discovery","title":"Jazz Mix","pinned":true,"auto_export":true,"saved":false,"status":"collecting","total_count":3,"owned_count":2,"missing_count":1}],"index_state":"fresh"}"""
+        val listed = repo.savedRadioMixes()
+        assertEquals("GET", requests.last().method)
+        assertEquals("/api/radio-mixes", requests.last().url.encodedPath)
+        assertEquals(1, listed.items.size)
+        assertEquals("Collecting · 2 of 3 owned", listed.items.single().statusLabel)
+
+        body = """{"preview_id":"$id","kind":"discovery","title":"Jazz Mix","pinned":true,"auto_export":true,"saved":false,"status":"collecting","total_count":3,"owned_count":2,"missing_count":1}"""
+        val pinned = repo.pinRadioMix(id)
+        assertEquals("POST", requests.last().method)
+        assertEquals("/api/radio-mixes/$id/pin", requests.last().url.encodedPath)
+        assertTrue(pinned.pinned)
+
+        body = """{"state":"saved","playlist_id":"pl-1","saved_count":2}"""
+        val exported = repo.exportRadioMix(id)
+        assertEquals("POST", requests.last().method)
+        assertEquals("/api/radio-mixes/$id/save", requests.last().url.encodedPath)
+        assertEquals("pl-1", exported.playlistId)
+        assertEquals(2, exported.savedCount)
+
+        body = """{"deleted":true,"preview_id":"$id"}"""
+        val deleted = repo.unpinRadioMix(id)
+        assertEquals("DELETE", requests.last().method)
+        assertEquals("/api/radio-mixes/$id", requests.last().url.encodedPath)
+        assertTrue(deleted.deleted)
+    }
 }

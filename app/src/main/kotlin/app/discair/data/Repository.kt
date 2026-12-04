@@ -180,8 +180,12 @@ interface LibraryRepository : AcquisitionApi {
 
     fun coverColor(color: String, count: Int = 25): app.discair.model.CoverColorResponse = throw UnsupportedOperationException()
 
+    fun savedRadioMixes(): app.discair.model.SavedRadioMixList = throw UnsupportedOperationException()
     fun previewRadioMix(request: app.discair.model.RadioMixRequest): app.discair.model.RadioMix = throw UnsupportedOperationException()
     fun radioMix(id: String): app.discair.model.RadioMix = throw UnsupportedOperationException()
+    fun pinRadioMix(id: String, request: app.discair.model.PinRadioMixRequest = app.discair.model.PinRadioMixRequest()): app.discair.model.SavedRadioMix = throw UnsupportedOperationException()
+    fun unpinRadioMix(id: String): app.discair.model.DeleteRadioMixResult = throw UnsupportedOperationException()
+    fun exportRadioMix(id: String): app.discair.model.ExportRadioMixResult = throw UnsupportedOperationException()
     fun downloadRadioMixTrack(id: String, position: Int): app.discair.model.InboxDownload = throw UnsupportedOperationException()
     fun playlistInbox(): app.discair.model.PlaylistInbox = throw UnsupportedOperationException()
     fun downloadInboxTrack(id: Long, position: Int): app.discair.model.InboxDownload = throw UnsupportedOperationException()
@@ -503,6 +507,11 @@ class LibrarianRepository(
         ))
     }
 
+    override fun savedRadioMixes(): app.discair.model.SavedRadioMixList {
+        if (ReadMode.isCacheOnly) throw CacheMiss()
+        return ApiJson.decodeFromString(client.get(listOf("api", "radio-mixes")))
+    }
+
     override fun previewRadioMix(request: app.discair.model.RadioMixRequest): app.discair.model.RadioMix {
         if (ReadMode.isCacheOnly) throw CacheMiss()
         return ApiJson.decodeFromString(client.post(listOf("api", "radio-mixes", "preview"),
@@ -513,6 +522,16 @@ class LibrarianRepository(
         if (ReadMode.isCacheOnly) throw CacheMiss()
         return ApiJson.decodeFromString(client.get(listOf("api", "radio-mixes", id)))
     }
+
+    override fun pinRadioMix(id: String, request: app.discair.model.PinRadioMixRequest): app.discair.model.SavedRadioMix =
+        ApiJson.decodeFromString(client.post(listOf("api", "radio-mixes", id, "pin"),
+            ApiJson.encodeToString(app.discair.model.PinRadioMixRequest.serializer(), request)))
+
+    override fun unpinRadioMix(id: String): app.discair.model.DeleteRadioMixResult =
+        ApiJson.decodeFromString(client.delete(listOf("api", "radio-mixes", id)))
+
+    override fun exportRadioMix(id: String): app.discair.model.ExportRadioMixResult =
+        ApiJson.decodeFromString(client.post(listOf("api", "radio-mixes", id, "save")))
 
     override fun downloadRadioMixTrack(id: String, position: Int): app.discair.model.InboxDownload =
         ApiJson.decodeFromString(client.post(listOf("api", "radio-mixes", id, "tracks", position.toString(), "download")))

@@ -52,4 +52,10 @@ class RadioMixTest {
         assertEquals("song", mix.playbackItems().single().songId)
         assertEquals(120, mix.playbackItems().single().durationSec)
     }
+
+    @Test fun savedMixStatusLabelsReflectCollectingReadyAndExported() {
+        assertEquals("Collecting · 2 of 5 owned", radioMixStatusLabel("collecting", 2, 5))
+        assertEquals("Ready · 5 of 5 owned", radioMixStatusLabel("ready", 5, 5))
+        assertEquals("Exported to Navidrome", radioMixStatusLabel("exported", 5, 5))
+    }
 }

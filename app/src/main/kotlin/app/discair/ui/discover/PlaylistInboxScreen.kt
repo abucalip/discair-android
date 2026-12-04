@@ -142,12 +142,97 @@ internal fun InboxEditionScreen(id: Long, onBack: () -> Unit, onPlay: (List<Queu
 @Composable
 internal fun RadioMixDetailScreen(id: String, onBack: () -> Unit, onPlay: (List<QueueItem>) -> Unit) {
     val repo = LocalRepository.current
-    MatchedTracksScreen(id, "Mix", { repo.radioMix(id).let { mix ->
-        check(mix.state == "ready") { mix.explanation }
-        mix.edition()
-    } }, { position -> repo.downloadRadioMixTrack(id, position) }, onBack, onPlay) {
-        Text(it.ownedCount?.let { count -> "$count of ${it.totalCount} owned" }
-            ?: "${it.totalCount} tracks · Ownership unavailable")
+    val scope = rememberCoroutineScope()
+    var mixState by remember(repo, id) { mutableStateOf<app.discair.model.RadioMix?>(null) }
+    var actionBusy by remember(repo, id) { mutableStateOf(false) }
+    var actionNotice by remember(repo, id) { mutableStateOf<String?>(null) }
+    var reloadTick by remember(repo, id) { mutableIntStateOf(0) }
+
+    MatchedTracksScreen(
+        id = id,
+        label = "Mix",
+        load = {
+            val fresh = repo.radioMix(id)
+            check(fresh.state == "ready") { fresh.explanation }
+            mixState = fresh
+            fresh.edition()
+        },
+        download = { position -> repo.downloadRadioMixTrack(id, position) },
+        onBack = onBack,
+        onPlay = onPlay,
+        externalRefresh = reloadTick,
+        extraActions = { currentEdition ->
+            val mix = mixState
+            val hasOwned = (currentEdition.ownedCount ?: 0) > 0
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        if (!actionBusy) {
+                            actionBusy = true
+                            actionNotice = null
+                            scope.launch {
+                                try {
+                                    if (mix?.pinned == true) {
+                                        withContext(Dispatchers.IO) { repo.unpinRadioMix(id) }
+                                        actionNotice = "Removed from Saved Mixes."
+                                    } else {
+                                        val saved = withContext(Dispatchers.IO) { repo.pinRadioMix(id) }
+                                        actionNotice = if (saved.status == "exported") {
+                                            "Saved · already in Navidrome."
+                                        } else {
+                                            "Saved to Mixes · exports to Navidrome once all tracks are owned."
+                                        }
+                                    }
+                                    reloadTick++
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    actionNotice = classifyException(e, networkAvailable = true).message
+                                } finally {
+                                    actionBusy = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !actionBusy,
+                ) {
+                    Text(if (mix?.pinned == true) "Remove saved" else "Save mix")
+                }
+                OutlinedButton(
+                    onClick = {
+                        if (!actionBusy) {
+                            actionBusy = true
+                            actionNotice = null
+                            scope.launch {
+                                try {
+                                    val exported = withContext(Dispatchers.IO) { repo.exportRadioMix(id) }
+                                    actionNotice = "Exported ${exported.savedCount} owned tracks to a private Navidrome playlist."
+                                    reloadTick++
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    actionNotice = classifyException(e, networkAvailable = true).message
+                                } finally {
+                                    actionBusy = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !actionBusy && hasOwned && mix?.saved != true,
+                ) {
+                    Text(if (mix?.saved == true) "Exported to Navidrome" else "Export to Navidrome")
+                }
+            }
+            actionNotice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        },
+    ) {
+        val statusText = mixState?.statusLabel
+            ?: it.ownedCount?.let { count -> "$count of ${it.totalCount} owned" }
+            ?: "${it.totalCount} tracks · Ownership unavailable"
+        Text(statusText)
     }
 }
 
@@ -156,6 +241,8 @@ private fun MatchedTracksScreen(
     id: Any, label: String, load: () -> InboxEdition, download: (Int) -> InboxDownload,
     onBack: () -> Unit, onPlay: (List<QueueItem>) -> Unit,
     artwork: (@Composable (InboxEdition) -> Unit)? = null,
+    externalRefresh: Int = 0,
+    extraActions: (@Composable (InboxEdition) -> Unit)? = null,
     metadata: @Composable (InboxEdition) -> Unit,
 ) {
     val repo = LocalRepository.current
@@ -167,7 +254,7 @@ private fun MatchedTracksScreen(
     var refresh by remember(repo, id) { mutableIntStateOf(0) }
     val actions = remember(repo, id) { mutableStateMapOf<Int, InboxAction>() }
 
-    LaunchedEffect(repo, id, lifecycle, refresh) {
+    LaunchedEffect(repo, id, lifecycle, refresh, externalRefresh) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var ownershipChecks = 0
             while (true) {
@@ -264,6 +351,7 @@ private fun MatchedTracksScreen(
                                 Icon(ArtIcons.Refresh, "Refresh status")
                             }
                         }
+                        extraActions?.invoke(currentEdition)
                         refreshProblem?.let { InboxStatus(it) }
                         if (currentEdition.tracks.isEmpty()) Text(if (label == "Mix") "This mix has no tracks." else "This playlist has no tracks.")
                     }

@@ -53,7 +53,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import app.discair.model.RadioMixRequest
+import app.discair.model.SavedRadioMix
+import app.discair.ui.common.OutlinedButton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import app.discair.net.classifyException
 import app.discair.player.QueueItem
 import app.discair.ui.LocalBottomClearance
@@ -289,6 +295,25 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
     // In-flight work belongs to this composition; restored screens never replay an old request.
     var busy by androidx.compose.runtime.remember(repo, kind, artistMbid) { mutableStateOf(false) }
     var message by rememberSaveable(kind, artistMbid) { mutableStateOf<String?>(null) }
+    var savedMixes by androidx.compose.runtime.remember(repo) { mutableStateOf<List<SavedRadioMix>>(emptyList()) }
+    var savedLoading by androidx.compose.runtime.remember(repo) { mutableStateOf(false) }
+    var savedError by androidx.compose.runtime.remember(repo) { mutableStateOf<String?>(null) }
+    var savedTick by androidx.compose.runtime.remember(repo) { mutableIntStateOf(0) }
+    val showSavedSection = kind != "artist" && artistMbid == null
+    LaunchedEffect(repo, showSavedSection, previewId, savedTick) {
+        if (!showSavedSection || previewId != null) return@LaunchedEffect
+        savedLoading = true
+        savedError = null
+        try {
+            savedMixes = withContext(Dispatchers.IO) { repo.savedRadioMixes().items }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            savedError = classifyException(e, networkAvailable = true).message
+        } finally {
+            savedLoading = false
+        }
+    }
     val currentId = previewId
     if (currentId != null) {
         androidx.activity.compose.BackHandler { previewId = null }
@@ -336,6 +361,27 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
             }
             item { message?.let { Text(it, color = p.text,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
+            if (showSavedSection) item {
+                SavedMixesSection(
+                    items = savedMixes,
+                    loading = savedLoading,
+                    error = savedError,
+                    onRefresh = { savedTick++ },
+                    onOpen = { previewId = it },
+                    onRemove = { id ->
+                        scope.launch {
+                            try {
+                                withContext(Dispatchers.IO) { repo.unpinRadioMix(id) }
+                                savedMixes = savedMixes.filterNot { it.previewId == id }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                savedError = classifyException(e, networkAvailable = true).message
+                            }
+                        }
+                    },
+                )
+            }
         }
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp,
             bottom = 16.dp + bottomClearance)) {
@@ -484,6 +530,79 @@ private fun MixChoices(label: String, selected: String, options: List<Pair<Strin
                 options.forEach { choice(it, Modifier.fillMaxWidth()) }
             } else Row(group, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 options.forEach { choice(it, Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun SavedMixesSection(
+    items: List<SavedRadioMix>,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit,
+    onOpen: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    val p = LocalPalette.current
+    val shape = themeShape(if (p.layout == Layout.Index || p.layout == Layout.Gallery) 2.dp else 12.dp)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                "Saved Mixes",
+                color = p.text,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            OutlinedButton(onClick = onRefresh, enabled = !loading) {
+                Text(if (loading) "Refreshing…" else "Refresh")
+            }
+        }
+        if (error != null && items.isEmpty()) {
+            Text(error, color = p.textMuted, style = MaterialTheme.typography.bodySmall)
+        } else if (items.isEmpty() && !loading) {
+            Text(
+                "Save a generated mix to track downloads and export it to Navidrome once ready.",
+                color = p.textMuted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            items.forEach { item ->
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(shape)
+                        .background(p.surface)
+                        .border(1.dp, p.edge, shape)
+                        .clickable(role = Role.Button) { onOpen(item.previewId) }
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            item.title,
+                            color = p.text,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                        Text(
+                            item.statusLabel,
+                            color = p.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    OutlinedButton(onClick = { onRemove(item.previewId) }) {
+                        Text("Remove")
+                    }
+                }
             }
         }
     }
