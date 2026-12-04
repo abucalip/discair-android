@@ -228,7 +228,7 @@ internal fun rowDetail(kind: PathKind, stop: PathStop): String {
     val line = when (kind) {
         PathKind.FollowTheMusician -> listOfNotNull(stop.album, stop.albumArtist).joinToString(" · ")
         // The record and the place are the link above the row, so the line says the library state instead of repeating them.
-        PathKind.SidemanToLeader, PathKind.ScenePath -> if (stop.owned) "In your library" else "Not in your library"
+        PathKind.SidemanToLeader, PathKind.ScenePath, PathKind.InfluencePath -> if (stop.owned) "In your library" else "Not in your library"
         PathKind.LabelPath -> stop.albumArtist ?: stop.displayContext.orEmpty()
         PathKind.CompositionPath -> stop.heading(kind).detail.orEmpty()
     }
@@ -249,7 +249,7 @@ internal fun PathThumb(kind: PathKind, stop: PathStop, size: Int, cover: Int = 0
         PathKind.LabelPath -> {
             if (stop.albumArtist != null) PathRowCover(stop.albumArtist, stop.name, cover, modifier) else PathTile(PlayerIcons.Album, size)
         }
-        PathKind.SidemanToLeader, PathKind.ScenePath -> ArtistPhoto(stop.name, null, modifier, circle = !app.discair.ui.common.isIndex(), rect = app.discair.ui.common.isIndex())
+        PathKind.SidemanToLeader, PathKind.ScenePath, PathKind.InfluencePath -> ArtistPhoto(stop.name, null, modifier, circle = !app.discair.ui.common.isIndex(), rect = app.discair.ui.common.isIndex())
         PathKind.CompositionPath -> {
             // A recording's cover is its album's, when the server named the album.
             val by = stop.albumArtist ?: stop.artist
@@ -268,6 +268,7 @@ internal fun kindDescription(kind: PathKind, artist: String, startType: String) 
     PathKind.LabelPath -> "Albums released on the same labels as $artist's records."
     PathKind.CompositionPath -> "Other recordings of the same compositions as $artist's, covers and live versions included."
     PathKind.ScenePath -> "Artists from the same place and era as $artist."
+    PathKind.InfluencePath -> "Artists cited as influences on or influenced by $artist."
 }
 
 internal fun truncatedWords(reason: String) = when (reason) {
