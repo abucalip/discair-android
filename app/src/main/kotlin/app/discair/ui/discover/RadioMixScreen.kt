@@ -327,7 +327,7 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
             }
             item {
                 if (artist) MixChoices("Familiarity", familiarity,
-                    listOf("familiar" to "Familiar", "explore" to "Explore", "deep_cuts" to "Deep cuts"), !busy) { familiarity = it }
+                    listOf("familiar" to "Familiar", "explore" to "Explore", "deep_cuts" to "Deep cuts", "lineage" to "Roots & Lineage"), !busy) { familiarity = it }
                 else MixChoices("Mode", mode, listOf("easy" to "Easy", "medium" to "Medium", "hard" to "Hard"), !busy) { mode = it }
             }
             if (!artist) item {

@@ -24,6 +24,7 @@ enum class PathKind(val wire: String, val label: String) {
     LabelPath("label_path", "Label"),
     CompositionPath("composition_path", "Composition"),
     ScenePath("scene_path", "Scene"),
+    InfluencePath("influence_path", "Influences"),
 }
 
 /** One step: the entity the server reached and the server's own sentence for why (at least one reason). */
@@ -97,7 +98,7 @@ fun PathStop.heading(kind: PathKind): PathHeading = when (kind) {
     PathKind.LabelPath -> PathHeading(name, albumArtist ?: displayContext)
     // The stop is a recording: the artist is the credited performer, the track goes in brackets.
     PathKind.CompositionPath -> PathHeading(artist ?: displayTitle?.takeIf { it != name } ?: "Artist not listed", name)
-    PathKind.SidemanToLeader, PathKind.ScenePath -> PathHeading(name, null)
+    PathKind.SidemanToLeader, PathKind.ScenePath, PathKind.InfluencePath -> PathHeading(name, null)
 }
 
 /** A page a step can open: an album (needs its artist's name) or an artist (an MBID helps when the server gave one). */
@@ -215,7 +216,7 @@ fun PathStop.links(kind: PathKind): List<PathLink> {
             albumArtist?.let { artist(it, null) }
         }
         PathKind.CompositionPath -> artist?.let { artist(it, null) }
-        PathKind.ScenePath -> artist(name, mbid)
+        PathKind.ScenePath, PathKind.InfluencePath -> artist(name, mbid)
     }
     return out
 }
@@ -280,7 +281,7 @@ fun PathStop.pane(kind: PathKind, startName: String = "", random: Random = Rando
                 startComposed = r.startComposed,
             )
         }
-        PathKind.ScenePath -> {
+        PathKind.ScenePath, PathKind.InfluencePath -> {
             val r = list[random.nextInt(list.size)]
             val years = WITHIN_YEARS.find(r.text)?.groupValues?.get(1)?.toIntOrNull()
             PathPane.Place(

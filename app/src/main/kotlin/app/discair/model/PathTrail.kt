@@ -142,5 +142,6 @@ fun PathStop.trailLink(kind: PathKind, startName: String = ""): TrailLink {
             },
         )
         PathKind.ScenePath -> TrailLink(via?.name?.takeIf { it.isNotBlank() }, "same place")
+        PathKind.InfluencePath -> TrailLink(null, if (reason?.code == "influenced") "influenced" else "influenced by")
     }
 }
