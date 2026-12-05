@@ -22,7 +22,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import app.discair.model.fold
 import app.discair.ui.theme.Ink
 import kotlin.math.pow
 import androidx.compose.runtime.rememberUpdatedState
@@ -48,7 +47,7 @@ fun SeekBar(fraction: Float, enabled: Boolean, onChange: (Float) -> Unit, onFini
         val left = pad.toPx()
         val width = (size.width - 2 * left).coerceAtLeast(0f)
         val count = (width / 4.dp.toPx()).toInt().coerceIn(2, peaks.size)
-        val heights = ribbonHeights(peaks.fold(count))
+        val heights = ribbonHeights(ribbonSamples(peaks, count))
         val center = size.height / 2
         val step = width / count
         fun x(i: Int) = left + step * (i + 0.5f)
@@ -201,9 +200,45 @@ fun SeekBar(fraction: Float, enabled: Boolean, onChange: (Float) -> Unit, onFini
     }
 }
 
-internal fun ribbonHeights(peaks: FloatArray): FloatArray {
-    val maximum = peaks.maxOrNull() ?: 0f
-    return FloatArray(peaks.size) { i ->
-        if (maximum > 0f) (peaks[i] / maximum).pow(14) else 0f
+internal fun ribbonSamples(peaks: FloatArray, count: Int): FloatArray {
+    if (count <= 0 || peaks.isEmpty()) return FloatArray(0)
+    if (count >= peaks.size) return peaks.copyOf()
+    return FloatArray(count) { i ->
+        val lo = i * peaks.size / count
+        val hi = maxOf((i + 1) * peaks.size / count, lo + 1)
+        var sum = 0f
+        for (j in lo until hi) sum += peaks[j]
+        sum / (hi - lo)
     }
+}
+
+internal fun ribbonHeights(peaks: FloatArray): FloatArray {
+    if (peaks.isEmpty()) return FloatArray(0)
+    val sorted = peaks.copyOf().apply { sort() }
+    val hi = percentile(sorted, 0.98f)
+    if (hi <= 0f) return FloatArray(peaks.size)
+    val lo = percentile(sorted, 0.10f)
+    val span = hi - lo
+    if (span < 1e-4f) {
+        return FloatArray(peaks.size) { i -> (peaks[i] / hi).coerceIn(0f, 1f) }
+    }
+    val minBody = 0.15f
+    return FloatArray(peaks.size) { i ->
+        val v = peaks[i]
+        when {
+            v <= 0f -> 0f
+            v < lo -> minBody * (v / lo)
+            else -> {
+                val t = ((v - lo) / span).coerceIn(0f, 1f)
+                minBody + (1f - minBody) * t.pow(1.6f)
+            }
+        }
+    }
+}
+
+private fun percentile(sorted: FloatArray, fraction: Float): Float {
+    val idx = (fraction * (sorted.size - 1)).coerceIn(0f, (sorted.size - 1).toFloat())
+    val low = idx.toInt()
+    val high = minOf(low + 1, sorted.size - 1)
+    return sorted[low] + (sorted[high] - sorted[low]) * (idx - low)
 }
