@@ -298,7 +298,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                 )
             }
         }
-        item { InfoReviewsTabs(artist, title, s.description.description, finished = page.done != Done(), booklet = booklet, mbid = info?.releaseGroupMbid) }
+        item { InfoReviewsTabs(artist, title, s.description.description, finished = page.done != Done(), booklet = booklet, mbid = info?.releaseGroupMbid, editionIdentity = info?.editionIdentity) }
         if (tracks.isNotEmpty()) {
             item { RowDivider(Modifier.padding(horizontal = 16.dp).padding(top = 16.dp)) }
             for (i in tracks.indices) {
@@ -320,10 +320,22 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                         Row(Modifier.weight(1f).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             val playingNow = app.discair.ui.player.LocalPlayingNow.current
                             val isCurrent = t.owned && playingNow?.matches(albumId, t.title, t.number, t.disc ?: 1) == true
-                            Text(
-                                t.title, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
-                            )
+                            val workSubtitle = app.discair.model.ArtistEditionHelpers.trackSubtitle(t.id, info?.editionIdentity)
+                            Column(Modifier.weight(1f, fill = false)) {
+                                Text(
+                                    t.title, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                )
+                                if (workSubtitle != null) {
+                                    Text(
+                                        workSubtitle,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
                             if (isCurrent) app.discair.ui.player.NowPlayingIndicator(playingNow!!.isPlaying, Modifier.padding(start = 8.dp))
                         }
                         t.durationSeconds?.let {
@@ -500,11 +512,19 @@ internal fun rememberServiceMenu(artist: String, album: String, mbid: String?): 
  * itself, unless the reader has already picked a tab.
  */
 @Composable
-internal fun InfoReviewsTabs(artist: String, album: String, description: Description?, finished: Boolean, booklet: app.discair.model.BookletView?, mbid: String? = null) {
+internal fun InfoReviewsTabs(
+    artist: String,
+    album: String,
+    description: Description?,
+    finished: Boolean,
+    booklet: app.discair.model.BookletView?,
+    mbid: String? = null,
+    editionIdentity: app.discair.model.EditionIdentity? = null,
+) {
     val paragraphs = description?.paragraphs.orEmpty()
     var chosen by remember(artist, album) { mutableStateOf<Int?>(null) }
     val labels = if (booklet != null) listOf("Info", "Reviews", "Booklet") else listOf("Info", "Reviews")
-    val tab = (chosen ?: if (finished && paragraphs.isEmpty()) 1 else 0).coerceAtMost(labels.size - 1)
+    val tab = (chosen ?: if (finished && paragraphs.isEmpty() && editionIdentity == null) 1 else 0).coerceAtMost(labels.size - 1)
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         if (app.discair.ui.common.isCoverStack()) CoverStackTabs(labels, tab, { chosen = it }, Modifier.padding(horizontal = 16.dp)) else if (app.discair.ui.common.isFlow()) app.discair.ui.common.FlowTabs(labels, tab, { chosen = it }, Modifier.padding(horizontal = 16.dp)) else TabRow(
             selectedTabIndex = tab, containerColor = Color.Transparent, contentColor = Ink.AccentText,
@@ -519,7 +539,7 @@ internal fun InfoReviewsTabs(artist: String, album: String, description: Descrip
             }
         }
         when {
-            tab == 0 -> InfoTab(description, paragraphs, finished)
+            tab == 0 -> InfoTab(description, paragraphs, finished, editionIdentity)
             tab == 1 -> ReviewsTab(artist, album, mbid)
             booklet != null -> BookletTab(booklet)
         }
@@ -527,27 +547,37 @@ internal fun InfoReviewsTabs(artist: String, album: String, description: Descrip
 }
 
 @Composable
-private fun InfoTab(description: Description?, paragraphs: List<String>, finished: Boolean) {
+private fun InfoTab(
+    description: Description?,
+    paragraphs: List<String>,
+    finished: Boolean,
+    editionIdentity: app.discair.model.EditionIdentity? = null,
+) {
     val uri = LocalUriHandler.current
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-        if (paragraphs.isEmpty()) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (paragraphs.isEmpty() && editionIdentity == null) {
             Text(
                 if (finished) "No description found for this album." else "Loading description…",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             return@Column
         }
-        ReadMore(paragraphs.joinToString("\n\n"))
-        val source = description?.source ?: "Apple Music"
-        val credit = listOfNotNull(source, description?.license).joinToString(" · ")
-        val link = description?.url
-        Text(
-            credit, style = MaterialTheme.typography.bodySmall,
-            color = if (link != null) Ink.AccentText else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.heightIn(min = Target).then(
-                if (link != null) Modifier.clickable(role = Role.Button) { uri.openUri(link) } else Modifier,
-            ).padding(vertical = 16.dp),
-        )
+        if (paragraphs.isNotEmpty()) {
+            ReadMore(paragraphs.joinToString("\n\n"))
+            val source = description?.source ?: "Apple Music"
+            val credit = listOfNotNull(source, description?.license).joinToString(" · ")
+            val link = description?.url
+            Text(
+                credit, style = MaterialTheme.typography.bodySmall,
+                color = if (link != null) Ink.AccentText else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.heightIn(min = Target).then(
+                    if (link != null) Modifier.clickable(role = Role.Button) { uri.openUri(link) } else Modifier,
+                ).padding(vertical = 16.dp),
+            )
+        }
+        if (editionIdentity != null) {
+            AlbumEditionSection(editionIdentity)
+        }
     }
 }
 

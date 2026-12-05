@@ -139,6 +139,15 @@ data class ArtistInfo(
     @SerialName("play_count") val playCount: Int? = null,
     /** The stored MusicBrainz life span in years (Index theme I0); `null` when no begin year is stored or the server is older. */
     @SerialName("active_years") val activeYears: ActiveYears? = null,
+    @SerialName("canonical_id") val canonicalId: String? = null,
+    @SerialName("canonical_key") val canonicalKey: String? = null,
+    @SerialName("navidrome_ids") val navidromeIds: List<String> = emptyList(),
+    @SerialName("credited_spellings") val creditedSpellings: List<CreditedSpelling> = emptyList(),
+    @SerialName("provider_ids") val providerIds: Map<String, List<String>> = emptyMap(),
+    val neighbors: List<ArtistNeighbor> = emptyList(),
+    val biographies: Map<String, LocalizedBiography> = emptyMap(),
+    val portrait: ArtistPortrait? = null,
+    @SerialName("context_links") val contextLinks: List<ArtistContextLink> = emptyList(),
 )
 
 /** An artist's active years: [end] is `null` while active or when MusicBrainz states none; [ended] says which. */
@@ -238,6 +247,8 @@ data class AlbumInfo(
     /** The album's place among the owned albums by name, from 1, and their number (Index theme I0, decision I7); both `null` when not owned. */
     @SerialName("library_position") val libraryPosition: Int? = null,
     @SerialName("library_total") val libraryTotal: Int? = null,
+    /** Cached edition, recording, and musical work verification metadata when the server has it. */
+    @SerialName("edition_identity") val editionIdentity: EditionIdentity? = null,
 )
 
 @Serializable
@@ -260,6 +271,7 @@ data class DescriptionSection(val available: Boolean = false, val description: D
 
 @Serializable
 data class Track(
+    val id: String? = null,
     @SerialName("track_number") val number: Int? = null,
     val title: String = "",
     @SerialName("duration_seconds") val durationSeconds: Int? = null,

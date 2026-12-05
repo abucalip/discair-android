@@ -190,6 +190,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     }
 
     var showPhotoPicker by remember(route) { mutableStateOf(false) }
+    var showIdentitySheet by remember(route) { mutableStateOf(false) }
     var photoVersion by remember(route) { mutableStateOf(0) }
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 32.dp + app.discair.ui.LocalBottomClearance.current)) {
@@ -242,7 +243,18 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
             )
         }
         val bio = sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
+        if (bio.isNotBlank() || info?.biographies?.isNotEmpty() == true) item {
+            LocalizedArtistBio(info, sections.bio.bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp))
+        }
+        if (info?.creditedSpellings?.isNotEmpty() == true) item {
+            ArtistAlternateSpellingsRow(name, info, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+        }
+        if (info?.owned == true) item {
+            OutlinedButton(
+                onClick = { showIdentitySheet = true },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = Target),
+            ) { Text("Identity & Sources") }
+        }
         val allSongs = sections.topSongs.items
         val songs = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)
         if (songs.isNotEmpty()) {
@@ -375,6 +387,9 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
                 }
             }
         }
+        if (info?.contextLinks?.isNotEmpty() == true) {
+            item { ArtistContextLinksSection(info.contextLinks, Modifier.padding(top = 8.dp)) }
+        }
         if (!pathsMbid.isNullOrBlank()) {
             item { app.discair.ui.discover.ArtistRadioActions(pathsMbid) }
         }
@@ -383,5 +398,11 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
         artistName = name,
         onChanged = { photoVersion++ },
         onDismiss = { showPhotoPicker = false },
+    )
+    if (showIdentitySheet && info != null) ArtistIdentitySheet(
+        artistName = name,
+        info = info,
+        onUpdated = {},
+        onDismiss = { showIdentitySheet = false },
     )
 }
