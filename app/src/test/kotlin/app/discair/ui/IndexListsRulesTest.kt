@@ -16,7 +16,7 @@ class IndexListsRulesTest {
     @Test fun discoverTabsFollowTheListOrderSoASwipeMovesTheSameWay() {
         assertEquals(DiscoveryList.entries.size, IndexListsRules.tabs.size)
         assertEquals("Daily picks", IndexListsRules.tabs.first())
-        assertEquals("Playlist Inbox", IndexListsRules.tabs[1])
+        assertEquals("Deep dives", IndexListsRules.tabs[1])
         assertEquals("Insights", IndexListsRules.tabs.last())
         assertEquals("Collection", IndexListsRules.tabLabel(DiscoveryList.Classics))
     }
