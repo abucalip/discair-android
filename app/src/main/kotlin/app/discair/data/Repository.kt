@@ -6,6 +6,8 @@ import javax.net.ssl.SSLException
 import app.discair.model.AcquisitionJob
 import app.discair.model.AlbumLinks
 import app.discair.model.AlbumReviews
+import app.discair.model.ArtistDiscogsAnchorResponse
+import app.discair.model.ArtistIdentityDecisionResponse
 import app.discair.model.ServerReads
 import app.discair.model.StoreUpdate
 import app.discair.model.parseStoreUpdate
@@ -168,6 +170,10 @@ interface LibraryRepository : AcquisitionApi {
     /** The artist page as it fills in; owned albums arrive first. */
     fun artistPageStream(key: String, id: String?, name: String?, mbid: String?, onPage: (ArtistPage) -> Unit) =
         onPage(artistPage(key, id, name, mbid))
+    fun setArtistIdentity(artistId: String, otherId: String, action: String, canonicalId: String? = null): ArtistIdentityDecisionResponse =
+        throw UnsupportedOperationException("Artist identity updates require a live server.")
+    fun setArtistDiscogsAnchor(artistId: String, discogsId: String?): ArtistDiscogsAnchorResponse =
+        throw UnsupportedOperationException("Discogs anchor updates require a live server.")
     fun albumLinks(artist: String, album: String, mbid: String?): AlbumLinks
 
     /** Outlet review lines for the album page's Reviews tab; asked only when the tab is opened. */
@@ -431,6 +437,24 @@ class LibrarianRepository(
         streamSections(listOf("api", "artists", key), mapOf("id" to id, "name" to name, "mbid" to mbid)) {
             onPage(ApiJson.decodeFromString(ArtistPage.serializer(), it))
         }
+
+    override fun setArtistIdentity(artistId: String, otherId: String, action: String, canonicalId: String?): ArtistIdentityDecisionResponse {
+        val body = buildJsonObject {
+            put("action", action)
+            if (canonicalId != null) put("canonical_id", canonicalId)
+        }.toString()
+        val raw = client.put(listOf("api", "library", "artists", artistId, "identity", otherId), body)
+        return ApiJson.decodeFromString(ArtistIdentityDecisionResponse.serializer(), raw)
+    }
+
+    override fun setArtistDiscogsAnchor(artistId: String, discogsId: String?): ArtistDiscogsAnchorResponse {
+        val cleaned = discogsId?.trim()?.takeIf { it.isNotEmpty() }
+        val body = buildJsonObject {
+            if (cleaned != null) put("discogs_id", cleaned) else put("discogs_id", kotlinx.serialization.json.JsonNull)
+        }.toString()
+        val raw = client.put(listOf("api", "library", "artists", artistId, "discogs-anchor"), body)
+        return ApiJson.decodeFromString(ArtistDiscogsAnchorResponse.serializer(), raw)
+    }
 
     /**
      * Reads a page's `section` events and hands [onBody] the page JSON built so far after each one.
