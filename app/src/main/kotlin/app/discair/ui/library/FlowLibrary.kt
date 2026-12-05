@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.discair.data.AlbumSort
 import app.discair.data.ArtistSort
+import app.discair.model.PlaylistSort
 import app.discair.ui.LocalBottomClearance
 import app.discair.ui.Opener
 import app.discair.ui.common.Cover
@@ -70,15 +71,43 @@ import app.discair.ui.theme.LocalPalette
 
 /** Artists | Albums control, the count line with a Sort capsule, then artist rows or a two-column cover grid. */
 @Composable
-internal fun FlowLibrary(state: LibraryState, model: LibraryViewModel, open: Opener, list: LazyListState) {
+internal fun FlowLibrary(
+    state: LibraryState,
+    model: LibraryViewModel,
+    open: Opener,
+    list: LazyListState,
+    onOpenInboxEdition: (Long) -> Unit = {},
+    onOpenRadioMix: (String) -> Unit = {},
+) {
+    val p = LocalPalette.current
     Column(Modifier.fillMaxSize()) {
-        val tabs = listOf(LibraryTab.Artists, LibraryTab.Albums)
-        FlowTabs(listOf("Artists", "Albums"), tabs.indexOf(state.tab), { model.selectTab(tabs[it]) }, Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp).fillMaxWidth())
+        val tabs = listOf(LibraryTab.Artists, LibraryTab.Albums, LibraryTab.Playlists)
+        FlowTabs(listOf("Artists", "Albums", "Playlists"), tabs.indexOf(state.tab), { model.selectTab(tabs[it]) }, Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp).fillMaxWidth())
         FlowSortRow(state, model)
-        val count = if (state.tab == LibraryTab.Artists) state.artists.size else state.albums.size
+        val count = when (state.tab) {
+            LibraryTab.Artists -> state.artists.size
+            LibraryTab.Albums -> state.albums.size
+            LibraryTab.Playlists -> state.playlists.size
+        }
         Box(Modifier.weight(1f)) {
             when {
                 state.failure != null && count == 0 -> ErrorBlock(state.failure, model::retry)
+                state.tab == LibraryTab.Playlists -> LibraryPlaylistsContent(
+                    state = state,
+                    model = model,
+                    useGrid = true,
+                    style = defaultPlaylistThemeStyle().copy(
+                        surface = p.surface,
+                        raised = p.raised,
+                        border = p.edge,
+                        text = p.text,
+                        mutedText = p.textMuted,
+                        accent = p.accent,
+                        onAccent = p.onAccent,
+                    ),
+                    onOpenInboxEdition = onOpenInboxEdition,
+                    onOpenRadioMix = onOpenRadioMix,
+                )
                 state.indexState == "building" && count == 0 -> Note("Your library is still being indexed. Try again in a moment.")
                 state.indexState == "unavailable" -> Note("The library index is unavailable.")
                 !state.loading && count == 0 -> Note(if (state.query.isBlank()) "Your library is empty." else "Nothing in your library matches “${state.query}”.")
@@ -101,7 +130,16 @@ private fun Note(text: String) {
 private fun FlowSortRow(state: LibraryState, model: LibraryViewModel) {
     val p = LocalPalette.current
     var open by remember { mutableStateOf(false) }
-    val noun = if (state.tab == LibraryTab.Artists) "artists" else "albums"
+    val noun = when (state.tab) {
+        LibraryTab.Artists -> "artists"
+        LibraryTab.Albums -> "albums"
+        LibraryTab.Playlists -> "playlists"
+    }
+    val sortLabel = when (state.tab) {
+        LibraryTab.Artists -> state.artistSort.label
+        LibraryTab.Albums -> state.albumSort.label
+        LibraryTab.Playlists -> state.playlistSort.label
+    }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             app.discair.ui.downloads.LibraryText.countLine(noun, state.total, directionLabel(state)),
@@ -109,12 +147,18 @@ private fun FlowSortRow(state: LibraryState, model: LibraryViewModel) {
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
         Box {
-            FlowSmallButton("Sort", ArtIcons.Sort, false, "Sort $noun, now ${if (state.tab == LibraryTab.Artists) state.artistSort.label else state.albumSort.label}") { open = true }
+            FlowSmallButton("Sort", ArtIcons.Sort, false, "Sort $noun, now $sortLabel") { open = true }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                if (state.tab == LibraryTab.Artists) ArtistSort.entries.forEach { sort ->
-                    DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortArtists(sort) })
-                } else AlbumSort.entries.forEach { sort ->
-                    DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortAlbums(sort) })
+                when (state.tab) {
+                    LibraryTab.Artists -> ArtistSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortArtists(sort) })
+                    }
+                    LibraryTab.Albums -> AlbumSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortAlbums(sort) })
+                    }
+                    LibraryTab.Playlists -> PlaylistSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortPlaylists(sort) })
+                    }
                 }
                 DropdownMenuItem(text = { Text("Reverse: " + directionLabel(state)) }, onClick = { open = false; model.flipDirection() })
             }

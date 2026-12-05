@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.discair.data.AlbumSort
 import app.discair.data.ArtistSort
+import app.discair.model.PlaylistSort
 import app.discair.ui.Opener
 import app.discair.ui.common.ActionGroup
 import app.discair.ui.common.ActionGroupButton
@@ -76,37 +77,49 @@ import androidx.compose.runtime.collectAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(open: Opener) {
+fun LibraryScreen(
+    open: Opener,
+    onOpenInboxEdition: (Long) -> Unit = {},
+    onOpenRadioMix: (String) -> Unit = {},
+) {
     val repo = LocalRepository.current
-    val model: LibraryViewModel = viewModel(factory = LibraryViewModelFactory(repo))
+    val play = app.discair.ui.player.LocalPlayActions.current
+    val model: LibraryViewModel = viewModel(factory = LibraryViewModelFactory(repo, play.songSource))
     val state by model.state.collectAsState()
     val list = rememberLazyListState()
-    // Albums are two to a row, as drawn; artists stay a list (docs/plans/redesign.md 8.2).
+    // Albums are two to a row, as drawn; artists and playlists stay a list on Standard.
     val grid = state.tab == LibraryTab.Albums
     val cell = 160f
 
     // Soft Brut draws its own arrangement (CoverStackLibrary.kt); every other theme continues below.
-    if (app.discair.ui.common.isCoverStack()) { CoverStackLibrary(state, model, open, list); return }
+    if (app.discair.ui.common.isCoverStack()) { CoverStackLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
     // Flow draws its own arrangement (FlowLibrary.kt); the shell's bar carries its large title.
-    if (app.discair.ui.common.isFlow()) { FlowLibrary(state, model, open, list); return }
+    if (app.discair.ui.common.isFlow()) { FlowLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
     // Gallery draws its own arrangement (GalleryLibrary.kt): the page head is the page's, there is no wordmark bar over it.
-    if (app.discair.ui.common.isGallery()) { GalleryLibrary(state, model, open, list); return }
+    if (app.discair.ui.common.isGallery()) { GalleryLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
     // Index draws its own arrangement (IndexLibrary.kt) under the shell's Home bar, with its own Genres tab.
-    if (app.discair.ui.common.isIndex()) { IndexLibrary(state, model, open, list); return }
+    if (app.discair.ui.common.isIndex()) { IndexLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
     // Bento draws its own arrangement (BentoLibrary.kt) under the shell's Bento header.
-    if (app.discair.ui.common.isBento()) { BentoLibrary(state, model, open, list); return }
+    if (app.discair.ui.common.isBento()) { BentoLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
 
     Column(Modifier.fillMaxSize()) {
         PageHeading("Library", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), large = true)
-        val tabs = listOf(LibraryTab.Artists, LibraryTab.Albums)
+        val tabs = listOf(LibraryTab.Artists, LibraryTab.Albums, LibraryTab.Playlists)
         app.discair.ui.common.SegmentedTabs(
-            listOf("Artists", "Albums"), tabs.indexOf(state.tab), { model.selectTab(tabs[it]) },
+            listOf("Artists", "Albums", "Playlists"), tabs.indexOf(state.tab), { model.selectTab(tabs[it]) },
             Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
         )
         SortRow(state, model)
         Box(Modifier.weight(1f)) {
             when {
                 state.failure != null && currentCount(state) == 0 -> ErrorBlock(state.failure!!, model::retry)
+                state.tab == LibraryTab.Playlists -> LibraryPlaylistsContent(
+                    state = state,
+                    model = model,
+                    useGrid = false,
+                    onOpenInboxEdition = onOpenInboxEdition,
+                    onOpenRadioMix = onOpenRadioMix,
+                )
                 state.indexState == "building" && currentCount(state) == 0 -> Message("Your library is still being indexed. Try again in a moment.")
                 state.indexState == "unavailable" -> Message("The library index is unavailable.")
                 !state.loading && currentCount(state) == 0 -> Message(
@@ -122,10 +135,16 @@ fun LibraryScreen(open: Opener) {
 /** Names the order in words that fit the field being sorted. */
 internal fun directionLabel(s: LibraryState): String {
     val desc = s.effectiveDescending
-    val kind = if (s.tab == LibraryTab.Artists) when (s.artistSort) {
-        ArtistSort.Name -> "text"; ArtistSort.Albums -> "number"; ArtistSort.Added -> "date"
-    } else when (s.albumSort) {
-        AlbumSort.Name, AlbumSort.Artist -> "text"; AlbumSort.Year, AlbumSort.Added -> "date"; AlbumSort.Tracks -> "number"
+    val kind = when (s.tab) {
+        LibraryTab.Artists -> when (s.artistSort) {
+            ArtistSort.Name -> "text"; ArtistSort.Albums -> "number"; ArtistSort.Added -> "date"
+        }
+        LibraryTab.Albums -> when (s.albumSort) {
+            AlbumSort.Name, AlbumSort.Artist -> "text"; AlbumSort.Year, AlbumSort.Added -> "date"; AlbumSort.Tracks -> "number"
+        }
+        LibraryTab.Playlists -> when (s.playlistSort) {
+            PlaylistSort.Name -> "text"; PlaylistSort.Updated -> "date"; PlaylistSort.Tracks, PlaylistSort.Duration -> "number"
+        }
     }
     return when (kind) {
         "text" -> if (desc) "Z to A" else "A to Z"
@@ -134,7 +153,11 @@ internal fun directionLabel(s: LibraryState): String {
     }
 }
 
-private fun currentCount(s: LibraryState) = if (s.tab == LibraryTab.Artists) s.artists.size else s.albums.size
+private fun currentCount(s: LibraryState) = when (s.tab) {
+    LibraryTab.Artists -> s.artists.size
+    LibraryTab.Albums -> s.albums.size
+    LibraryTab.Playlists -> s.playlists.size
+}
 
 @Composable
 private fun Message(text: String) {
@@ -146,8 +169,16 @@ private fun Message(text: String) {
 @Composable
 private fun SortRow(state: LibraryState, model: LibraryViewModel) {
     var open by remember { mutableStateOf(false) }
-    val label = if (state.tab == LibraryTab.Artists) state.artistSort.label else state.albumSort.label
-    val noun = if (state.tab == LibraryTab.Artists) "artists" else "albums"
+    val label = when (state.tab) {
+        LibraryTab.Artists -> state.artistSort.label
+        LibraryTab.Albums -> state.albumSort.label
+        LibraryTab.Playlists -> state.playlistSort.label
+    }
+    val noun = when (state.tab) {
+        LibraryTab.Artists -> "artists"
+        LibraryTab.Albums -> "albums"
+        LibraryTab.Playlists -> "playlists"
+    }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -168,10 +199,16 @@ private fun SortRow(state: LibraryState, model: LibraryViewModel) {
                 Text("· $label", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                if (state.tab == LibraryTab.Artists) ArtistSort.entries.forEach { sort ->
-                    DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortArtists(sort) })
-                } else AlbumSort.entries.forEach { sort ->
-                    DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortAlbums(sort) })
+                when (state.tab) {
+                    LibraryTab.Artists -> ArtistSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortArtists(sort) })
+                    }
+                    LibraryTab.Albums -> AlbumSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortAlbums(sort) })
+                    }
+                    LibraryTab.Playlists -> PlaylistSort.entries.forEach { sort ->
+                        DropdownMenuItem(text = { Text(sort.label) }, onClick = { open = false; model.sortPlaylists(sort) })
+                    }
                 }
                 DropdownMenuItem(
                     text = { Text("Reverse: " + directionLabel(state)) },

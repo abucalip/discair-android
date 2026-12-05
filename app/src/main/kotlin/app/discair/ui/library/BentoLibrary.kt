@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.discair.data.AlbumSort
 import app.discair.data.ArtistSort
+import app.discair.model.PlaylistSort
 import app.discair.ui.LocalBottomClearance
 import app.discair.ui.Opener
 import app.discair.ui.album.BentoActionSheet
@@ -84,6 +85,8 @@ internal fun BentoLibrary(
     model: LibraryViewModel,
     open: Opener,
     list: LazyListState,
+    onOpenInboxEdition: (Long) -> Unit = {},
+    onOpenRadioMix: (String) -> Unit = {},
 ) {
     val p = LocalPalette.current
     val t = bentoTones()
@@ -115,16 +118,22 @@ internal fun BentoLibrary(
         BentoSearchField(
             value = state.query,
             onValueChange = { model.search(it.take(120)) },
-            placeholder = if (state.tab == LibraryTab.Albums) "Filter albums" else "Filter artists",
+            placeholder = when (state.tab) {
+                LibraryTab.Albums -> "Filter albums"
+                LibraryTab.Playlists -> "Filter playlists"
+                LibraryTab.Artists -> "Filter artists"
+            },
             onClear = { model.search("") },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             modifier = Modifier.padding(horizontal = Side).padding(bottom = Gap),
         )
 
-        // Two view tiles: Artists (deep when active, warm when idle) and Albums (deep when active, sun when idle)
-        BentoPairRow(
-            Modifier.padding(horizontal = Side).padding(bottom = Gap),
-            left = {
+        // Three view tiles: Artists, Albums, Playlists
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Side).padding(bottom = Gap),
+            horizontalArrangement = Arrangement.spacedBy(Gap),
+        ) {
+            run {
                 val active = state.tab == LibraryTab.Artists
                 val tone = if (active) BentoTone.Deep else BentoTone.Warm
                 BentoTile(
@@ -139,8 +148,8 @@ internal fun BentoLibrary(
                         Text("$cnt", style = BentoType.small(), color = tone.muted(p, t))
                     }
                 }
-            },
-            right = {
+            }
+            run {
                 val active = state.tab == LibraryTab.Albums
                 val tone = if (active) BentoTone.Deep else BentoTone.Sun
                 BentoTile(
@@ -155,8 +164,24 @@ internal fun BentoLibrary(
                         Text("$cnt", style = BentoType.small(), color = tone.muted(p, t))
                     }
                 }
-            },
-        )
+            }
+            run {
+                val active = state.tab == LibraryTab.Playlists
+                val tone = if (active) BentoTone.Deep else BentoTone.Warm
+                BentoTile(
+                    Modifier.weight(1f),
+                    tone = tone,
+                    small = true,
+                    onClick = { model.selectTab(LibraryTab.Playlists) },
+                    clickLabel = "Show playlists",
+                ) {
+                    Text("Playlists", style = BentoType.tileName(), color = tone.content(p, t), maxLines = 1)
+                    totals[LibraryTab.Playlists]?.let { cnt ->
+                        Text("$cnt", style = BentoType.small(), color = tone.muted(p, t))
+                    }
+                }
+            }
+        }
 
         // Sort chips + direction flip chip
         Row(
@@ -164,8 +189,8 @@ internal fun BentoLibrary(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (state.tab == LibraryTab.Albums) {
-                AlbumSort.entries.forEach { sort ->
+            when (state.tab) {
+                LibraryTab.Albums -> AlbumSort.entries.forEach { sort ->
                     BentoChip(
                         label = sort.label,
                         selected = state.albumSort == sort,
@@ -173,12 +198,19 @@ internal fun BentoLibrary(
                         small = true,
                     )
                 }
-            } else {
-                ArtistSort.entries.forEach { sort ->
+                LibraryTab.Artists -> ArtistSort.entries.forEach { sort ->
                     BentoChip(
                         label = sort.label,
                         selected = state.artistSort == sort,
                         onClick = { if (state.artistSort == sort) model.flipDirection() else model.sortArtists(sort) },
+                        small = true,
+                    )
+                }
+                LibraryTab.Playlists -> PlaylistSort.entries.forEach { sort ->
+                    BentoChip(
+                        label = sort.label,
+                        selected = state.playlistSort == sort,
+                        onClick = { if (state.playlistSort == sort) model.flipDirection() else model.sortPlaylists(sort) },
                         small = true,
                     )
                 }
@@ -192,7 +224,11 @@ internal fun BentoLibrary(
         }
 
         // Content area
-        val count = if (state.tab == LibraryTab.Artists) state.artists.size else state.albums.size
+        val count = when (state.tab) {
+            LibraryTab.Artists -> state.artists.size
+            LibraryTab.Albums -> state.albums.size
+            LibraryTab.Playlists -> state.playlists.size
+        }
         Box(Modifier.weight(1f)) {
             when {
                 state.failure != null && count == 0 -> Box(Modifier.padding(horizontal = Side)) {
@@ -204,6 +240,28 @@ internal fun BentoLibrary(
                 ) {
                     repeat(3) { BentoSkeleton(Modifier.fillMaxWidth().height(92.dp)) }
                 }
+                state.tab == LibraryTab.Playlists -> LibraryPlaylistsContent(
+                    state = state,
+                    model = model,
+                    useGrid = true,
+                    style = defaultPlaylistThemeStyle().copy(
+                        surface = p.surface,
+                        raised = p.raised,
+                        border = p.edge,
+                        text = p.text,
+                        mutedText = p.textMuted,
+                        accent = p.accent,
+                        onAccent = p.onAccent,
+                        titleStyle = BentoType.tileName(),
+                        metaStyle = BentoType.small(),
+                        chipStyle = BentoType.small(),
+                        cardShape = RoundedCornerShape(18.dp),
+                        artShape = RoundedCornerShape(14.dp),
+                        horizontalPadding = Side,
+                    ),
+                    onOpenInboxEdition = onOpenInboxEdition,
+                    onOpenRadioMix = onOpenRadioMix,
+                )
                 state.indexState == "building" && count == 0 -> BentoLibraryNote("Your library is still being indexed. Try again in a moment.")
                 state.indexState == "unavailable" -> BentoLibraryNote("The library index is unavailable.")
                 !state.loading && count == 0 -> BentoLibraryNote(

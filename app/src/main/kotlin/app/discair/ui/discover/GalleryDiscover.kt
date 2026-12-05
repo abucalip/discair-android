@@ -160,7 +160,6 @@ internal fun GalleryDiscoverSwitch(list: DiscoveryList, onOpen: () -> Unit, modi
 /** Gallery's icon for each list in the sheet; the rows and their lines are [FlowDiscoverRules.sheetRows], so both themes list the same choices. */
 internal fun galleryListIcon(list: DiscoveryList): ImageVector = when (list) {
     DiscoveryList.Daily -> GalleryIcons.Sun
-    DiscoveryList.PlaylistInbox -> GalleryIcons.Disc
     DiscoveryList.DeepDive -> GalleryIcons.Album
     DiscoveryList.NewReleases -> GalleryIcons.MusicNote
     DiscoveryList.Classics -> GalleryIcons.Lib

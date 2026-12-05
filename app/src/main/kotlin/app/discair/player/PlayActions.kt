@@ -90,6 +90,44 @@ class PlayActions(
         _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
     }
 
+    /** Plays a Navidrome playlist in playlist order (or shuffled). */
+    fun playPlaylist(playlistId: String, shuffle: Boolean = false) = launch {
+        val songs = withContext(io) { source.playlistSongs(playlistId) }
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return@launch }
+        val start = if (shuffle) random.nextInt(songs.size) else 0
+        controller.playItems(songs.map(::item), start)
+        controller.setShuffle(shuffle)
+    }
+
+    /** Queues a Navidrome playlist next or at the end of the queue. */
+    fun queuePlaylist(playlistId: String, next: Boolean) = launch {
+        val songs = withContext(io) { source.playlistSongs(playlistId) }.map(::item)
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return@launch }
+        if (next) controller.playNext(songs) else controller.enqueue(songs)
+        _messages.tryEmit(if (next) "${songs.size} songs will play next." else "Added ${songs.size} songs to the queue.")
+    }
+
+    /** Plays an ordered list of queue items (e.g. Radio Mix or Inbox edition). */
+    fun playOrderedItems(items: List<QueueItem>, shuffle: Boolean = false) {
+        if (items.isEmpty()) { _messages.tryEmit("No owned songs in this playlist yet."); return }
+        val start = if (shuffle) random.nextInt(items.size) else 0
+        controller.playItems(items, start)
+        controller.setShuffle(shuffle)
+    }
+
+    /** Queues an ordered list of queue items next or at the end of the queue. */
+    fun queueOrderedItems(items: List<QueueItem>, next: Boolean) {
+        if (items.isEmpty()) { _messages.tryEmit("No owned songs in this playlist yet."); return }
+        if (next) controller.playNext(items) else controller.enqueue(items)
+        _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
+    }
+
+    /** Exposes the underlying SongSource for playlist CRUD operations in Library. */
+    val songSource: SongSource get() = source
+
+    /** Current queue song ids for "Save current queue as playlist". */
+    fun currentQueueSongIds(): List<String> = controller.state.value.queue.items.mapNotNull { it.songId.takeIf(::isValidSongId) }
+
     /** Every owned album of the artist, up to the queue cap, in Navidrome's order. */
     private suspend fun artistItems(artistId: String): List<QueueItem> {
         val all = mutableListOf<QueueItem>()
