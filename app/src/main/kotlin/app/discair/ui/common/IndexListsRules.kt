@@ -23,7 +23,6 @@ object IndexListsRules {
     /** The tab names over Discover, in [DiscoveryList] order, so a sideways swipe moves the same way as the tabs. Short words, as the mockup's. */
     fun tabLabel(list: DiscoveryList): String = when (list) {
         DiscoveryList.Daily -> "Daily picks"
-        DiscoveryList.PlaylistInbox -> list.label
         DiscoveryList.DeepDive -> "Deep dives"
         DiscoveryList.NewReleases -> "New releases"
         DiscoveryList.Classics -> "Collection"

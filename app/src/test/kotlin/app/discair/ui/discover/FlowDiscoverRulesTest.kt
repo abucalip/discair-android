@@ -24,7 +24,7 @@ class FlowDiscoverRulesTest {
 
     @Test fun theSwitchNamesAreTheShortOnesAndFitBesideTheDots() {
         val expected = mapOf(
-            DiscoveryList.PlaylistInbox to "Inbox", DiscoveryList.Daily to "Daily picks", DiscoveryList.DeepDive to "Deep dives", DiscoveryList.NewReleases to "New releases",
+            DiscoveryList.Daily to "Daily picks", DiscoveryList.DeepDive to "Deep dives", DiscoveryList.NewReleases to "New releases",
             DiscoveryList.Classics to "Collection", DiscoveryList.Personal to "Personal", DiscoveryList.CoverColor to "Cover color", DiscoveryList.Saved to "Saved", DiscoveryList.Insights to "Insights",
         )
         for (l in DiscoveryList.entries) {
@@ -35,8 +35,8 @@ class FlowDiscoverRulesTest {
 
     @Test fun theDotIndexIsTheEntryOrdinalAndTheDescriptionUsesTheFullLabel() {
         for (l in DiscoveryList.entries) assertEquals(l.ordinal, FlowDiscoverRules.dotIndex(l))
-        assertEquals("Add to your collection, list 5 of 9. Change list", FlowDiscoverRules.switchDescription(DiscoveryList.Classics))
-        assertEquals("Insights, list 9 of 9. Change list", FlowDiscoverRules.switchDescription(DiscoveryList.Insights))
+        assertEquals("Add to your collection, list 4 of 8. Change list", FlowDiscoverRules.switchDescription(DiscoveryList.Classics))
+        assertEquals("Insights, list 8 of 8. Change list", FlowDiscoverRules.switchDescription(DiscoveryList.Insights))
     }
 
     @Test fun theNumbersAreTheMockups() {

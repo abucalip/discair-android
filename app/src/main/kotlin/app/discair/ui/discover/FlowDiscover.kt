@@ -273,7 +273,6 @@ internal object FlowDiscoverRules {
     /** The sheet's rows in [DiscoveryList.entries] order: the lists, then (under "Yours") Saved and Insights. */
     val sheetRows: List<SheetRow> = listOf(
         SheetRow(DiscoveryList.Daily, ArtIcons.Sun, "Four lists, new each day"),
-        SheetRow(DiscoveryList.PlaylistInbox, ArtIcons.Disc, "Playlists delivered to your inbox"),
         SheetRow(DiscoveryList.DeepDive, ArtIcons.Album, "More from artists you play, by genre"),
         SheetRow(DiscoveryList.NewReleases, ArtIcons.MusicNote, "Recent albums near your taste"),
         SheetRow(DiscoveryList.Classics, ArtIcons.Lib, "Well-known albums you do not own"),
@@ -288,7 +287,6 @@ internal object FlowDiscoverRules {
 
     /** The short name the switch shows (owner decision O2); the sheet and everything else keep [DiscoveryList.label]. */
     fun switchName(list: DiscoveryList): String = when (list) {
-        DiscoveryList.PlaylistInbox -> "Inbox"
         DiscoveryList.Classics -> "Collection"
         DiscoveryList.Personal -> "Personal"
         DiscoveryList.CoverColor -> "Cover color"

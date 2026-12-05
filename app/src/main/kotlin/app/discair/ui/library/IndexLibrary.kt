@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.discair.data.AlbumSort
 import app.discair.data.ArtistSort
+import app.discair.model.PlaylistSort
 import app.discair.model.GenreTile
 import app.discair.ui.LocalBottomClearance
 import app.discair.ui.Opener
@@ -84,14 +85,27 @@ import kotlinx.coroutines.withContext
 
 private val Gutter = IndexRules.GUTTER.dp
 
-/** Index's three tabs: the view model's two, and Genres, which only Index shows. */
-private enum class IndexLibraryTab { Artists, Albums, Genres }
+/** Index's four tabs: the view model's three, and Genres, which only Index shows. */
+private enum class IndexLibraryTab { Artists, Albums, Playlists, Genres }
 
 @Composable
-internal fun IndexLibrary(state: LibraryState, model: LibraryViewModel, open: Opener, list: LazyListState) {
+internal fun IndexLibrary(
+    state: LibraryState,
+    model: LibraryViewModel,
+    open: Opener,
+    list: LazyListState,
+    onOpenInboxEdition: (Long) -> Unit = {},
+    onOpenRadioMix: (String) -> Unit = {},
+) {
+    val p = LocalPalette.current
     val repo = LocalRepository.current
     var genres by rememberSaveable { mutableStateOf(false) }
-    val tab = if (genres) IndexLibraryTab.Genres else if (state.tab == LibraryTab.Artists) IndexLibraryTab.Artists else IndexLibraryTab.Albums
+    val tab = when {
+        genres -> IndexLibraryTab.Genres
+        state.tab == LibraryTab.Artists -> IndexLibraryTab.Artists
+        state.tab == LibraryTab.Albums -> IndexLibraryTab.Albums
+        else -> IndexLibraryTab.Playlists
+    }
     val genreList = rememberLoad("genres") { repo.genres().items }
 
     // Each tab's total, once a first page has said it: the tab on screen from its own load, the other from one first page read here. Never a placeholder.
@@ -114,6 +128,7 @@ internal fun IndexLibrary(state: LibraryState, model: LibraryViewModel, open: Op
     val headCount = when (tab) {
         IndexLibraryTab.Artists -> totals[LibraryTab.Artists]
         IndexLibraryTab.Albums -> totals[LibraryTab.Albums]
+        IndexLibraryTab.Playlists -> totals[LibraryTab.Playlists]
         IndexLibraryTab.Genres -> genreCount
     }
 
@@ -122,12 +137,14 @@ internal fun IndexLibrary(state: LibraryState, model: LibraryViewModel, open: Op
         val labels = listOf(
             IndexListsRules.libraryTab("Artists", totals[LibraryTab.Artists]),
             IndexListsRules.libraryTab("Albums", totals[LibraryTab.Albums]),
+            IndexListsRules.libraryTab("Playlists", totals[LibraryTab.Playlists]),
             IndexListsRules.libraryTab("Genres", genreCount),
         )
         IndexTabs(labels, tab.ordinal, { i ->
             when (IndexLibraryTab.entries[i]) {
                 IndexLibraryTab.Artists -> { genres = false; model.selectTab(LibraryTab.Artists) }
                 IndexLibraryTab.Albums -> { genres = false; model.selectTab(LibraryTab.Albums) }
+                IndexLibraryTab.Playlists -> { genres = false; model.selectTab(LibraryTab.Playlists) }
                 IndexLibraryTab.Genres -> genres = true
             }
         }, Modifier.padding(top = 12.dp))
@@ -136,10 +153,31 @@ internal fun IndexLibrary(state: LibraryState, model: LibraryViewModel, open: Op
             return@Column
         }
         SortLine(state, model)
-        val count = if (state.tab == LibraryTab.Artists) state.artists.size else state.albums.size
+        val count = when (state.tab) {
+            LibraryTab.Artists -> state.artists.size
+            LibraryTab.Albums -> state.albums.size
+            LibraryTab.Playlists -> state.playlists.size
+        }
         Box(Modifier.weight(1f)) {
             when {
                 state.failure != null && count == 0 -> ErrorBlock(state.failure, model::retry)
+                state.tab == LibraryTab.Playlists -> LibraryPlaylistsContent(
+                    state = state,
+                    model = model,
+                    useGrid = false,
+                    style = defaultPlaylistThemeStyle().copy(
+                        surface = p.surface,
+                        raised = p.raised,
+                        border = p.edge,
+                        text = p.text,
+                        mutedText = p.textMuted,
+                        accent = p.accent,
+                        onAccent = p.onAccent,
+                        horizontalPadding = Gutter,
+                    ),
+                    onOpenInboxEdition = onOpenInboxEdition,
+                    onOpenRadioMix = onOpenRadioMix,
+                )
                 state.indexState == "building" && count == 0 -> Note("Your library is still being indexed. Try again in a moment.")
                 state.indexState == "unavailable" -> Note("The library index is unavailable.")
                 !state.loading && count == 0 -> Note(if (state.query.isBlank()) "Your library is empty." else "Nothing in your library matches “${state.query}”.")
@@ -160,8 +198,16 @@ private fun Note(text: String) {
 private fun SortLine(state: LibraryState, model: LibraryViewModel) {
     val p = LocalPalette.current
     var open by remember { mutableStateOf(false) }
-    val label = if (state.tab == LibraryTab.Artists) state.artistSort.label else state.albumSort.label
-    val noun = if (state.tab == LibraryTab.Artists) "artists" else "albums"
+    val label = when (state.tab) {
+        LibraryTab.Artists -> state.artistSort.label
+        LibraryTab.Albums -> state.albumSort.label
+        LibraryTab.Playlists -> state.playlistSort.label
+    }
+    val noun = when (state.tab) {
+        LibraryTab.Artists -> "artists"
+        LibraryTab.Albums -> "albums"
+        LibraryTab.Playlists -> "playlists"
+    }
     Box(Modifier.padding(start = Gutter, end = Gutter, top = 4.dp)) {
         Row(
             Modifier.heightIn(min = IndexRules.TOUCH_MIN.dp).clickable(role = Role.Button) { open = true }
@@ -170,10 +216,16 @@ private fun SortLine(state: LibraryState, model: LibraryViewModel) {
         ) { IndexLabel(IndexListsRules.sortLine(label, state.effectiveDescending), color = p.text) }
         if (open) app.discair.ui.common.IndexMenuSheet(
             buildList {
-                if (state.tab == LibraryTab.Artists) ArtistSort.entries.forEach { sort ->
-                    add(app.discair.ui.common.IndexMenuItem(sort.label, icon = if (sort == state.artistSort) IndexIcons.Check else null) { model.sortArtists(sort) })
-                } else AlbumSort.entries.forEach { sort ->
-                    add(app.discair.ui.common.IndexMenuItem(sort.label, icon = if (sort == state.albumSort) IndexIcons.Check else null) { model.sortAlbums(sort) })
+                when (state.tab) {
+                    LibraryTab.Artists -> ArtistSort.entries.forEach { sort ->
+                        add(app.discair.ui.common.IndexMenuItem(sort.label, icon = if (sort == state.artistSort) IndexIcons.Check else null) { model.sortArtists(sort) })
+                    }
+                    LibraryTab.Albums -> AlbumSort.entries.forEach { sort ->
+                        add(app.discair.ui.common.IndexMenuItem(sort.label, icon = if (sort == state.albumSort) IndexIcons.Check else null) { model.sortAlbums(sort) })
+                    }
+                    LibraryTab.Playlists -> PlaylistSort.entries.forEach { sort ->
+                        add(app.discair.ui.common.IndexMenuItem(sort.label, icon = if (sort == state.playlistSort) IndexIcons.Check else null) { model.sortPlaylists(sort) })
+                    }
                 }
                 add(app.discair.ui.common.IndexMenuItem("Reverse", detail = "Now " + directionLabel(state)) { model.flipDirection() })
             },

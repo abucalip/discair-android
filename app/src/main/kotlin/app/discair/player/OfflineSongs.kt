@@ -202,4 +202,9 @@ class OfflineAwareSongSource(private val online: SongSource, private val offline
     }
 
     override fun artistAlbumIds(artistId: String): List<String> = online.artistAlbumIds(artistId)
+    override fun playlists(): List<NavidromePlaylist> = online.playlists()
+    override fun playlistSongs(playlistId: String): List<SongRef> = online.playlistSongs(playlistId)
+    override fun createPlaylist(name: String, songIds: List<String>): NavidromePlaylist = online.createPlaylist(name, songIds)
+    override fun updatePlaylist(playlistId: String, name: String?, isPublic: Boolean?) = online.updatePlaylist(playlistId, name, isPublic)
+    override fun deletePlaylist(playlistId: String) = online.deletePlaylist(playlistId)
 }

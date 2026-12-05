@@ -11,8 +11,6 @@ import kotlinx.serialization.json.decodeFromJsonElement
 /** The lists Librarian serves under `GET /api/discovery/{list}`. Names are the server's. */
 enum class DiscoveryList(val path: String, val label: String, val empty: String) {
     Daily("daily", "Daily picks", "No daily picks today."),
-    /** Editions are loaded from the dedicated playlist inbox endpoint. */
-    PlaylistInbox("playlist_inbox", "Playlist Inbox", "No playlists have arrived yet."),
     DeepDive("artist_deep_dive", "Deep dives", "No deep dives yet."),
     NewReleases("new_releases", "New releases", "No new releases found."),
     Classics("classics", "Add to your collection", "No suggestions yet."),

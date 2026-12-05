@@ -428,7 +428,17 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
                             onBack = { nav.popBackStack() }, onPlay = { player.playOrderedItems(it) })
                     }
                 }
-                composable<LibraryRoute> { TopLevelPage("Library") { Opaque { LibraryScreen(open) } } }
+                composable<LibraryRoute> {
+                    TopLevelPage("Library") {
+                        Opaque {
+                            LibraryScreen(
+                                open = open,
+                                onOpenInboxEdition = { id -> nav.navigate(InboxEditionRoute(id)) { launchSingleTop = true } },
+                                onOpenRadioMix = { nav.navigate(RadioMixRoute()) { launchSingleTop = true } },
+                            )
+                        }
+                    }
+                }
                 composable<DownloadsRoute> { Opaque { DownloadsScreen(open) } }
                 composable<RadioRoute> { Opaque { app.discair.ui.radio.RadioScreen(onBack = { nav.popBackStack() }, onOpenHeard = { nav.navigate(HeardRoute) { launchSingleTop = true } }, onOpenPlayer = { nowPlayingOpen = true }) } }
                 composable<HeardRoute> { Opaque { app.discair.ui.radio.HeardScreen(radio, onBack = { nav.popBackStack() }) } }

@@ -5,6 +5,7 @@ import java.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -36,6 +37,18 @@ enum class SongSourceProblem { Unreachable, Unauthorised, NotFound, Other }
 
 class SongSourceException(val problem: SongSourceProblem, message: String) : Exception(message)
 
+/** One playlist as Navidrome lists it via `getPlaylists`. */
+data class NavidromePlaylist(
+    val id: String,
+    val name: String,
+    val songCount: Int,
+    val durationSec: Int,
+    val isPublic: Boolean = false,
+    val changed: String? = null,
+    val coverArt: String? = null,
+    val isSmart: Boolean = false,
+)
+
 /** Where the song ids come from. The web album page carries none, so the app asks Navidrome directly (contract 5.1). */
 interface SongSource {
     /** The album's songs in play order. Throws [SongSourceException]. */
@@ -43,6 +56,23 @@ interface SongSource {
 
     /** The ids of the artist's albums in Navidrome's order. Throws [SongSourceException]. */
     fun artistAlbumIds(artistId: String): List<String>
+
+    /** Playlists from Navidrome (`getPlaylists`). */
+    fun playlists(): List<NavidromePlaylist> = emptyList()
+
+    /** A playlist's songs in playlist order (`getPlaylist`). */
+    fun playlistSongs(playlistId: String): List<SongRef> = emptyList()
+
+    /** Creates a playlist on Navidrome (`createPlaylist`). */
+    fun createPlaylist(name: String, songIds: List<String> = emptyList()): NavidromePlaylist =
+        throw UnsupportedOperationException()
+
+    /** Updates playlist metadata (`updatePlaylist`). */
+    fun updatePlaylist(playlistId: String, name: String? = null, isPublic: Boolean? = null): Unit =
+        throw UnsupportedOperationException()
+
+    /** Deletes a playlist on Navidrome (`deletePlaylist`). */
+    fun deletePlaylist(playlistId: String): Unit = throw UnsupportedOperationException()
 }
 
 object SubsonicParse {
@@ -95,6 +125,48 @@ object SubsonicParse {
         val artist = root(body)["artist"] as? JsonObject ?: return emptyList()
         return (artist["album"] as? JsonArray)?.mapNotNull { it.jsonObject.text("id").takeIf(::isValidSongId) }.orEmpty()
     }
+
+    private fun JsonObject.bool(key: String) = this[key]?.jsonPrimitive?.booleanOrNull
+
+    fun playlists(body: String): List<NavidromePlaylist> {
+        val wrapper = root(body)["playlists"] as? JsonObject ?: return emptyList()
+        val list = (wrapper["playlist"] as? JsonArray)?.map { it.jsonObject } ?: return emptyList()
+        return list.mapNotNull { p ->
+            val id = p.text("id")
+            if (!isValidSongId(id)) return@mapNotNull null
+            val comment = p.text("comment")
+            NavidromePlaylist(
+                id = id,
+                name = p.text("name").ifBlank { "Untitled playlist" },
+                songCount = p.number("songCount") ?: 0,
+                durationSec = p.number("duration") ?: 0,
+                isPublic = p.bool("public") ?: false,
+                changed = p.text("changed").ifBlank { p.text("created").ifBlank { null } },
+                coverArt = p.text("coverArt").ifBlank { null },
+                isSmart = p.bool("smart") == true || comment.contains("smart", ignoreCase = true),
+            )
+        }
+    }
+
+    fun playlistSongs(body: String): List<SongRef> {
+        val playlist = root(body)["playlist"] as? JsonObject ?: return emptyList()
+        val entries = (playlist["entry"] as? JsonArray)?.map { it.jsonObject } ?: return emptyList()
+        return entries.mapNotNull { songRef(it, null) }
+    }
+
+    fun createdPlaylist(body: String, fallbackName: String): NavidromePlaylist {
+        val p = root(body)["playlist"] as? JsonObject
+        val id = p?.text("id")?.takeIf(::isValidSongId) ?: ""
+        return NavidromePlaylist(
+            id = id,
+            name = p?.text("name")?.ifBlank { fallbackName } ?: fallbackName,
+            songCount = p?.number("songCount") ?: 0,
+            durationSec = p?.number("duration") ?: 0,
+            isPublic = p?.bool("public") ?: false,
+            changed = p?.text("changed")?.ifBlank { null },
+            coverArt = p?.text("coverArt")?.ifBlank { null },
+        )
+    }
 }
 
 /** Reads album and artist listings from Navidrome with the login saved on the device. */
@@ -103,22 +175,22 @@ class SubsonicSongSource(
     private val login: () -> Triple<String, String, String>,
     private val newSalt: () -> String = { java.util.UUID.randomUUID().toString().replace("-", "").take(12) },
 ) : SongSource {
-    private fun url(call: String, id: String): HttpUrl {
-        if (!isValidSongId(id)) throw SongSourceException(SongSourceProblem.NotFound, "Navidrome has no such item.")
+    private fun url(call: String, params: List<Pair<String, String>> = emptyList()): HttpUrl {
         val (base, user, password) = login()
         val parsed = base.toHttpUrlOrNull()?.takeIf { it.isHttps }
             ?: throw SongSourceException(SongSourceProblem.Other, "The Navidrome address is not set.")
         val salt = newSalt()
-        return parsed.newBuilder().addPathSegments("rest/$call")
+        val builder = parsed.newBuilder().addPathSegments("rest/$call")
             .addQueryParameter("u", user).addQueryParameter("t", Subsonic.token(password, salt)).addQueryParameter("s", salt)
             .addQueryParameter("v", Subsonic.API_VERSION).addQueryParameter("c", Subsonic.CLIENT).addQueryParameter("f", "json")
-            .addQueryParameter("id", id).build()
+        params.forEach { (k, v) -> builder.addQueryParameter(k, v) }
+        return builder.build()
     }
 
-    private fun get(call: String, id: String): String {
+    private fun get(call: String, params: List<Pair<String, String>> = emptyList()): String {
         val client = http.newBuilder().followRedirects(false).followSslRedirects(false).build()
         try {
-            client.newCall(Request.Builder().url(url(call, id)).get().build()).execute().use { response ->
+            client.newCall(Request.Builder().url(url(call, params)).get().build()).execute().use { response ->
                 if (response.code == 401 || response.code == 403) throw SongSourceException(SongSourceProblem.Unauthorised, "Navidrome rejected the saved login.")
                 if (!response.isSuccessful) throw SongSourceException(SongSourceProblem.Other, "Navidrome answered ${response.code}.")
                 return response.body?.string().orEmpty()
@@ -128,6 +200,32 @@ class SubsonicSongSource(
         }
     }
 
-    override fun albumSongs(albumId: String) = SubsonicParse.albumSongs(get("getAlbum", albumId))
-    override fun artistAlbumIds(artistId: String) = SubsonicParse.artistAlbumIds(get("getArtist", artistId))
+    private fun getById(call: String, id: String): String {
+        if (!isValidSongId(id)) throw SongSourceException(SongSourceProblem.NotFound, "Navidrome has no such item.")
+        return get(call, listOf("id" to id))
+    }
+
+    override fun albumSongs(albumId: String) = SubsonicParse.albumSongs(getById("getAlbum", albumId))
+    override fun artistAlbumIds(artistId: String) = SubsonicParse.artistAlbumIds(getById("getArtist", artistId))
+    override fun playlists() = SubsonicParse.playlists(get("getPlaylists"))
+    override fun playlistSongs(playlistId: String) = SubsonicParse.playlistSongs(getById("getPlaylist", playlistId))
+    override fun createPlaylist(name: String, songIds: List<String>): NavidromePlaylist {
+        val params = buildList {
+            add("name" to name)
+            songIds.filter(::isValidSongId).forEach { add("songId" to it) }
+        }
+        return SubsonicParse.createdPlaylist(get("createPlaylist", params), name)
+    }
+    override fun updatePlaylist(playlistId: String, name: String?, isPublic: Boolean?) {
+        if (!isValidSongId(playlistId)) throw SongSourceException(SongSourceProblem.NotFound, "Navidrome has no such item.")
+        val params = buildList {
+            add("playlistId" to playlistId)
+            if (name != null) add("name" to name)
+            if (isPublic != null) add("public" to isPublic.toString())
+        }
+        SubsonicParse.playlists(get("updatePlaylist", params))
+    }
+    override fun deletePlaylist(playlistId: String) {
+        getById("deletePlaylist", playlistId)
+    }
 }

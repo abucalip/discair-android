@@ -150,7 +150,7 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit, onOpenFresh
     }
 
     val loaded = rememberLoad(list, freshView) {
-        if (freshView != null || list == DiscoveryList.Insights || list == DiscoveryList.PlaylistInbox || list == DiscoveryList.CoverColor) emptyList()
+        if (freshView != null || list == DiscoveryList.Insights || list == DiscoveryList.CoverColor) emptyList()
         else if (list == DiscoveryList.Daily) kotlinx.coroutines.runBlocking {
             // The four lens lists are read together, not one after the other.
             val cacheOnly = app.discair.data.ReadMode.isCacheOnly
@@ -294,10 +294,6 @@ fun DiscoverScreen(open: Opener, onOpenInboxEdition: (Long) -> Unit, onOpenFresh
                     )
                 }
             }
-            }
-            if (list == DiscoveryList.PlaylistInbox) {
-                PlaylistInboxPage(onOpenInboxEdition)
-                return@Column
             }
             if (list == DiscoveryList.CoverColor) {
                 CoverColorPage(onOpenFreshRelease)
