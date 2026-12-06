@@ -3,6 +3,7 @@ package app.discair.net
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.discair.model.ApiJson
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -20,6 +21,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Response
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 private val JSON = "application/json".toMediaType()
 private val lenient = Json { ignoreUnknownKeys = true }
@@ -62,6 +65,36 @@ class LibrarianClient(
     /** Called when the stored credentials are rejected on a re-login: the session cannot be recovered silently. */
     private val onSessionLost: () -> Unit = {},
 ) {
+    val libraryApi: LibrarianLibraryApi by lazy {
+        val authenticated = http.newBuilder().apply {
+            interceptors().add(0, okhttp3.Interceptor { chain ->
+                val request = chain.request()
+                val first = chain.proceed(request)
+                val response = if (first.code == 401) {
+                    first.close()
+                    relogin()
+                    chain.proceed(request)
+                } else {
+                    first
+                }
+                if (!response.isSuccessful && response.code != 304) {
+                    val failure = response.use {
+                        classifyStatus(it.code, errorDetail(it.body?.string().orEmpty()))
+                    }
+                    if (failure != null) throw ConnectionException(failure)
+                }
+                receivedResponse()
+                response
+            })
+        }.build()
+        Retrofit.Builder()
+            .baseUrl(baseUrl.trimEnd('/') + "/")
+            .client(authenticated)
+            .addConverterFactory(ApiJson.asConverterFactory(JSON))
+            .build()
+            .create(LibrarianLibraryApi::class.java)
+    }
+
     @Volatile
     internal var responseGeneration = 0L
         private set

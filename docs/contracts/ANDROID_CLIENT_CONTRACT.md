@@ -190,3 +190,7 @@ Still open:
 ## Library genres
 
 Use `GET /api/library/genres` for the full genre list. Each item has `name`, `tag`, `album_count`, and `song_count`. URL-encode `tag` for `GET /api/genres/{tag}`.
+
+## Library API migration A1
+
+The authenticated Retrofit API exposes library browsing, search, local-first detail, artwork, and general playlists. Enrichment uses a follow-up detail request with `enrich=true`. Room starts at version 1 with artist and album keys scoped to the Librarian origin and account. Screen adoption and cache population are later slices.
