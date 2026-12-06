@@ -170,7 +170,26 @@ class ArtistEditionIdentityTest {
         assertEquals("Wikipedia", ArtistEditionHelpers.formatBioSource("wikidata"))
         assertEquals("Apple Music", ArtistEditionHelpers.formatBioSource("apple_music"))
         assertEquals("Reissue Label", ArtistEditionHelpers.formatContextCategory("label"))
+        assertEquals("Encyclopedia", ArtistEditionHelpers.formatContextCategory("encyclopedia"))
+        assertEquals("Database", ArtistEditionHelpers.formatContextCategory("database"))
+        assertEquals("Press", ArtistEditionHelpers.formatContextCategory("editorial"))
         assertEquals("Fingerprint & ISRC", ArtistEditionHelpers.formatEvidenceLabel("acoustid_isrc"))
+
+        val tabs = ArtistEditionHelpers.groupedContextLinkTabs(
+            listOf(
+                ArtistContextLink("the_quietus", "The Quietus", "editorial", "global", "https://thequietus.com/tag/miles-davis/", "Criticism."),
+                ArtistContextLink("genius", "Genius", "database", "global", "https://genius.com/artists/Miles-Davis", "Lyrics."),
+                ArtistContextLink("britannica", "Encyclopædia Britannica", "encyclopedia", "global", "https://www.britannica.com/biography/Miles-Davis", "Bio."),
+                ArtistContextLink("radio_france", "Radio France", "archive", "global", "https://www.radiofrance.fr/personnes/miles-davis", "Broadcasts."),
+                ArtistContextLink("broken", "Broken", "archive", "global", "", "Ignored."),
+            ),
+        )
+        assertEquals(listOf("archive", "encyclopedia", "database", "editorial"), tabs.map { it.category })
+        assertEquals(
+            listOf("Archives & Broadcasts", "Encyclopedias", "Databases", "Criticism & Press"),
+            tabs.map { it.title },
+        )
+        assertEquals(listOf("radio_france"), tabs[0].links.map { it.id })
 
         val rows = ArtistEditionHelpers.formatProviderIds(
             mapOf(

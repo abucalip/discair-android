@@ -167,23 +167,56 @@ internal fun ArtistAlternateSpellingsRow(
     }
 }
 
-/** Curated static archive and reissue-label links surfaced on an owned artist page. */
+/** Tabbed external reference links ("Explore Further") surfaced on an owned artist page. */
 @Composable
 internal fun ArtistContextLinksSection(
     links: List<ArtistContextLink>,
     modifier: Modifier = Modifier,
 ) {
-    val valid = remember(links) { links.filter { it.title.isNotBlank() && it.url.isNotBlank() } }
-    if (valid.isEmpty()) return
+    val tabs = remember(links) { ArtistEditionHelpers.groupedContextLinkTabs(links) }
+    if (tabs.isEmpty()) return
     val uri = LocalUriHandler.current
+    var selectedCategory by remember(tabs) { mutableStateOf(tabs.first().category) }
+    val active = tabs.firstOrNull { it.category == selectedCategory } ?: tabs.first()
 
     Column(modifier = modifier) {
-        Heading("Archives & Labels", Modifier.padding(horizontal = 16.dp))
+        Heading("Explore Further", Modifier.padding(horizontal = 16.dp))
+        if (tabs.size > 1) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                tabs.forEach { tab ->
+                    val isSelected = tab.category == active.category
+                    val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                    val fg = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(
+                        Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(bg)
+                            .clickable(role = Role.Tab) { selectedCategory = tab.category }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            "${tab.title} ${tab.links.size}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = fg,
+                        )
+                    }
+                }
+            }
+        }
         Column(
             Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            valid.forEach { link ->
+            active.links.forEach { link ->
                 Panel(
                     Modifier
                         .fillMaxWidth()
