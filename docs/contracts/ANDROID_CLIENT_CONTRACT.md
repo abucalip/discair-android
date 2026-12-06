@@ -89,6 +89,8 @@ Out of scope for v1:
 | Library browse | `GET /api/library/artists`, `GET /api/library/albums` (used only if Navidrome direct cannot supply the same fields) |
 | Health | `GET /api/health` |
 
+For the planned Librarian detail migration, request `enrich=false` for the first artist or album response. Queue owned tracks with `navidrome_id` as the stream and scrobble ID. Use `artwork_url` with the Librarian session and honor its private cache headers and `ETag`. The [server contract](https://github.com/abucalip/navi-librarian/blob/main/docs/contracts/SERVER_V2_CONTRACT.md#local-first-artist-and-album-detail) defines the track fields and the follow-up enrichment request.
+
 ### 5.3 Acquisition (launch and progress)
 
 | Action | Endpoint |
