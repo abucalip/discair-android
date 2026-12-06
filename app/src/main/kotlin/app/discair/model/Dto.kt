@@ -45,12 +45,18 @@ data class Page<T>(
     @SerialName("next_cursor") val nextCursor: String? = null,
     val total: Int? = null,
     @SerialName("index_state") val indexState: String = "",
+    @SerialName("snapshot_at") val snapshotAt: String? = null,
 )
 
 // ---- Dashboard
 
 @Serializable
-data class GenreTile(val name: String = "", val tag: String = "", @SerialName("album_count") val albumCount: Int = 0)
+data class GenreTile(
+    val name: String = "",
+    val tag: String = "",
+    @SerialName("album_count") val albumCount: Int = 0,
+    @SerialName("song_count") val songCount: Int = 0,
+)
 
 @Serializable
 data class GenreTiles(val items: List<GenreTile> = emptyList())
@@ -193,6 +199,15 @@ data class TopSong(
     val album: String? = null,
     val artist: String? = null,
     @SerialName("download_eligible") val downloadEligible: Boolean? = null,
+    @SerialName("navidrome_id") val navidromeId: String? = null,
+    val duration: Int? = null,
+    @SerialName("bit_rate") val bitRate: Int? = null,
+    val suffix: String? = null,
+    @SerialName("sampling_rate") val samplingRate: Int? = null,
+    @SerialName("bit_depth") val bitDepth: Int? = null,
+    @SerialName("track_number") val trackNumber: Int? = null,
+    @SerialName("disc_number") val discNumber: Int? = null,
+    @SerialName("artwork_url") val artworkUrl: String? = null,
 ) {
     val canGet: Boolean get() = !owned && downloadEligible != false
 }
@@ -220,6 +235,7 @@ data class ArtistSections(
     val similar: Section<SimilarArtist> = Section(),
     /** Only its counts are read (Index theme); the items repeat the catalog the other sections already show. */
     val albums: AlbumCounts = AlbumCounts(),
+    @SerialName("owned_tracks") val ownedTracks: Section<LibrarySong> = Section(),
 )
 
 @Serializable
@@ -276,8 +292,15 @@ data class Track(
     val title: String = "",
     @SerialName("duration_seconds") val durationSeconds: Int? = null,
     val owned: Boolean = false,
-    /** The disc, sent only for an album whose library songs span several discs; [number] counts within it. */
+    /** The disc containing this track. [number] counts within it. */
     @SerialName("disc_number") val disc: Int? = null,
+    @SerialName("navidrome_id") val navidromeId: String? = null,
+    val duration: Int? = null,
+    @SerialName("bit_rate") val bitRate: Int? = null,
+    val suffix: String? = null,
+    @SerialName("sampling_rate") val samplingRate: Int? = null,
+    @SerialName("bit_depth") val bitDepth: Int? = null,
+    @SerialName("artwork_url") val artworkUrl: String? = null,
 )
 
 @Serializable
@@ -297,6 +320,7 @@ data class AlbumSections(
     val genre: GenreValue = GenreValue(),
     val description: DescriptionSection = DescriptionSection(),
     val tracks: Section<Track> = Section(),
+    val reviews: kotlinx.serialization.json.JsonObject? = null,
     @SerialName("similar_artists") val similarArtists: Section<SimilarArtist> = Section(),
     @SerialName("similar_albums") val similarAlbums: Section<SimilarAlbum> = Section(),
 )

@@ -9,6 +9,7 @@ Paths are relative to the repository root.
 | Application entry point, DI container, and session | `app/src/main/kotlin/app/discair/DiscairApplication.kt`, `MainActivity.kt`, `AppContainer.kt`, `AppViewModel.kt`, `Session.kt` |
 | Repositories, caching, credentials, and acquisition hub | `app/src/main/kotlin/app/discair/data/` |
 | HTTP clients (Librarian and Subsonic) and cookies | `app/src/main/kotlin/app/discair/net/` |
+| Librarian library and playlists API, Room cache schema | `net/LibrarianLibraryApi.kt`, `model/LibrarianLibrary.kt`, `data/LibraryCacheDatabase.kt` |
 | Domain models and DTOs | `app/src/main/kotlin/app/discair/model/` |
 
 ## Artist Radio and Discovery Mix
