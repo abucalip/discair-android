@@ -253,27 +253,29 @@ internal fun BentoArtistContent(
         }
 
         // Biography tile
+        val info = d.sections.artist.artist
         val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
+        if (bio.isNotBlank() || info?.biographies?.isNotEmpty() == true) {
             item(key = "bio") {
-                var expanded by remember(bio) { mutableStateOf(false) }
                 BentoTile(
                     Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(1, pageKey),
                     tone = BentoTone.Sky,
                 ) {
                     BentoTileHeader("About", tone = BentoTone.Sky)
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        bio,
-                        style = BentoType.body(),
-                        color = t.onTone,
-                        maxLines = if (expanded) Int.MAX_VALUE else 6,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!expanded) {
-                        Spacer(Modifier.height(8.dp))
-                        BentoButton("Read more", { expanded = true }, kind = BentoButtonKind.Outline, small = true, tone = BentoTone.Sky)
-                    }
+                    LocalizedArtistBio(info, d.sections.bio.bio)
+                }
+            }
+        }
+        if (info?.creditedSpellings?.isNotEmpty() == true) {
+            item(key = "spellings") {
+                ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = Side))
+            }
+        }
+        if (info?.owned == true) {
+            item(key = "identity-btn") {
+                Box(Modifier.padding(horizontal = Side)) {
+                    BentoButton("Identity & Sources", d.onIdentity, kind = BentoButtonKind.Outline, small = true)
                 }
             }
         }
@@ -407,6 +409,9 @@ internal fun BentoArtistContent(
                     }
                 }
             }
+        }
+        if (info?.contextLinks?.isNotEmpty() == true) {
+            item(key = "context-links") { ArtistContextLinksSection(info.contextLinks) }
         }
         if (!d.radioMbid.isNullOrBlank()) {
             item(key = "mixes") { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }

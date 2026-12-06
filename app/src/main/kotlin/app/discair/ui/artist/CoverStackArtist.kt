@@ -80,6 +80,7 @@ internal class CoverStackArtistData(
     val canPaths: Boolean,
     val onPaths: () -> Unit,
     val radioMbid: String?,
+    val onIdentity: () -> Unit = {},
 )
 
 /**
@@ -142,8 +143,22 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
                 }
             }
         }
+        val info = d.sections.artist.artist
         val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) item { ReadMore(bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
+        if (bio.isNotBlank() || info?.biographies?.isNotEmpty() == true) {
+            item { LocalizedArtistBio(info, d.sections.bio.bio, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) }
+        }
+        if (info?.creditedSpellings?.isNotEmpty() == true) {
+            item { ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
+        }
+        if (info?.owned == true) {
+            item {
+                OutlinedButton(
+                    onClick = d.onIdentity,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = Target),
+                ) { Text("Identity & Sources") }
+            }
+        }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
             item {
@@ -192,6 +207,9 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
                     itemsIndexed(d.similar, key = { i, it -> "$i|${it.name}" }) { _, a -> CoverStackArtistChip(a.name, a.artworkUrl, { open.artist(a.name, a.key, a.id, a.mbid) }) }
                 }
             }
+        }
+        if (info?.contextLinks?.isNotEmpty() == true) {
+            item { ArtistContextLinksSection(info.contextLinks, Modifier.padding(top = 8.dp)) }
         }
         if (!d.radioMbid.isNullOrBlank()) {
             item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }

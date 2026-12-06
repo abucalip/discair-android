@@ -78,7 +78,8 @@ private const val MISSING_SHOWN = 10
 @Composable
 fun ArtistScreen(route: ArtistRoute, open: Opener) {
     val repo = LocalRepository.current
-    val loaded = rememberStreamLoad<ArtistPage>(route) { show -> repo.artistPageStream(route.key, route.id, route.name, route.mbid, show) }
+    var reloadKey by remember(route) { mutableStateOf(0) }
+    val loaded = rememberStreamLoad<ArtistPage>(route, reloadKey) { show -> repo.artistPageStream(route.key, route.id, route.name, route.mbid, show) }
     var tint by remember(route) { mutableStateOf<Color?>(null) }
     val list = androidx.compose.foundation.lazy.rememberLazyListState()
     // The paths entry shows only when the server reports the feature (live, never from the saved copies).
@@ -87,7 +88,7 @@ fun ArtistScreen(route: ArtistRoute, open: Opener) {
     // Gallery hangs the page on the plain wall (no tint).
     if (app.discair.ui.common.isGallery()) {
         Box(Modifier.fillMaxSize()) {
-            LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = {}, pathsOn = pathsOn) }
+            LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = {}, pathsOn = pathsOn, onReload = { reloadKey++ }) }
             if (loaded.state !is app.discair.ui.common.Load.Ready) app.discair.ui.common.GalleryPageBar("Artist", open.back)
         }
         return
@@ -95,13 +96,13 @@ fun ArtistScreen(route: ArtistRoute, open: Opener) {
     // Index: the plain page with its catalogue bar (no tint).
     if (app.discair.ui.common.isIndex()) {
         Box(Modifier.fillMaxSize()) {
-            LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = {}, pathsOn = pathsOn) }
+            LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = {}, pathsOn = pathsOn, onReload = { reloadKey++ }) }
             if (loaded.state !is app.discair.ui.common.Load.Ready) app.discair.ui.common.IndexPageBar("Artist", open.back)
         }
         return
     }
     TintedPage(tint, list) {
-        LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = { tint = it }, pathsOn = pathsOn) }
+        LoadView(loaded) { page -> ArtistContent(route, page, open, list, onTint = { tint = it }, pathsOn = pathsOn, onReload = { reloadKey++ }) }
         // Back stays reachable while the page loads or fails.
         if (loaded.state !is app.discair.ui.common.Load.Ready) {
             OverlayBack(open.back, Modifier.statusBarsPadding().padding(16.dp))
@@ -110,7 +111,15 @@ fun ArtistScreen(route: ArtistRoute, open: Opener) {
 }
 
 @Composable
-private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, list: androidx.compose.foundation.lazy.LazyListState, onTint: (Color) -> Unit, pathsOn: Boolean) {
+private fun ArtistContent(
+    route: ArtistRoute,
+    page: ArtistPage,
+    open: Opener,
+    list: androidx.compose.foundation.lazy.LazyListState,
+    onTint: (Color) -> Unit,
+    pathsOn: Boolean,
+    onReload: () -> Unit,
+) {
     val sections = page.sections
     val info = sections.artist.artist
     val name = info?.name?.ifBlank { null } ?: route.name
@@ -119,6 +128,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     var showAllSongs by remember { mutableStateOf(false) }
     // Saved with the page: opening an album from the sheet leaves this page, and Back must find the sheet open again.
     var showPaths by androidx.compose.runtime.saveable.rememberSaveable(route) { mutableStateOf(false) }
+    var showIdentitySheet by remember(route) { mutableStateOf(false) }
     val pathsMbid = (route.mbid ?: info?.mbid)?.takeIf { it.isNotBlank() }
     // LIB-05: five similar artists chosen at random on each page load. Variety only; the server's list is the source.
     val similar = remember(sections.similar.items) { sections.similar.items.shuffled().take(SIMILAR_SHOWN) }
@@ -128,14 +138,22 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     val play = app.discair.ui.player.LocalPlayActions.current
 
     if (showPaths && pathsMbid != null) ArtistPathsSheet(name, pathsMbid, open) { showPaths = false }
+    if (showIdentitySheet && info != null) ArtistIdentitySheet(
+        artistName = name,
+        info = info,
+        onUpdated = onReload,
+        onDismiss = { showIdentitySheet = false },
+    )
+
+    val layoutData = CoverStackArtistData(
+        route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
+        pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid, { showIdentitySheet = true },
+    )
 
     // Soft Brut: its own arrangement, in CoverStackArtist.kt; every other theme continues below unchanged.
     if (app.discair.ui.theme.LocalPalette.current.layout == app.discair.ui.theme.Layout.CoverStack) {
         CoverStackArtistContent(
-            CoverStackArtistData(
-                route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
-                pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid,
-            ),
+            layoutData,
             open, list, showAllSongs, { showAllSongs = true }, showAllMissing, { showAllMissing = true },
         )
         return
@@ -144,10 +162,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     // Flow: its own arrangement, in FlowArtist.kt.
     if (app.discair.ui.common.isFlow()) {
         FlowArtistContent(
-            CoverStackArtistData(
-                route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
-                pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid,
-            ),
+            layoutData,
             open, list, showAllSongs, { showAllSongs = true }, showAllMissing, { showAllMissing = true },
         )
         return
@@ -156,10 +171,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     // Gallery: a photo print and a catalogue placard, in GalleryArtist.kt.
     if (app.discair.ui.common.isGallery()) {
         GalleryArtistContent(
-            CoverStackArtistData(
-                route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
-                pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid,
-            ),
+            layoutData,
             open, list, showAllSongs, { showAllSongs = true }, showAllMissing, { showAllMissing = true },
         )
         return
@@ -168,10 +180,7 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     // Index: the photo with its data list, in IndexArtist.kt.
     if (app.discair.ui.common.isIndex()) {
         IndexArtistContent(
-            CoverStackArtistData(
-                route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
-                pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid,
-            ),
+            layoutData,
             open, list, showAllSongs, { showAllSongs = true },
         )
         return
@@ -180,17 +189,13 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
     // Bento: rounded tiles, in BentoArtist.kt.
     if (app.discair.ui.common.isBento()) {
         BentoArtistContent(
-            CoverStackArtistData(
-                route, name, sections, owned, info?.albumCount, info?.owned == true, artistId, similar, collage,
-                pathsOn && pathsMbid != null, { showPaths = true }, pathsMbid,
-            ),
+            layoutData,
             open, list, showAllSongs, { showAllSongs = true }, showAllMissing, { showAllMissing = true },
         )
         return
     }
 
     var showPhotoPicker by remember(route) { mutableStateOf(false) }
-    var showIdentitySheet by remember(route) { mutableStateOf(false) }
     var photoVersion by remember(route) { mutableStateOf(0) }
 
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 32.dp + app.discair.ui.LocalBottomClearance.current)) {
@@ -398,11 +403,5 @@ private fun ArtistContent(route: ArtistRoute, page: ArtistPage, open: Opener, li
         artistName = name,
         onChanged = { photoVersion++ },
         onDismiss = { showPhotoPicker = false },
-    )
-    if (showIdentitySheet && info != null) ArtistIdentitySheet(
-        artistName = name,
-        info = info,
-        onUpdated = {},
-        onDismiss = { showIdentitySheet = false },
     )
 }
