@@ -108,7 +108,7 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                 }
             }
         }
-        if (artistId != null || d.canPaths) item {
+        if (artistId != null || d.canPaths || d.inLibrary) item {
             FlowRow(
                 Modifier.fillMaxWidth().indexArrive(1).padding(start = Gutter, end = Gutter, top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
@@ -118,12 +118,17 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                     Icon(IndexIcons.Shuffle, null, Modifier.size(IndexRules.ICON_INLINE.dp))
                 }
                 if (d.canPaths) IndexButton("Paths", d.onPaths, kind = IndexButtonKind.Ghost, icon = IndexIcons.Paths)
+                if (d.inLibrary) IndexButton("Identity & Sources", d.onIdentity, kind = IndexButtonKind.Ghost)
             }
         }
+        val info = d.sections.artist.artist
         val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
+        if (bio.isNotBlank() || info?.biographies?.isNotEmpty() == true) {
             item { IndexSectionHead("About") }
-            item { About(bio) }
+            item { LocalizedArtistBio(info, d.sections.bio.bio, Modifier.padding(start = Gutter, end = Gutter, top = 8.dp)) }
+        }
+        if (info?.creditedSpellings?.isNotEmpty() == true) {
+            item { ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = Gutter, vertical = 6.dp)) }
         }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
@@ -157,6 +162,9 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                     )
                 }
             }
+        }
+        if (info?.contextLinks?.isNotEmpty() == true) {
+            item { ArtistContextLinksSection(info.contextLinks, Modifier.padding(top = 8.dp)) }
         }
         if (!d.radioMbid.isNullOrBlank()) {
             item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }

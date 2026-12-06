@@ -114,12 +114,17 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                     GalleryButton("Shuffle", { play.playArtist(artistId, shuffle = true) }, kind = GalleryButtonKind.Text, icon = GalleryIcons.Shuffle)
                 }
                 if (d.canPaths) GalleryButton("Paths", d.onPaths, kind = GalleryButtonKind.Text, icon = GalleryIcons.Paths)
+                if (d.inLibrary) GalleryButton("Identity & Sources", d.onIdentity, kind = GalleryButtonKind.Text)
             }
         }
+        val info = d.sections.artist.artist
         val bio = d.sections.bio.bio?.text.orEmpty()
-        if (bio.isNotBlank()) {
+        if (bio.isNotBlank() || info?.biographies?.isNotEmpty() == true) {
             item { GallerySectionHead("About") }
-            item { GalleryReadMore(bio, Modifier.padding(horizontal = gutter)) }
+            item { LocalizedArtistBio(info, d.sections.bio.bio, Modifier.padding(horizontal = gutter)) }
+        }
+        if (info?.creditedSpellings?.isNotEmpty() == true) {
+            item { ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = gutter, vertical = 6.dp)) }
         }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {
@@ -169,6 +174,9 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                     }
                 }
             }
+        }
+        if (info?.contextLinks?.isNotEmpty() == true) {
+            item { ArtistContextLinksSection(info.contextLinks, Modifier.padding(top = 8.dp)) }
         }
         if (!d.radioMbid.isNullOrBlank()) {
             item { app.discair.ui.discover.ArtistRadioActions(d.radioMbid) }
