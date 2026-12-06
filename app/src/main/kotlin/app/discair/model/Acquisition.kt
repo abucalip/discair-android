@@ -77,6 +77,35 @@ private val QUALITY_LABELS = mapOf(
 /** Seconds after a stall before the server accepts "use next source" (the web counts down 15 s). */
 const val SKIP_WAIT_SECONDS = 15
 
+/** Per-track live telemetry inside an active album download. */
+data class TrackProgress(
+    val id: String,
+    val trackNumber: String = "",
+    val title: String = "",
+    val filename: String = "",
+    val sizeBytes: Long = 0L,
+    val transferredBytes: Long = 0L,
+    val percent: Double = 0.0,
+    val speedBytesPerSecond: Double = 0.0,
+    val state: String = "queued",
+    val rawState: String = "",
+    val peer: String = "",
+    val altPeer: Boolean = false,
+    val slowSeconds: Int = 0,
+    val autoSwitchInSeconds: Int? = null,
+    val note: String = "",
+)
+
+/** Alternate peer candidate for swapping a single track. */
+data class TrackCandidate(
+    val username: String,
+    val filename: String,
+    val size: Long = 0L,
+    val hasFreeUploadSlot: Boolean = true,
+    val queueLength: Int = 0,
+    val uploadSpeed: Long = 0L,
+)
+
 /** `live_progress` of a downloading job; every figure may be missing. */
 data class LiveProgress(
     val percent: Double?,
@@ -85,6 +114,10 @@ data class LiveProgress(
     val remainingTracks: Int?,
     val totalSizeBytes: Double?,
     val remainingSizeBytes: Double?,
+    val mainPeer: String? = null,
+    val fallbackCount: Int = 0,
+    val autoSwitchEnabled: Boolean = true,
+    val tracks: List<TrackProgress> = emptyList(),
 )
 
 /**
@@ -145,6 +178,31 @@ data class AcquisitionJob(
         if (status.lowercase() !in setOf("downloading", "download_complete_waiting_for_folder")) return null
         val p = details["live_progress"] as? JsonObject ?: return null
         fun n(name: String) = (p[name] as? JsonPrimitive)?.doubleOrNull
+        fun s(obj: JsonObject, name: String) = (obj[name] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        fun b(obj: JsonObject, name: String, fallback: Boolean = false) = (obj[name] as? JsonPrimitive)?.booleanOrNull ?: fallback
+        fun d(obj: JsonObject, name: String) = (obj[name] as? JsonPrimitive)?.doubleOrNull
+        val trackRows = (p["tracks"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { el ->
+            val obj = el as? JsonObject ?: return@mapNotNull null
+            val id = s(obj, "id")
+            if (id.isBlank()) return@mapNotNull null
+            TrackProgress(
+                id = id,
+                trackNumber = s(obj, "track_number"),
+                title = s(obj, "title").ifBlank { id },
+                filename = s(obj, "filename"),
+                sizeBytes = d(obj, "size_bytes")?.toLong()?.coerceAtLeast(0L) ?: 0L,
+                transferredBytes = d(obj, "transferred_bytes")?.toLong()?.coerceAtLeast(0L) ?: 0L,
+                percent = d(obj, "percent")?.coerceIn(0.0, 100.0) ?: 0.0,
+                speedBytesPerSecond = d(obj, "speed_bytes_per_second")?.coerceAtLeast(0.0) ?: 0.0,
+                state = s(obj, "state").ifBlank { "queued" },
+                rawState = s(obj, "raw_state"),
+                peer = s(obj, "peer"),
+                altPeer = b(obj, "alt_peer"),
+                slowSeconds = d(obj, "slow_seconds")?.toInt()?.coerceAtLeast(0) ?: 0,
+                autoSwitchInSeconds = d(obj, "auto_switch_in_seconds")?.toInt()?.coerceAtLeast(0),
+                note = s(obj, "note"),
+            )
+        } ?: emptyList()
         return LiveProgress(
             percent = n("percent")?.coerceIn(0.0, 100.0),
             speedBytesPerSecond = n("speed_bytes_per_second")?.coerceAtLeast(0.0),
@@ -152,6 +210,10 @@ data class AcquisitionJob(
             remainingTracks = n("remaining_tracks")?.toInt()?.coerceAtLeast(0),
             totalSizeBytes = n("total_size_bytes")?.coerceAtLeast(0.0),
             remainingSizeBytes = n("remaining_size_bytes")?.coerceAtLeast(0.0),
+            mainPeer = (p["main_peer"] as? JsonPrimitive)?.contentOrNull,
+            fallbackCount = n("fallback_count")?.toInt()?.coerceAtLeast(0) ?: 0,
+            autoSwitchEnabled = b(p, "auto_switch_enabled", fallback = true),
+            tracks = trackRows,
         )
     }
 

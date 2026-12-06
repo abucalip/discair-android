@@ -79,6 +79,8 @@ import app.discair.model.parseDiscovery
 import app.discair.model.parseSearchEvent
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import app.discair.model.AlbumPage
 import app.discair.model.ApiJson
 import kotlinx.serialization.json.booleanOrNull
@@ -138,6 +140,12 @@ interface AcquisitionApi {
 
     /** Dismisses a record and deletes its download files (ACQ-04); returns the server's message. Throws on refusal. */
     fun dismissAcquisition(artist: String, album: String): String?
+
+    fun trackCandidates(artist: String, album: String, trackId: String): List<app.discair.model.TrackCandidate> = emptyList()
+    fun swapTrackSource(artist: String, album: String, trackId: String, username: String? = null, filename: String? = null, size: Long? = null): String? = null
+    fun retryTrack(artist: String, album: String, trackId: String): String? = null
+    fun skipTrack(artist: String, album: String, trackId: String): String? = null
+    fun setAutoSwitch(enabled: Boolean) {}
 }
 
 /**
@@ -849,6 +857,65 @@ class LibrarianRepository(
 
     override fun dismissAcquisition(artist: String, album: String) =
         replyMessage(client.post(listOf("api", "acquisitions", "dismiss"), identityBody(artist, album)))
+
+    override fun trackCandidates(artist: String, album: String, trackId: String): List<app.discair.model.TrackCandidate> {
+        val raw = client.get(
+            listOf("api", "acquisitions", "track-candidates"),
+            mapOf("artist" to artist, "album" to album, "track_id" to trackId),
+        )
+        val obj = app.discair.model.ApiJson.parseToJsonElement(raw) as? JsonObject ?: return emptyList()
+        val arr = obj["candidates"] as? kotlinx.serialization.json.JsonArray ?: return emptyList()
+        return arr.mapNotNull { el ->
+            val c = el as? JsonObject ?: return@mapNotNull null
+            val user = (c["username"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+            val file = (c["filename"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+            app.discair.model.TrackCandidate(
+                username = user,
+                filename = file,
+                size = (c["size"] as? JsonPrimitive)?.doubleOrNull?.toLong() ?: 0L,
+                hasFreeUploadSlot = (c["has_free_upload_slot"] as? JsonPrimitive)?.booleanOrNull ?: true,
+                queueLength = (c["queue_length"] as? JsonPrimitive)?.doubleOrNull?.toInt() ?: 0,
+                uploadSpeed = (c["upload_speed"] as? JsonPrimitive)?.doubleOrNull?.toLong() ?: 0L,
+            )
+        }
+    }
+
+    override fun swapTrackSource(artist: String, album: String, trackId: String, username: String?, filename: String?, size: Long?): String? {
+        val body = buildJsonObject {
+            put("artist", artist)
+            put("album", album)
+            put("track_id", trackId)
+            if (!username.isNullOrBlank() && !filename.isNullOrBlank()) {
+                put("username", username)
+                put("filename", filename)
+                if (size != null) put("size", size)
+            }
+        }.toString()
+        return replyMessage(client.post(listOf("api", "acquisitions", "track", "swap"), body))
+    }
+
+    override fun retryTrack(artist: String, album: String, trackId: String): String? {
+        val body = buildJsonObject {
+            put("artist", artist)
+            put("album", album)
+            put("track_id", trackId)
+        }.toString()
+        return replyMessage(client.post(listOf("api", "acquisitions", "track", "retry"), body))
+    }
+
+    override fun skipTrack(artist: String, album: String, trackId: String): String? {
+        val body = buildJsonObject {
+            put("artist", artist)
+            put("album", album)
+            put("track_id", trackId)
+        }.toString()
+        return replyMessage(client.post(listOf("api", "acquisitions", "track", "skip"), body))
+    }
+
+    override fun setAutoSwitch(enabled: Boolean) {
+        val body = buildJsonObject { put("enabled", enabled) }.toString()
+        client.post(listOf("api", "acquisitions", "auto-switch"), body)
+    }
 
     override fun ownedAlbumArtwork(artist: String, album: String): String? {
         val key = "${artist.trim().lowercase()}|${album.trim().lowercase()}"

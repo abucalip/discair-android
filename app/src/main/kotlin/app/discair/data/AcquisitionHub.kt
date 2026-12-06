@@ -56,6 +56,9 @@ class AcquisitionHub(
     var live: Boolean by mutableStateOf(false)
         private set
 
+    var autoSwitchEnabled: Boolean by mutableStateOf(true)
+        private set
+
     val activeDownloads: Int get() = jobs?.let(::activeCount) ?: 0
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 8)
@@ -121,6 +124,72 @@ class AcquisitionHub(
 
     fun skipSource(job: AcquisitionJob) = act(job, RowBusy.Skipping) {
         repo().skipSource(job.artist, job.album) ?: "Source switch requested."
+    }
+
+    suspend fun trackCandidates(job: AcquisitionJob, trackId: String): List<app.discair.model.TrackCandidate> =
+        try {
+            withContext(io) { repo().trackCandidates(job.artist, job.album, trackId) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+    fun swapTrackSource(job: AcquisitionJob, trackId: String, candidate: app.discair.model.TrackCandidate? = null) {
+        scope.launch {
+            try {
+                val msg = withContext(io) {
+                    repo().swapTrackSource(job.artist, job.album, trackId, candidate?.username, candidate?.filename, candidate?.size)
+                }
+                _messages.tryEmit(msg ?: "Switched track source.")
+                refreshOnce()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.tryEmit(e.message ?: "Could not swap track source.")
+            }
+        }
+    }
+
+    fun retryTrack(job: AcquisitionJob, trackId: String) {
+        scope.launch {
+            try {
+                val msg = withContext(io) { repo().retryTrack(job.artist, job.album, trackId) }
+                _messages.tryEmit(msg ?: "Track re-queued.")
+                refreshOnce()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.tryEmit(e.message ?: "Could not retry track.")
+            }
+        }
+    }
+
+    fun skipTrack(job: AcquisitionJob, trackId: String) {
+        scope.launch {
+            try {
+                val msg = withContext(io) { repo().skipTrack(job.artist, job.album, trackId) }
+                _messages.tryEmit(msg ?: "Track skipped.")
+                refreshOnce()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.tryEmit(e.message ?: "Could not skip track.")
+            }
+        }
+    }
+
+    fun setAutoSwitch(enabled: Boolean) {
+        autoSwitchEnabled = enabled
+        scope.launch {
+            try {
+                withContext(io) { repo().setAutoSwitch(enabled) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.tryEmit(e.message ?: "Could not update auto-switch.")
+            }
+        }
     }
 
     /** Removes the record and its download files. The caller has already asked the owner to confirm. */
