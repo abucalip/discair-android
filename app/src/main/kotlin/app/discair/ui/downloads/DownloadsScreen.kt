@@ -85,6 +85,7 @@ fun DownloadsScreen(open: Opener) {
     }
     val jobs = hub.jobs
     var confirm by remember { mutableStateOf<Confirm?>(null) }
+    var swapTarget by remember { mutableStateOf<Pair<AcquisitionJob, app.discair.model.TrackProgress>?>(null) }
     val ticking = jobs.orEmpty().any { it.skipSecondsLeft(System.currentTimeMillis() / 1000.0) != null }
     val now by produceState(System.currentTimeMillis() / 1000.0, ticking) {
         while (ticking) {
@@ -134,6 +135,7 @@ fun DownloadsScreen(open: Opener) {
         else if (flow) app.discair.ui.common.FlowLargeTitle("Downloads", Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
         else PageHeading("Downloads", Modifier.padding(start = 16.dp, end = 16.dp), large = true)
         if ((!gallery && !index && !bento) || hub.listProblem != null) StatusLine(hub, jobs)
+        AutoSwitchBar(hub)
         val imported = jobs.orEmpty().count { it.isImported }
         if (bento) {
             if (imported > 0 && tab == IndexDownloadsRules.Tab.Done) {
@@ -199,7 +201,10 @@ fun DownloadsScreen(open: Opener) {
                     verticalArrangement = Arrangement.spacedBy(app.discair.ui.common.BentoRules.GRID_GAP.dp),
                 ) {
                     itemsIndexed(shown, key = { _, it -> it.key }) { _, job ->
-                        Column(Modifier.animateItem()) { JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) }) }
+                        Column(Modifier.animateItem()) {
+                            JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) })
+                            DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
+                        }
                     }
                 }
             }
@@ -209,7 +214,10 @@ fun DownloadsScreen(open: Opener) {
                     if (jobs.isEmpty()) "No acquisition records yet. Requests you make from a discovery page appear here." else "Nothing here.", Modifier.padding(16.dp),
                 ) else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = app.discair.ui.LocalBottomClearance.current)) {
                     itemsIndexed(shown, key = { _, it -> it.key }) { i, job ->
-                        Column(Modifier.animateItem()) { JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) }, number = IndexDownloadsRules.number(i)) }
+                        Column(Modifier.animateItem()) {
+                            JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) }, number = IndexDownloadsRules.number(i))
+                            DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
+                        }
                     }
                 }
             }
@@ -217,6 +225,7 @@ fun DownloadsScreen(open: Opener) {
                 items(jobs, key = { it.key }) { job ->
                     Column(Modifier.animateItem()) {
                         JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) })
+                        DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
                         if (!softBrut && !flow && !gallery) RowDivider()
                     }
                 }
@@ -237,6 +246,10 @@ fun DownloadsScreen(open: Opener) {
                 }
             },
         )
+    }
+
+    swapTarget?.let { (job, track) ->
+        SwapTrackSourceSheet(job = job, track = track, hub = hub, onDismiss = { swapTarget = null })
     }
 }
 
