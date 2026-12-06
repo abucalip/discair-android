@@ -185,3 +185,8 @@ Decided by the owner:
 Still open:
 1. **Login rate limit: resolved 2026-11-03.** `tailscale serve` does not hide the client address: a lockout of one tailnet device did not affect another (`MACOS_CLIENT_CONTRACT.md` 11.2). No backend change is needed.
 2. **Playback — decided by the owner on 2026-11-01:** the app streams directly from Navidrome with the credentials already on the device; the proxy routes in `docs/archive/completed/PLAYER_PROPOSAL.md` are not used. Contract: [`ANDROID_PLAYER_CONTRACT.md`](ANDROID_PLAYER_CONTRACT.md). It adds a media foreground service for playback only; acquisition still has no notifications or background work.
+
+
+## Library genres
+
+Use `GET /api/library/genres` for the full genre list. Each item has `name`, `tag`, `album_count`, and `song_count`. URL-encode `tag` for `GET /api/genres/{tag}`.
