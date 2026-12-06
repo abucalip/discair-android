@@ -106,7 +106,7 @@ internal fun IndexLibrary(
         state.tab == LibraryTab.Albums -> IndexLibraryTab.Albums
         else -> IndexLibraryTab.Playlists
     }
-    val genreList = rememberLoad("genres") { repo.genres().items }
+    val genreList = rememberLoad("genres") { repo.libraryGenres().items }
 
     // Each tab's total, once a first page has said it: the tab on screen from its own load, the other from one first page read here. Never a placeholder.
     val totals = remember { mutableStateMapOf<LibraryTab, Int>() }

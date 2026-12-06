@@ -19,6 +19,7 @@ import app.discair.ui.library.LibraryTab
 import app.discair.ui.library.LibraryViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -62,7 +63,7 @@ class LibraryViewModelTest {
         override fun feedback(action: app.discair.model.FeedbackAction, artist: String, album: String, metadata: kotlinx.serialization.json.JsonObject) = Unit
         override fun refreshList(list: String) = Unit
         override fun artistBio(artist: String): String? = null
-        override fun search(query: String, onEvent: (app.discair.model.SearchEvent) -> Unit) = Unit
+        override suspend fun search(query: String, onEvent: (app.discair.model.SearchEvent) -> Unit) = Unit
         override fun albumLinks(artist: String, album: String, mbid: String?) = app.discair.model.AlbumLinks()
         override fun albumImage(artist: String, album: String, rgid: String?): String? = null
         override fun artistImage(name: String): String? = null
@@ -94,6 +95,22 @@ class LibraryViewModelTest {
         assertNull(vm.state.value.nextCursor)
         vm.loadMore() // nothing further to fetch
         assertEquals(2, repo.calls.size)
+    }
+
+    @Test fun newQueryCancelsPendingPagination() {
+        val repo = FakeRepo()
+        val io = StandardTestDispatcher(dispatcher.scheduler)
+        val vm = LibraryViewModel(repo, io, searchDelayMs = 0)
+        dispatcher.scheduler.runCurrent()
+
+        vm.loadMore()
+        vm.search("new query")
+        dispatcher.scheduler.runCurrent()
+
+        assertEquals(listOf("", "new query"), repo.calls.map { it.query })
+        assertTrue(repo.calls.all { it.cursor == null })
+        assertEquals(listOf("A"), vm.state.value.artists.map { it.name })
+        assertEquals("next", vm.state.value.nextCursor)
     }
 
     @Test fun sortAndDirectionAreSentToTheServerNotAppliedLocally() {

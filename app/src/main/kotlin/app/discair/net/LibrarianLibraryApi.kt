@@ -57,13 +57,15 @@ interface LibrarianLibraryApi {
     suspend fun genres(): GenreTiles
 
     @Streaming
+    @retrofit2.SkipCallbackExecutor
+    @retrofit2.http.Headers("Accept: text/event-stream")
     @GET("api/search")
-    suspend fun search(
+    fun search(
         @Query("q") query: String,
         @Query("types") types: String? = null,
         @Query("scope") scope: String? = null,
         @Query("limit") limit: Int? = null,
-    ): ResponseBody
+    ): retrofit2.Call<ResponseBody>
 
     @GET("api/artists/{key}")
     suspend fun artist(

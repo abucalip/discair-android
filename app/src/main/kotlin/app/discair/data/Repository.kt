@@ -161,6 +161,7 @@ interface LibraryRepository : AcquisitionApi {
 
     fun picks(count: Int): Picks
     fun genres(): GenreTiles
+    fun libraryGenres(): GenreTiles = genres()
     fun shelf(shelf: Shelves, count: Int): Shelf
     fun artists(query: String, sort: ArtistSort, descending: Boolean?, cursor: String?): Page<LibraryArtist>
     fun albums(query: String, sort: AlbumSort, descending: Boolean?, cursor: String?): Page<LibraryAlbum>
@@ -379,8 +380,8 @@ interface LibraryRepository : AcquisitionApi {
 
     fun artistBio(artist: String): String?
 
-    /** Streams a search to [onEvent]; blocks until it ends. */
-    fun search(query: String, onEvent: (SearchEvent) -> Unit)
+    /** Streams a search to [onEvent] until it ends or the caller cancels. */
+    suspend fun search(query: String, onEvent: (SearchEvent) -> Unit)
 
     /** Cover for an album the library does not own; null when no source has one. */
     fun albumImage(artist: String, album: String, rgid: String? = null): String?
@@ -412,6 +413,7 @@ class LibrarianRepository(
 
     override fun picks(count: Int) = read<Picks>(listOf("api", "dashboard-picks"), mapOf("count" to "$count"))
     override fun genres() = read<GenreTiles>(listOf("api", "dashboard", "genres"))
+    override fun libraryGenres() = read<GenreTiles>(listOf("api", "library", "genres"))
     override fun shelf(shelf: Shelves, count: Int) =
         read<Shelf>(listOf("api", "dashboard", "albums", shelf.path), mapOf("count" to "$count"))
 
@@ -824,8 +826,8 @@ class LibrarianRepository(
         null
     }
 
-    override fun search(query: String, onEvent: (SearchEvent) -> Unit) =
-        client.stream(listOf("api", "search"), mapOf("q" to query, "scope" to "all", "limit" to "10")) { name, data ->
+    override suspend fun search(query: String, onEvent: (SearchEvent) -> Unit) =
+        client.search(query) { name, data ->
             parseSearchEvent(name, data)?.let(onEvent)
         }
 

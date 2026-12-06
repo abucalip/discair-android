@@ -86,7 +86,7 @@ Out of scope for v1:
 | Genre page | `GET /api/genres/{tag}` |
 | Bio, details, links, year | `GET /api/artist-bio`, `/api/album-details`, `/api/album-description`, `/api/album-links`, `/api/album-year` |
 | Images | `GET /api/artwork`, `GET /api/artist-image`, owned cover art under `owned_artwork` |
-| Library browse | `GET /api/library/artists`, `GET /api/library/albums` (used only if Navidrome direct cannot supply the same fields) |
+| Library browse | `GET /api/library/artists` and `GET /api/library/albums` with server cursors, plus `GET /api/library/genres` for the full genre list |
 | Health | `GET /api/health` |
 
 For the planned Librarian detail migration, request `enrich=false` for the first artist or album response. Queue owned tracks with `navidrome_id` as the stream and scrobble ID. Use `artwork_url` with the Librarian session and honor its private cache headers and `ETag`. The [server contract](https://github.com/abucalip/navi-librarian/blob/main/docs/contracts/SERVER_V2_CONTRACT.md#local-first-artist-and-album-detail) defines the track fields and the follow-up enrichment request.
@@ -193,4 +193,4 @@ Use `GET /api/library/genres` for the full genre list. Each item has `name`, `ta
 
 ## Library API migration A1
 
-The authenticated Retrofit API exposes library browsing, search, local-first detail, artwork, and general playlists. Enrichment uses a follow-up detail request with `enrich=true`. Room starts at version 1 with artist and album keys scoped to the Librarian origin and account. Screen adoption and cache population are later slices.
+The authenticated Retrofit API exposes library browsing, search, local-first detail, artwork, and general playlists. Enrichment uses a follow-up detail request with `enrich=true`. Room starts at version 1 with artist and album keys scoped to the Librarian origin and account. A2 uses Librarian for Library browsing and streams global Search through the authenticated API. Coil loads server-provided owned artwork URLs with the same Librarian cookie jar. Library browsing continues to use the existing offline response cache.
