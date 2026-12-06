@@ -194,10 +194,53 @@ object ArtistEditionHelpers {
         else -> raw.trim()
     }
 
-    fun formatContextCategory(category: String): String = when (category.lowercase()) {
+    private val contextCategoryOrder = listOf("archive", "encyclopedia", "database", "editorial")
+
+    data class ContextLinkTab(
+        val category: String,
+        val title: String,
+        val links: List<ArtistContextLink>,
+    )
+
+    fun normalizedContextCategory(category: String): String =
+        category.trim().lowercase().ifEmpty { "archive" }
+
+    fun groupedContextLinkTabs(links: List<ArtistContextLink>): List<ContextLinkTab> {
+        val valid = links.filter { it.title.isNotBlank() && it.url.isNotBlank() }
+        if (valid.isEmpty()) return emptyList()
+        val buckets = linkedMapOf<String, MutableList<ArtistContextLink>>()
+        for (link in valid) {
+            val key = normalizedContextCategory(link.category)
+            buckets.getOrPut(key) { mutableListOf() }.add(link)
+        }
+        val orderedKeys = buildList {
+            for (known in contextCategoryOrder) {
+                if (buckets.containsKey(known)) add(known)
+            }
+            addAll(buckets.keys.filter { it !in contextCategoryOrder }.sorted())
+        }
+        return orderedKeys.mapNotNull { key ->
+            val items = buckets[key].orEmpty()
+            if (items.isEmpty()) null else ContextLinkTab(key, formatContextTabTitle(key), items)
+        }
+    }
+
+    fun formatContextTabTitle(category: String): String = when (normalizedContextCategory(category)) {
+        "archive" -> "Archives & Broadcasts"
+        "encyclopedia" -> "Encyclopedias"
+        "database" -> "Databases"
+        "editorial" -> "Criticism & Press"
+        "label" -> "Reissue Labels"
+        else -> category.trim().replaceFirstChar { it.uppercase() }
+    }
+
+    fun formatContextCategory(category: String): String = when (normalizedContextCategory(category)) {
         "archive" -> "Archive"
+        "encyclopedia" -> "Encyclopedia"
+        "database" -> "Database"
+        "editorial" -> "Press"
         "label" -> "Reissue Label"
-        else -> category.replaceFirstChar { it.uppercase() }
+        else -> category.trim().replaceFirstChar { it.uppercase() }
     }
 
     fun isValidDiscogsId(raw: String): Boolean {
