@@ -91,6 +91,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonPrimitive
 import app.discair.model.ArtistPage
 import app.discair.model.GenrePage
+import app.discair.model.WorkPage
 import app.discair.model.GenreTiles
 import app.discair.model.ArtistPhotoOptions
 import app.discair.model.ImageLookup
@@ -170,6 +171,8 @@ interface LibraryRepository : AcquisitionApi {
     fun artistPage(key: String, id: String?, name: String?, mbid: String?): ArtistPage
     fun albumPage(key: String, id: String?, artist: String?, name: String?, year: Int?): AlbumPage
     fun genrePage(tag: String): GenrePage
+    fun workPage(mbid: String, limit: Int = 200): WorkPage =
+        throw UnsupportedOperationException("workPage not implemented")
 
     /**
      * The album page as it fills in: [onPage] gets the page after each section the server finishes, as
@@ -555,6 +558,9 @@ class LibrarianRepository(
     }
 
     override fun genrePage(tag: String) = read<GenrePage>(listOf("api", "genres", tag))
+
+    override fun workPage(mbid: String, limit: Int) =
+        read<WorkPage>(listOf("api", "knowledge", "work"), mapOf("mbid" to mbid, "limit" to limit.toString()))
 
     override fun albumLinks(artist: String, album: String, mbid: String?) =
         read<AlbumLinks>(listOf("api", "album-links"), mapOf("artist" to artist, "album" to album, "mbid" to mbid))
