@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.discair.model.ApiJson
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.ResponseBody
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -203,27 +207,54 @@ class LibrarianClient(
             relogin()
             open(request)
         }
-        response.use { r ->
-            val source = r.body?.source() ?: return
-            var name = "message"
-            val data = StringBuilder()
-            while (true) {
-                val line = source.readUtf8Line() ?: break
-                when {
-                    line.isEmpty() -> {
-                        if (data.isNotEmpty()) onEvent(name, data.toString())
-                        name = "message"
-                        data.setLength(0)
-                    }
-                    line.startsWith("event:") -> name = line.substring(6).trim()
-                    line.startsWith("data:") -> {
-                        if (data.isNotEmpty()) data.append('\n')
-                        data.append(line.substring(5).trimStart())
+        response.use { r -> r.body?.let { readEvents(it, onEvent) } }
+    }
+
+    /** Cancelling a query closes its HTTP call even while waiting for the next event. */
+    internal suspend fun search(query: String, onEvent: (String, String) -> Unit) =
+        suspendCancellableCoroutine<Unit> { continuation ->
+            val call = libraryApi.search(query, scope = "all", limit = 10)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : retrofit2.Callback<ResponseBody> {
+                override fun onResponse(call: retrofit2.Call<ResponseBody>, response: retrofit2.Response<ResponseBody>) {
+                    try {
+                        response.body()?.use { body ->
+                            readEvents(body) { name, data ->
+                                if (continuation.isActive) onEvent(name, data)
+                            }
+                        }
+                        continuation.resume(Unit)
+                    } catch (error: Exception) {
+                        continuation.resumeWithException(error)
                     }
                 }
-            }
-            if (data.isNotEmpty()) onEvent(name, data.toString())
+
+                override fun onFailure(call: retrofit2.Call<ResponseBody>, error: Throwable) {
+                    continuation.resumeWithException(error)
+                }
+            })
         }
+
+    private fun readEvents(body: ResponseBody, onEvent: (String, String) -> Unit) {
+        val source = body.source()
+        var name = "message"
+        val data = StringBuilder()
+        while (true) {
+            val line = source.readUtf8Line() ?: break
+            when {
+                line.isEmpty() -> {
+                    if (data.isNotEmpty()) onEvent(name, data.toString())
+                    name = "message"
+                    data.setLength(0)
+                }
+                line.startsWith("event:") -> name = line.substring(6).trim()
+                line.startsWith("data:") -> {
+                    if (data.isNotEmpty()) data.append('\n')
+                    data.append(line.substring(5).trimStart())
+                }
+            }
+        }
+        if (data.isNotEmpty()) onEvent(name, data.toString())
     }
 
     /**

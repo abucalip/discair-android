@@ -1,5 +1,10 @@
 package app.discair.net
 
+import app.discair.data.AlbumSort
+import app.discair.data.ArtistSort
+import app.discair.data.LibrarianRepository
+import app.discair.model.SearchEvent
+import app.discair.ui.search.toQueueItem
 import app.discair.model.CreateLibraryPlaylist
 import app.discair.model.UpdateLibraryPlaylist
 import kotlinx.coroutines.test.runTest
@@ -15,14 +20,66 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LibrarianApiTest {
-    private fun api(reply: (Request) -> Pair<Int, String>): LibrarianLibraryApi {
+    private fun client(reply: (Request) -> Pair<Int, String>): LibrarianClient {
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             val (code, body) = reply(request)
             Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
                 .code(code).message("fixture").body(body.toResponseBody()).build()
         }.build()
-        return LibrarianClient(http, "https://librarian.example", "owner", "fixture").libraryApi
+        return LibrarianClient(http, origin, "owner", "fixture")
+    }
+
+    private fun api(reply: (Request) -> Pair<Int, String>) = client(reply).libraryApi
+
+    @Test
+    fun `library and search screen repository preserve canonical keys and server artwork`() = runTest {
+        val repo = LibrarianRepository(client { request ->
+            when (request.url.encodedPath) {
+                "/api/library/artists" -> {
+                    assertEquals("A & B", request.url.queryParameter("q"))
+                    assertEquals("asc", request.url.queryParameter("order"))
+                    assertEquals("opaque+cursor", request.url.queryParameter("cursor"))
+                    200 to """{"items":[{"id":"alias","key":"canonical"}],"next_cursor":"next"}"""
+                }
+                "/api/library/albums" ->
+                    200 to """{"items":[{"key":"canonical/album","artwork_url":"/api/owned/artwork/cover"}]}"""
+                "/api/library/genres" ->
+                    200 to """{"items":[{"tag":"drum & bass","album_count":4,"song_count":21}]}"""
+                "/api/search" -> {
+                    assertEquals("text/event-stream", request.header("Accept"))
+                    assertEquals("A & B", request.url.queryParameter("q"))
+                    assertEquals("all", request.url.queryParameter("scope"))
+                    200 to """
+                        event: result
+                        data: {"type":"song","id":"track","owned":true,"album_id":"album",
+                        data: "artwork_url":"/api/owned/artwork/cover","track_number":2}
+
+                        event: done
+                        data: {"partial":true}
+
+                    """.trimIndent()
+                }
+                else -> error("Unexpected request ${request.url}")
+            }
+        }, origin)
+
+        val page = repo.artists("A & B", ArtistSort.Name, false, "opaque+cursor")
+        assertEquals("canonical", page.items.single().key)
+        assertEquals("next", page.nextCursor)
+        assertEquals("canonical/album", repo.albums("", AlbumSort.Name, null, null).items.single().key)
+        assertEquals("drum & bass", repo.libraryGenres().items.single().tag)
+
+        val events = mutableListOf<SearchEvent>()
+        repo.search("A & B", events::add)
+        val result = (events.first() as SearchEvent.Result).result
+        val song = checkNotNull(result.toQueueItem(repo::absolute))
+        assertEquals("track", song.songId)
+        assertEquals(2, song.track)
+        assertEquals("$origin/api/owned/artwork/cover", song.coverUrl)
+        assertEquals("", result.copy(artworkUrl = null).toQueueItem(repo::absolute)?.coverUrl)
+        assertNull(result.copy(owned = false).toQueueItem(repo::absolute))
+        assertEquals(SearchEvent.Done(partial = true), events.last())
     }
 
     @Test
@@ -88,7 +145,7 @@ class LibrarianApiTest {
         assertEquals("nd-track", api.artist("a/b").sections.ownedTracks.items.single().navidromeId)
         assertEquals("nd-track", api.album("a", "album", id = "nd-album", enrich = true)
             .sections.tracks.items.single().navidromeId)
-        assertTrue(api.search("artist", scope = "owned").use { it.string() }.startsWith("event: done"))
+        assertTrue(api.search("artist", scope = "owned").execute().body()?.use { it.string() }?.startsWith("event: done") == true)
         assertEquals(304, api.artwork("cover", etag = "\"cover\"").code())
     }
 
@@ -148,6 +205,7 @@ class LibrarianApiTest {
     }
 
     private companion object {
+        const val origin = "https://librarian.example"
         const val track = """{"id":"nd-track","navidrome_id":"nd-track","title":"Track",
             "duration":34,"bit_rate":320,"sampling_rate":44100,"bit_depth":null,"suffix":"mp3",
             "track_number":3,"disc_number":2,"artwork_url":"/api/owned/artwork/cover"}"""

@@ -72,6 +72,26 @@ internal data class SearchState(
     val error: String? = null,
 )
 
+internal fun SearchResult.toQueueItem(absolute: (String) -> String): app.discair.player.QueueItem? {
+    if (type != "song" || !owned || id.isBlank()) return null
+    return app.discair.player.QueueItem(
+        songId = id,
+        title = name,
+        artist = artist.orEmpty(),
+        album = album.orEmpty(),
+        albumId = albumId.orEmpty(),
+        coverId = albumId.orEmpty(),
+        coverUrl = artworkUrl?.takeIf { it.isNotBlank() }?.let(absolute).orEmpty(),
+        durationSec = duration ?: 0,
+        year = year,
+        bitRateKbps = bitRate,
+        suffix = suffix.orEmpty(),
+        bitDepth = bitDepth,
+        samplingRateHz = samplingRate,
+        track = trackNumber,
+    )
+}
+
 internal val typeOrder = listOf("artist" to "Artists", "album" to "Albums", "song" to "Songs", "genre" to "Genres")
 
 @Composable
@@ -82,7 +102,7 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     // A new query waits 400 ms for more typing, then replaces the running one (its stream is dropped).
-    LaunchedEffect(text) {
+    LaunchedEffect(repo, text) {
         val query = text.trim()
         if (query.isEmpty()) { state = SearchState(); return@LaunchedEffect }
         delay(400)
@@ -92,7 +112,7 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
             withContext(Dispatchers.IO) {
                 val context = currentCoroutineContext()
                 repo.search(query.take(200)) { event ->
-                    // Throwing here ends the read and closes the connection once the query has changed.
+                    // Ignore events from a query that has already been replaced.
                     context.ensureActive()
                     when (event) {
                         is SearchEvent.Result -> { collected += event.result; state = state.copy(results = collected.toList()) }
@@ -216,13 +236,8 @@ private fun ResultRow(r: SearchResult, open: Opener, modifier: Modifier = Modifi
     ).joinToString(" · ")
     val artist = r.artist
     val album = r.album
-    val repoForPlay = repo
     val playActions = app.discair.ui.player.LocalPlayActions.current
-    val ownedSong = if (r.type == "song" && r.owned && !r.albumId.isNullOrBlank()) app.discair.player.QueueItem(
-        songId = r.id, title = r.name, artist = r.artist.orEmpty(), album = r.album.orEmpty(), albumId = r.albumId,
-        coverId = r.albumId, coverUrl = repoForPlay.absolute("/api/owned/artwork/${r.albumId}"), durationSec = r.duration ?: 0,
-        year = r.year, bitRateKbps = r.bitRate, suffix = r.suffix.orEmpty(), bitDepth = r.bitDepth, samplingRateHz = r.samplingRate,
-    ) else null
+    val ownedSong = r.toQueueItem(repo::absolute)
     val go: (() -> Unit)? = when {
         ownedSong != null -> { { playActions.playSong(ownedSong) } }
         r.type == "artist" -> { { open.artist(r.name, r.key, ownedId, r.mbid) } }

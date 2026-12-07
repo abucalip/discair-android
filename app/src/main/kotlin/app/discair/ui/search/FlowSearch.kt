@@ -50,7 +50,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.discair.model.SearchResult
-import app.discair.player.QueueItem
 import app.discair.ui.Opener
 import app.discair.ui.common.Cover
 import app.discair.ui.common.FlowChevron
@@ -144,11 +143,7 @@ private fun FlowResultRow(r: SearchResult, open: Opener, modifier: Modifier = Mo
     val ownedId = r.id.takeIf { r.owned }
     val artist = r.artist
     val album = r.album
-    val ownedSong = if (r.type == "song" && r.owned && !r.albumId.isNullOrBlank()) QueueItem(
-        songId = r.id, title = r.name, artist = r.artist.orEmpty(), album = r.album.orEmpty(), albumId = r.albumId,
-        coverId = r.albumId, coverUrl = repo.absolute("/api/owned/artwork/${r.albumId}"), durationSec = r.duration ?: 0,
-        year = r.year, bitRateKbps = r.bitRate, suffix = r.suffix.orEmpty(), bitDepth = r.bitDepth, samplingRateHz = r.samplingRate,
-    ) else null
+    val ownedSong = r.toQueueItem(repo::absolute)
     val go: (() -> Unit)? = when {
         ownedSong != null -> { { play.playSong(ownedSong) } }
         r.type == "artist" -> { { open.artist(r.name, r.key, ownedId, r.mbid) } }

@@ -21,6 +21,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -229,7 +230,7 @@ class LibraryViewModel(
     fun loadMore() {
         val s = _state.value
         if (s.loading || s.nextCursor == null || s.tab == LibraryTab.Playlists) return
-        fetch(s, s.nextCursor, append = true)
+        job = viewModelScope.launch { fetch(s, s.nextCursor, append = true) }
     }
 
     private fun reload(debounce: Boolean = false) {
@@ -241,84 +242,82 @@ class LibraryViewModel(
         }
     }
 
-    private fun fetch(s: LibraryState, cursor: String?, append: Boolean) {
-        val request = viewModelScope.launch {
-            _state.update { it.copy(loading = true, failure = null) }
-            try {
-                withContext(io) {
-                    when (s.tab) {
-                        LibraryTab.Artists -> {
-                            val page = repo.artists(s.query, s.artistSort, s.descending, cursor)
-                            _state.update {
-                                it.copy(
-                                    artists = if (append) it.artists + page.items else page.items,
-                                    nextCursor = page.nextCursor, total = page.total,
-                                    indexState = page.indexState, loading = false,
-                                )
-                            }
-                        }
-                        LibraryTab.Albums -> {
-                            val page = repo.albums(s.query, s.albumSort, s.descending, cursor)
-                            _state.update {
-                                it.copy(
-                                    albums = if (append) it.albums + page.items else page.items,
-                                    nextCursor = page.nextCursor, total = page.total,
-                                    indexState = page.indexState, loading = false,
-                                )
-                            }
-                        }
-                        LibraryTab.Playlists -> {
-                            val combined = mutableListOf<LibraryPlaylistItem>()
-                            var firstFailure: Exception? = null
-                            var anySuccess = false
-
-                            if (songSource != null) {
-                                try {
-                                    songSource.playlists().forEach { p ->
-                                        combined += LibraryPlaylistItem(
-                                            id = "nd:${p.id}",
-                                            title = p.name,
-                                            source = if (p.isSmart) PlaylistSource.Smart else PlaylistSource.Navidrome,
-                                            trackCount = p.songCount,
-                                            durationSec = p.durationSec,
-                                            updatedAtEpochSec = parseIsoEpochSec(p.changed),
-                                            isPublic = p.isPublic,
-                                            coverArtId = p.coverArt,
-                                            navidromeId = p.id,
-                                        )
-                                    }
-                                    anySuccess = true
-                                } catch (e: CancellationException) { throw e }
-                                catch (e: Exception) { if (firstFailure == null) firstFailure = e }
-                            }
-
-                            try {
-                                repo.savedRadioMixes().items.forEach { combined += it.toLibraryPlaylistItem() }
-                                anySuccess = true
-                            } catch (e: CancellationException) { throw e }
-                            catch (e: Exception) { if (firstFailure == null) firstFailure = e }
-
-                            try {
-                                repo.playlistInbox().items.forEach { combined += it.toLibraryPlaylistItem() }
-                                anySuccess = true
-                            } catch (e: CancellationException) { throw e }
-                            catch (e: Exception) { if (firstFailure == null) firstFailure = e }
-
-                            if (!anySuccess && firstFailure != null) throw firstFailure
-
-                            _state.update {
-                                it.copy(allPlaylists = combined, loading = false, nextCursor = null).withFilteredPlaylists()
-                            }
-                        }
+    private suspend fun fetch(s: LibraryState, cursor: String?, append: Boolean) {
+        _state.update { it.copy(loading = true, failure = null) }
+        try {
+            when (s.tab) {
+                LibraryTab.Artists -> {
+                    val page = withContext(io) { repo.artists(s.query, s.artistSort, s.descending, cursor) }
+                    _state.update {
+                        it.copy(
+                            artists = if (append) it.artists + page.items else page.items,
+                            nextCursor = page.nextCursor, total = page.total,
+                            indexState = page.indexState, loading = false,
+                        )
                     }
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _state.update { it.copy(loading = false, failure = classifyException(e, networkAvailable = true)) }
+                LibraryTab.Albums -> {
+                    val page = withContext(io) { repo.albums(s.query, s.albumSort, s.descending, cursor) }
+                    _state.update {
+                        it.copy(
+                            albums = if (append) it.albums + page.items else page.items,
+                            nextCursor = page.nextCursor, total = page.total,
+                            indexState = page.indexState, loading = false,
+                        )
+                    }
+                }
+                LibraryTab.Playlists -> {
+                    val playlists = withContext(io) {
+                        val combined = mutableListOf<LibraryPlaylistItem>()
+                        var firstFailure: Exception? = null
+                        var anySuccess = false
+
+                        if (songSource != null) {
+                            try {
+                                songSource.playlists().forEach { p ->
+                                    combined += LibraryPlaylistItem(
+                                        id = "nd:${p.id}",
+                                        title = p.name,
+                                        source = if (p.isSmart) PlaylistSource.Smart else PlaylistSource.Navidrome,
+                                        trackCount = p.songCount,
+                                        durationSec = p.durationSec,
+                                        updatedAtEpochSec = parseIsoEpochSec(p.changed),
+                                        isPublic = p.isPublic,
+                                        coverArtId = p.coverArt,
+                                        navidromeId = p.id,
+                                    )
+                                }
+                                anySuccess = true
+                            } catch (e: CancellationException) { throw e }
+                            catch (e: Exception) { if (firstFailure == null) firstFailure = e }
+                        }
+
+                        try {
+                            repo.savedRadioMixes().items.forEach { combined += it.toLibraryPlaylistItem() }
+                            anySuccess = true
+                        } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) { if (firstFailure == null) firstFailure = e }
+
+                        try {
+                            repo.playlistInbox().items.forEach { combined += it.toLibraryPlaylistItem() }
+                            anySuccess = true
+                        } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) { if (firstFailure == null) firstFailure = e }
+
+                        if (!anySuccess && firstFailure != null) throw firstFailure
+                        combined
+                    }
+                    _state.update {
+                        it.copy(allPlaylists = playlists, loading = false, nextCursor = null).withFilteredPlaylists()
+                    }
+                }
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            kotlin.coroutines.coroutineContext.ensureActive()
+            _state.update { it.copy(loading = false, failure = classifyException(e, networkAvailable = true)) }
         }
-        if (!append) job = request
     }
 
     private fun LibraryState.withFilteredPlaylists(): LibraryState {

@@ -27,7 +27,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run focused Librarian API tests
-        run: ./gradlew testDebugUnitTest --tests 'app.discair.net.LibrarianApiTest' --tests 'app.discair.DtoFixtureTest' --stacktrace
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.net.LibrarianApiTest' --tests 'app.discair.DtoFixtureTest' --tests 'app.discair.LibraryViewModelTest' --stacktrace
 
       - name: Run focused artist identity tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --stacktrace
