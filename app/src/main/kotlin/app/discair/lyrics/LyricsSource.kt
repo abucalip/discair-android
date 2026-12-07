@@ -16,7 +16,7 @@ interface LyricsSource {
 }
 
 /**
- * `getLyricsBySongId` with the login saved on the device, signed like [app.discair.player.SubsonicSongSource]:
+ * `getLyricsBySongId` with the login saved on the device, signed with Subsonic token auth:
  * a fresh salt per request, no password in the address, https only, no redirects. Whether the server lists
  * `songLyrics` is asked once per instance (one session) and a "no" stops every later lyrics request.
  */

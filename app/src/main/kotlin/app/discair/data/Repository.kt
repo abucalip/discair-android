@@ -203,6 +203,7 @@ interface LibraryRepository : AcquisitionApi {
     fun exportRadioMix(id: String): app.discair.model.ExportRadioMixResult = throw UnsupportedOperationException()
     fun downloadRadioMixTrack(id: String, position: Int): app.discair.model.InboxDownload = throw UnsupportedOperationException()
     fun playlistInbox(): app.discair.model.PlaylistInbox = throw UnsupportedOperationException()
+    fun songSource(): app.discair.player.SongSource = throw UnsupportedOperationException()
     fun downloadInboxTrack(id: Long, position: Int): app.discair.model.InboxDownload = throw UnsupportedOperationException()
     fun inboxEdition(id: Long): app.discair.model.InboxEdition = throw UnsupportedOperationException()
 
@@ -603,6 +604,8 @@ class LibrarianRepository(
 
     override fun downloadRadioMixTrack(id: String, position: Int): app.discair.model.InboxDownload =
         ApiJson.decodeFromString(client.post(listOf("api", "radio-mixes", id, "tracks", position.toString(), "download")))
+
+    override fun songSource(): app.discair.player.SongSource = app.discair.player.LibrarianSongSource(client.libraryApi)
 
     override fun playlistInbox(): app.discair.model.PlaylistInbox {
         if (ReadMode.isCacheOnly) throw CacheMiss()

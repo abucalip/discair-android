@@ -18,11 +18,17 @@ class QualityLabelTest {
     @Test fun unknownGivesNothing() = assertNull(qualityLabel(item()))
 
     @Test fun songParsingReadsYearAndQuality() {
-        val body = """{"subsonic-response":{"status":"ok","album":{"id":"al","name":"B","artist":"A","year":1999,"song":[
-          {"id":"x1","title":"T","track":1,"bitRate":320,"suffix":"mp3"},
-          {"id":"x2","title":"U","track":2,"year":2001,"suffix":"flac","bitDepth":24,"samplingRate":96000,"bitRate":2000}]}}}"""
-        val (a, b) = SubsonicParse.albumSongs(body)
+        val (a, b) = albumTracksToSongRefs(
+            tracks = listOf(
+                app.discair.model.Track(navidromeId = "x1", title = "T", number = 1, bitRate = 320, suffix = "mp3"),
+                app.discair.model.Track(navidromeId = "x2", title = "U", number = 2, bitRate = 2000, suffix = "flac", bitDepth = 24, samplingRate = 96000),
+            ),
+            albumId = "al",
+            albumName = "B",
+            artistName = "A",
+            year = 1999,
+        )
         assertEquals(1999, a.year); assertEquals(320, a.bitRateKbps); assertEquals("mp3", a.suffix)
-        assertEquals(2001, b.year); assertEquals(24, b.bitDepth); assertEquals(96000, b.samplingRateHz)
+        assertEquals(1999, b.year); assertEquals(24, b.bitDepth); assertEquals(96000, b.samplingRateHz)
     }
 }
