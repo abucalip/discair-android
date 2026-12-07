@@ -161,17 +161,28 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
         }
         item { GalleryTabs(tabs, tab, { chosen = tabs[it] }, Modifier.galleryArrive(3).padding(top = if (d.owned) 24.dp else 20.dp)) }
         when (tabs[tab]) {
-            "Songs" -> {
+            "Tracks" -> {
                 for (i in d.tracks.indices) {
                     // The song list rises as one block, after the tabs.
                     if (startsDisc(d.tracks, i)) item(key = "disc-${d.tracks[i].disc}") { GalleryDiscHeading(d.tracks[i].disc ?: 1, Modifier.galleryArrive(4)) }
                     item { Column(Modifier.galleryArrive(4)) { SongRow(d, i, albumId) } }
                 }
             }
-            "Info" -> item { Column(Modifier.galleryArrive(4)) { InfoTab(d) } }
-            "Details" -> item { Column(Modifier.galleryArrive(4)) { DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity) } }
-            "Reviews" -> item { Column(Modifier.galleryArrive(4)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
+            "Details" -> item {
+                Column(Modifier.galleryArrive(4)) {
+                    val hasDesc = d.description?.paragraphs?.isNotEmpty() == true
+                    DetailsTab(
+                        navidromeId = d.albumId ?: d.info?.id ?: d.route.id,
+                        rgid = d.info?.releaseGroupMbid,
+                        editionIdentity = d.info?.editionIdentity,
+                        hasDescription = hasDesc,
+                        descriptionHeader = if (hasDesc) ({ InfoTab(d) }) else null,
+                    )
+                }
+            }
             "Booklet" -> d.booklet?.let { b -> item { Column(Modifier.galleryArrive(4)) { BookletTab(b) } } }
+            "Credits" -> item { Column(Modifier.galleryArrive(4)) { CreditsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid) } }
+            "Reviews" -> item { Column(Modifier.galleryArrive(4)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
         }
         if (d.similarAlbums.isNotEmpty()) {
             item { Column(Modifier.galleryArrive(5)) { GallerySectionHead("Similar albums") } }

@@ -33,8 +33,8 @@ private const val MAX_EDITIONS_SHOWN = 10
 
 /**
  * Enriched album Details tab reflecting the macOS album dossier:
- * edition identity, recording places, labels & catalogue numbers, release family editions,
- * and extended credits with track attribution and dates.
+ * album description at the top, followed by edition identity, recording places,
+ * labels & catalogue numbers, and release family editions.
  */
 @Composable
 internal fun DetailsTab(
@@ -42,19 +42,23 @@ internal fun DetailsTab(
     rgid: String?,
     editionIdentity: EditionIdentity? = null,
     modifier: Modifier = Modifier,
+    hasDescription: Boolean = false,
+    descriptionHeader: (@Composable () -> Unit)? = null,
 ) {
     val repo = LocalRepository.current
     val loaded = rememberLoad<AlbumDossier?>(navidromeId, rgid) { repo.albumDossier(navidromeId, rgid) }
+    val hasHeaderContent = hasDescription || editionIdentity != null
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        descriptionHeader?.invoke()
         if (editionIdentity != null) {
             AlbumEditionSection(editionIdentity)
         }
         when (val state = loaded.state) {
             Load.Loading -> {
-                if (editionIdentity == null) {
+                if (!hasHeaderContent) {
                     Text(
                         "Loading details…",
                         style = MaterialTheme.typography.bodyMedium,
@@ -63,7 +67,7 @@ internal fun DetailsTab(
                 }
             }
             is Load.Failed -> {
-                if (editionIdentity == null) {
+                if (!hasHeaderContent) {
                     Text(
                         "Details could not be loaded.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -76,13 +80,68 @@ internal fun DetailsTab(
             }
             is Load.Ready -> {
                 val dossier = state.value
-                if (dossier != null && !dossier.isEmpty) {
+                if (dossier != null && dossier.hasDetails) {
                     AlbumDossierSections(dossier)
-                } else if (editionIdentity == null) {
+                } else if (!hasHeaderContent) {
                     val emptyMessage = when (dossier?.coverage) {
                         "pending" -> "Knowledge base details are not loaded yet."
                         "no_relationships_in_slice" -> "No details in the current knowledge slice for this album."
                         else -> "No details found for this album."
+                    }
+                    Text(
+                        emptyMessage,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Album Credits tab reflecting the macOS album dossier:
+ * extended credits (sidemen/instruments, producers, engineers) with track attribution and dates.
+ */
+@Composable
+internal fun CreditsTab(
+    navidromeId: String?,
+    rgid: String?,
+    modifier: Modifier = Modifier,
+) {
+    val repo = LocalRepository.current
+    val loaded = rememberLoad<AlbumDossier?>(navidromeId, rgid) { repo.albumDossier(navidromeId, rgid) }
+    Column(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        when (val state = loaded.state) {
+            Load.Loading -> {
+                Text(
+                    "Loading credits…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            is Load.Failed -> {
+                Text(
+                    "Credits could not be loaded.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = loaded.reload, Modifier.heightIn(min = Target)) {
+                    Text("Try again")
+                }
+            }
+            is Load.Ready -> {
+                val dossier = state.value
+                if (dossier != null && dossier.groups.isNotEmpty()) {
+                    AlbumCreditsSection(dossier)
+                } else {
+                    val emptyMessage = when (dossier?.coverage) {
+                        "pending" -> "Knowledge base credits are not loaded yet."
+                        "no_relationships_in_slice" -> "No credits in the current knowledge slice for this album."
+                        else -> "No credits found for this album."
                     }
                     Text(
                         emptyMessage,
@@ -152,7 +211,7 @@ internal fun AlbumDossierSections(
                                 ) {
                                     Text(
                                         "Owned",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -168,22 +227,32 @@ internal fun AlbumDossierSections(
                 }
             }
         }
-        if (dossier.groups.isNotEmpty()) {
-            DossierSection("Credits") {
-                dossier.groups.forEach { group ->
-                    DossierRow(
-                        label = group.role,
-                        value = group.people.joinToString(", ") { AlbumDossierFormat.personDisplay(it) },
-                    )
-                }
-                if (dossier.truncated) {
-                    Text(
-                        "The list is cut short; the knowledge base holds more.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
+    }
+}
+
+@Composable
+internal fun AlbumCreditsSection(
+    dossier: AlbumDossier,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        DossierSection("Credits") {
+            dossier.groups.forEach { group ->
+                DossierRow(
+                    label = group.role,
+                    value = group.people.joinToString(", ") { AlbumDossierFormat.personDisplay(it) },
+                )
+            }
+            if (dossier.truncated) {
+                Text(
+                    "The list is cut short; the knowledge base holds more.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
         }
     }

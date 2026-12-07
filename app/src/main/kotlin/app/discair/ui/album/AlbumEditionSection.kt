@@ -56,7 +56,7 @@ internal fun AlbumEditionSection(
             ) {
                 Text(
                     if (edition.isConfirmed) "Verified edition" else "Unconfirmed edition",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = badgeColor,
                 )
             }

@@ -219,10 +219,19 @@ private fun ArtistContent(
                     ),
                 )
                 OverlayBack(open.back, Modifier.align(Alignment.TopStart).padding(16.dp), onPhoto = true)
-                ArtistPhotoButton(
-                    onClick = { showPhotoPicker = true },
-                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-                )
+                Row(
+                    Modifier.align(Alignment.TopEnd).padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ArtistPhotoButton(onClick = { showPhotoPicker = true })
+                    if (info?.owned == true) {
+                        app.discair.ui.player.RowMoreMenu(
+                            "More for $name",
+                            listOf("Identity & Sources" to { showIdentitySheet = true }),
+                        )
+                    }
+                }
                 Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
                     Text(
                         name, style = MaterialTheme.typography.headlineLarge,
@@ -259,12 +268,6 @@ private fun ArtistContent(
         }
         if (info?.creditedSpellings?.isNotEmpty() == true) item {
             ArtistAlternateSpellingsRow(name, info, Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-        }
-        if (info?.owned == true) item {
-            OutlinedButton(
-                onClick = { showIdentitySheet = true },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = Target),
-            ) { Text("Identity & Sources") }
         }
         val allSongs = sections.topSongs.items
         val songs = if (showAllSongs) allSongs else allSongs.take(SONGS_SHOWN)

@@ -98,6 +98,7 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
             add("Add to queue" to { play.queueArtist(artistId, next = false) })
         }
         if (d.canPaths) add("Paths" to d.onPaths)
+        if (d.inLibrary) add("Identity & Sources" to d.onIdentity)
     }
     val owned = d.owned
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 32.dp + app.discair.ui.LocalBottomClearance.current)) {
@@ -150,14 +151,6 @@ internal fun CoverStackArtistContent(d: CoverStackArtistData, open: Opener, list
         }
         if (info?.creditedSpellings?.isNotEmpty() == true) {
             item { ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
-        }
-        if (info?.owned == true) {
-            item {
-                OutlinedButton(
-                    onClick = d.onIdentity,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = Target),
-                ) { Text("Identity & Sources") }
-            }
         }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {

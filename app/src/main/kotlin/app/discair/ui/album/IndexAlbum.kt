@@ -159,16 +159,27 @@ internal fun IndexAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
         }
         item { IndexTabs(tabs, tab, { chosen = tabs[it] }, Modifier.indexArrive(3).padding(top = 14.dp)) }
         when (tabs[tab]) {
-            "Songs" -> {
+            "Tracks" -> {
                 for (i in d.tracks.indices) {
                     if (startsDisc(d.tracks, i)) item(key = "disc-${d.tracks[i].disc}") { IndexDiscHeading(d.tracks[i].disc ?: 1, Modifier.indexArrive(4 + i, tab)) }
                     item { Column(Modifier.indexArrive(4 + i, tab)) { SongRow(d, i, albumId) } }
                 }
             }
-            "Info" -> item { Column(Modifier.indexArrive(4, tab)) { InfoTab(d) } }
-            "Details" -> item { Column(Modifier.indexArrive(4, tab)) { DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity) } }
-            "Reviews" -> item { Column(Modifier.indexArrive(4, tab)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
+            "Details" -> item {
+                Column(Modifier.indexArrive(4, tab)) {
+                    val hasDesc = d.description?.paragraphs?.isNotEmpty() == true
+                    DetailsTab(
+                        navidromeId = d.albumId ?: d.info?.id ?: d.route.id,
+                        rgid = d.info?.releaseGroupMbid,
+                        editionIdentity = d.info?.editionIdentity,
+                        hasDescription = hasDesc,
+                        descriptionHeader = if (hasDesc) ({ InfoTab(d) }) else null,
+                    )
+                }
+            }
             "Booklet" -> d.booklet?.let { b -> item { Column(Modifier.indexArrive(4, tab)) { BookletTab(b) } } }
+            "Credits" -> item { Column(Modifier.indexArrive(4, tab)) { CreditsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid) } }
+            "Reviews" -> item { Column(Modifier.indexArrive(4, tab)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
         }
         if (d.similarAlbums.isNotEmpty()) {
             val more = d.similarAlbums.size > IndexPagesRules.COLUMNS && !allSimilar

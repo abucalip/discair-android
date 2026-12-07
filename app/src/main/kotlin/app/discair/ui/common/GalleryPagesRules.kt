@@ -69,15 +69,15 @@ object GalleryPagesRules {
     fun missingSub(year: Int?, popularity: Long): String =
         listOfNotNull(year?.toString(), if (popularity > 0) abbreviate(popularity) + " listens" else null).joinToString(" · ")
 
-    /** The album page's tabs, in order: Songs (when the page lists songs), Info, Details, Reviews and Booklet (only with booklet pages). */
+    /** The album page's tabs, in order: Tracks (when the page lists tracks), Details, Booklet (only with booklet pages), Credits, and Reviews. */
     fun albumTabs(hasSongs: Boolean, hasBooklet: Boolean): List<String> =
-        listOfNotNull(if (hasSongs) "Songs" else null, "Info", "Details", "Reviews", if (hasBooklet) "Booklet" else null)
+        listOfNotNull(if (hasSongs) "Tracks" else null, "Details", if (hasBooklet) "Booklet" else null, "Credits", "Reviews")
 
-    /** The tab shown before the reader picks one: Songs when listed; else Reviews once an album with no description has finished loading; else Info. */
+    /** The tab shown before the reader picks one: Tracks when listed; else Reviews once an album with no description has finished loading; else Details. */
     fun defaultTab(tabs: List<String>, finished: Boolean, noDescription: Boolean): Int = when {
-        "Songs" in tabs -> tabs.indexOf("Songs")
+        "Tracks" in tabs -> tabs.indexOf("Tracks")
         finished && noDescription -> tabs.indexOf("Reviews")
-        else -> tabs.indexOf("Info")
+        else -> tabs.indexOf("Details")
     }
 
     /** What the note under the actions says: nothing when every song is in the library, else which are missing. */

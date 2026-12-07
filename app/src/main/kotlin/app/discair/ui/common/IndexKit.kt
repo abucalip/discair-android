@@ -416,6 +416,7 @@ private data class WordSpan(val x: Int, val width: Int)
 private fun IndexWords(
     labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier, gap: Dp, cellPadding: Dp, visibleHeight: Dp, semiboldWhenSelected: Boolean,
     scroll: androidx.compose.foundation.ScrollState? = null,
+    fontSize: androidx.compose.ui.unit.TextUnit? = null,
 ) {
     val p = LocalPalette.current
     val reduced = rememberReducedMotion()
@@ -445,7 +446,10 @@ private fun IndexWords(
                     Box(Modifier.height(visibleHeight), contentAlignment = Alignment.Center) {
                         Text(
                             label.uppercase(), maxLines = 1, color = if (on) p.text else p.textMuted,
-                            style = IndexType.label().let { if (on && semiboldWhenSelected) it.copy(fontWeight = FontWeight.SemiBold) else it },
+                            style = IndexType.label().let {
+                                val sized = if (fontSize != null) it.copy(fontSize = fontSize) else it
+                                if (on && semiboldWhenSelected) sized.copy(fontWeight = FontWeight.SemiBold) else sized
+                            },
                         )
                     }
                 }
@@ -470,10 +474,20 @@ fun IndexSourceSwitch(labels: List<String>, selectedIndex: Int, onSelect: (Int) 
 @Composable
 fun IndexTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
+    val compactGap = when {
+        labels.size >= 5 -> 10.dp
+        labels.size == 4 -> 12.dp
+        else -> 16.dp
+    }
+    val compactFont = when {
+        labels.size >= 5 -> 9.5.sp
+        labels.size == 4 -> 10.sp
+        else -> null
+    }
     Column(modifier.fillMaxWidth()) {
         val scroll = rememberScrollState()
         Box(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(horizontal = IndexRules.GUTTER.dp)) {
-            IndexWords(labels, selectedIndex, onSelect, Modifier, gap = 16.dp, cellPadding = 0.dp, visibleHeight = IndexRules.TABS_HEIGHT.dp, semiboldWhenSelected = true, scroll = scroll)
+            IndexWords(labels, selectedIndex, onSelect, Modifier, gap = compactGap, cellPadding = 0.dp, visibleHeight = IndexRules.TABS_HEIGHT.dp, semiboldWhenSelected = true, scroll = scroll, fontSize = compactFont)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(p.edge))
     }

@@ -805,13 +805,14 @@ fun BentoTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val compact = labels.size >= 4
     Row(
         modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         labels.forEachIndexed { i, label ->
-            BentoChip(label, selected = i == selectedIndex, onClick = { onSelect(i) })
+            BentoChip(label, selected = i == selectedIndex, onClick = { onSelect(i) }, small = compact)
         }
     }
 }

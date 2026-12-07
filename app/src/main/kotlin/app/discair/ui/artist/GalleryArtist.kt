@@ -75,6 +75,7 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
             add("Play next" to { play.queueArtist(artistId, next = true) })
             add("Add to queue" to { play.queueArtist(artistId, next = false) })
         }
+        if (d.inLibrary) add("Identity & Sources" to d.onIdentity)
     }
     val gutter = GalleryRules.GUTTER.dp
     var showAllAlbums by remember(d.route) { mutableStateOf(false) }
@@ -114,7 +115,6 @@ internal fun GalleryArtistContent(d: CoverStackArtistData, open: Opener, list: L
                     GalleryButton("Shuffle", { play.playArtist(artistId, shuffle = true) }, kind = GalleryButtonKind.Text, icon = GalleryIcons.Shuffle)
                 }
                 if (d.canPaths) GalleryButton("Paths", d.onPaths, kind = GalleryButtonKind.Text, icon = GalleryIcons.Paths)
-                if (d.inLibrary) GalleryButton("Identity & Sources", d.onIdentity, kind = GalleryButtonKind.Text)
             }
         }
         val info = d.sections.artist.artist

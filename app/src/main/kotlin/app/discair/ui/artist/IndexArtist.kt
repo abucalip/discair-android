@@ -79,6 +79,7 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
             add("Play next" to { play.queueArtist(artistId, next = true) })
             add("Add to queue" to { play.queueArtist(artistId, next = false) })
         }
+        if (d.inLibrary) add("Identity & Sources" to d.onIdentity)
     }
     val genres = d.sections.tags.items.map { it.name }.ifEmpty { listOfNotNull(info?.genre) }.filter { it.isNotBlank() }.take(3)
     var allAlbums by remember(d.route) { mutableStateOf(false) }
@@ -108,7 +109,7 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                 }
             }
         }
-        if (artistId != null || d.canPaths || d.inLibrary) item {
+        if (artistId != null || d.canPaths) item {
             FlowRow(
                 Modifier.fillMaxWidth().indexArrive(1).padding(start = Gutter, end = Gutter, top = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
@@ -118,7 +119,6 @@ internal fun IndexArtistContent(d: CoverStackArtistData, open: Opener, list: Laz
                     Icon(IndexIcons.Shuffle, null, Modifier.size(IndexRules.ICON_INLINE.dp))
                 }
                 if (d.canPaths) IndexButton("Paths", d.onPaths, kind = IndexButtonKind.Ghost, icon = IndexIcons.Paths)
-                if (d.inLibrary) IndexButton("Identity & Sources", d.onIdentity, kind = IndexButtonKind.Ghost)
             }
         }
         val info = d.sections.artist.artist
