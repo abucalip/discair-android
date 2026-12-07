@@ -32,5 +32,8 @@ jobs:
       - name: Run focused artist identity tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --stacktrace
 
+      - name: Run focused album details tests
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --stacktrace
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace

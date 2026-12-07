@@ -4,7 +4,9 @@ import app.discair.net.ConnectionException
 import java.io.IOException
 import javax.net.ssl.SSLException
 import app.discair.model.AcquisitionJob
+import app.discair.model.AlbumDossier
 import app.discair.model.AlbumLinks
+import app.discair.model.parseAlbumDossier
 import app.discair.model.AlbumReviews
 import app.discair.model.ArtistDiscogsAnchorResponse
 import app.discair.model.ArtistIdentityDecisionResponse
@@ -268,6 +270,9 @@ interface LibraryRepository : AcquisitionApi {
 
     /** One album path from an owned album (`GET /api/knowledge/paths?type=release`, by the Navidrome album id). Never from the saved copies. */
     fun albumPaths(kind: AlbumPathKind, albumId: String): PathsResponse = throw UnsupportedOperationException()
+
+    /** Full album dossier (`GET /api/knowledge/album`), querying by [navidromeId] first and falling back to [rgid] (`type=release_group`). */
+    fun albumDossier(navidromeId: String?, rgid: String?): AlbumDossier? = null
 
     /** Albums that sound like an owned album (`GET /api/sonic/album-neighbours`). Never from the saved copies. */
     fun sonicAlbumNeighbours(albumId: String): SonicAlbumNeighbours = throw UnsupportedOperationException()
@@ -722,6 +727,29 @@ class LibrarianRepository(
     override fun albumPaths(kind: AlbumPathKind, albumId: String): PathsResponse {
         if (ReadMode.isCacheOnly) throw CacheMiss()
         return parsePaths(client.get(listOf("api", "knowledge", "paths"), mapOf("kind" to kind.wire, "navidrome_id" to albumId, "type" to "release")))
+    }
+
+    override fun albumDossier(navidromeId: String?, rgid: String?): AlbumDossier? {
+        if (ReadMode.isCacheOnly) return null
+        val navId = navidromeId?.trim()?.takeIf { it.isNotEmpty() }
+        val groupId = rgid?.trim()?.takeIf { it.isNotEmpty() }
+        if (navId == null && groupId == null) return null
+        if (navId != null) {
+            val byNav = try {
+                parseAlbumDossier(client.get(listOf("api", "knowledge", "album"), mapOf("navidrome_id" to navId)))
+            } catch (_: ConnectionException) {
+                null
+            }
+            if (byNav != null) return byNav
+        }
+        if (groupId != null) {
+            return try {
+                parseAlbumDossier(client.get(listOf("api", "knowledge", "album"), mapOf("mbid" to groupId, "type" to "release_group")))
+            } catch (_: ConnectionException) {
+                null
+            }
+        }
+        return null
     }
 
     override fun sonicAlbumNeighbours(albumId: String): SonicAlbumNeighbours {

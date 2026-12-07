@@ -169,6 +169,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
                 }
             }
             "Info" -> item { Column(Modifier.galleryArrive(4)) { InfoTab(d) } }
+            "Details" -> item { Column(Modifier.galleryArrive(4)) { DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity) } }
             "Reviews" -> item { Column(Modifier.galleryArrive(4)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
             "Booklet" -> d.booklet?.let { b -> item { Column(Modifier.galleryArrive(4)) { BookletTab(b) } } }
         }

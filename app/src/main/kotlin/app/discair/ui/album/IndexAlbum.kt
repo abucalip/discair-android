@@ -166,6 +166,7 @@ internal fun IndexAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                 }
             }
             "Info" -> item { Column(Modifier.indexArrive(4, tab)) { InfoTab(d) } }
+            "Details" -> item { Column(Modifier.indexArrive(4, tab)) { DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity) } }
             "Reviews" -> item { Column(Modifier.indexArrive(4, tab)) { ReviewsTab(d.artist, d.title, d.info?.releaseGroupMbid) } }
             "Booklet" -> d.booklet?.let { b -> item { Column(Modifier.indexArrive(4, tab)) { BookletTab(b) } } }
         }

@@ -304,7 +304,14 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                 )
             }
         }
-        item { InfoReviewsTabs(artist, title, s.description.description, finished = page.done != Done(), booklet = booklet, mbid = info?.releaseGroupMbid, editionIdentity = info?.editionIdentity) }
+        item {
+            InfoReviewsTabs(
+                artist, title, s.description.description,
+                finished = page.done != Done(), booklet = booklet,
+                mbid = info?.releaseGroupMbid, editionIdentity = info?.editionIdentity,
+                navidromeId = albumId ?: info?.id ?: route.id,
+            )
+        }
         if (tracks.isNotEmpty()) {
             item { RowDivider(Modifier.padding(horizontal = 16.dp).padding(top = 16.dp)) }
             for (i in tracks.indices) {
@@ -526,11 +533,17 @@ internal fun InfoReviewsTabs(
     booklet: app.discair.model.BookletView?,
     mbid: String? = null,
     editionIdentity: app.discair.model.EditionIdentity? = null,
+    navidromeId: String? = null,
 ) {
     val paragraphs = description?.paragraphs.orEmpty()
     var chosen by remember(artist, album) { mutableStateOf<Int?>(null) }
-    val labels = if (booklet != null) listOf("Info", "Reviews", "Booklet") else listOf("Info", "Reviews")
-    val tab = (chosen ?: if (finished && paragraphs.isEmpty() && editionIdentity == null) 1 else 0).coerceAtMost(labels.size - 1)
+    val labels = buildList {
+        add("Info")
+        add("Details")
+        add("Reviews")
+        if (booklet != null) add("Booklet")
+    }
+    val tab = (chosen ?: if (finished && paragraphs.isEmpty() && editionIdentity == null) labels.indexOf("Reviews") else 0).coerceAtMost(labels.size - 1)
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
         if (app.discair.ui.common.isCoverStack()) CoverStackTabs(labels, tab, { chosen = it }, Modifier.padding(horizontal = 16.dp)) else if (app.discair.ui.common.isFlow()) app.discair.ui.common.FlowTabs(labels, tab, { chosen = it }, Modifier.padding(horizontal = 16.dp)) else TabRow(
             selectedTabIndex = tab, containerColor = Color.Transparent, contentColor = Ink.AccentText,
@@ -544,10 +557,11 @@ internal fun InfoReviewsTabs(
                 )
             }
         }
-        when {
-            tab == 0 -> InfoTab(description, paragraphs, finished, editionIdentity)
-            tab == 1 -> ReviewsTab(artist, album, mbid)
-            booklet != null -> BookletTab(booklet)
+        when (labels[tab]) {
+            "Info" -> InfoTab(description, paragraphs, finished, editionIdentity)
+            "Details" -> DetailsTab(navidromeId, mbid, editionIdentity)
+            "Reviews" -> ReviewsTab(artist, album, mbid)
+            "Booklet" -> booklet?.let { BookletTab(it) }
         }
     }
 }

@@ -402,6 +402,16 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                     BentoAlbumInfoTile(d, Modifier.padding(horizontal = Side).bentoTileEnter(3, pageKey))
                 }
             }
+            "Details" -> {
+                item(key = "details") {
+                    BentoTile(
+                        Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
+                        tone = BentoTone.Surface,
+                    ) {
+                        DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity)
+                    }
+                }
+            }
             "Reviews" -> {
                 item(key = "reviews") {
                     BentoAlbumReviewsTile(

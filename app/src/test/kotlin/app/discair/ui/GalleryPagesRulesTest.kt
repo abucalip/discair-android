@@ -52,14 +52,14 @@ class GalleryPagesRulesTest {
     }
 
     @Test fun theTabsFollowTheContent() {
-        assertEquals(listOf("Songs", "Info", "Reviews", "Booklet"), R.albumTabs(true, true))
-        assertEquals(listOf("Info", "Reviews"), R.albumTabs(false, false))
-        assertEquals(listOf("Songs", "Info", "Reviews"), R.albumTabs(true, false))
+        assertEquals(listOf("Songs", "Info", "Details", "Reviews", "Booklet"), R.albumTabs(true, true))
+        assertEquals(listOf("Info", "Details", "Reviews"), R.albumTabs(false, false))
+        assertEquals(listOf("Songs", "Info", "Details", "Reviews"), R.albumTabs(true, false))
     }
 
     @Test fun theFirstTabIsSongsThenReviewsWhenThereIsNothingToRead() {
         assertEquals(0, R.defaultTab(R.albumTabs(true, false), finished = true, noDescription = true))
-        assertEquals(1, R.defaultTab(R.albumTabs(false, false), finished = true, noDescription = true))
+        assertEquals(2, R.defaultTab(R.albumTabs(false, false), finished = true, noDescription = true))
         assertEquals(0, R.defaultTab(R.albumTabs(false, false), finished = false, noDescription = true))
         assertEquals(0, R.defaultTab(R.albumTabs(false, false), finished = true, noDescription = false))
     }

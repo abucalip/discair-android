@@ -36,6 +36,7 @@ Paths are relative to the repository root.
 | Discover Fresh Releases | `model/FreshReleases.kt`, `ui/discover/FreshReleasesPage.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `FreshReleasesTest` |
 | Discover Cover Color | `model/CoverColor.kt`, `ui/discover/CoverColorPage.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `CoverColorTest` |
 | Multilingual artist & edition identity | `model/ArtistEditionIdentity.kt`, `ui/artist/ArtistIdentitySections.kt`, `ui/album/AlbumEditionSection.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `ArtistEditionIdentityTest` |
+| Album dossier Details tab | `model/AlbumDossier.kt`, `ui/album/AlbumDetailsTab.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `AlbumDossierTest` |
 | Player UI, settings, shared components, and theme | `app/src/main/kotlin/app/discair/ui/player/`, `ui/settings/`, `ui/common/`, `ui/theme/` |
 | Bento theme (`Layout.Bento`) | `ui/theme/BentoMotion.kt`, `ui/common/BentoKit.kt`, `BentoIcons.kt`, `BentoShell.kt`, `ui/home/BentoHome.kt`, `BentoHomeRules.kt`, `ui/album/BentoAlbum.kt`, `ui/artist/BentoArtist.kt`, `ui/BentoGenre.kt`, `ui/discover/BentoDiscover.kt`, `ui/library/BentoLibrary.kt`, `ui/search/BentoSearch.kt`, `ui/player/BentoNowPlaying.kt`, `BentoEqCrossfade.kt`, `ui/radio/BentoRadio.kt`, `ui/downloads/BentoDownloads.kt`, `ui/stats/BentoStats.kt`, `ui/settings/BentoSettings.kt` |
 
