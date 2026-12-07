@@ -1,5 +1,7 @@
 package app.discair.player
 
+import app.discair.model.LibrarySong
+import app.discair.model.Track
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -11,6 +13,55 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private fun norm(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+
+/** Maps playback-ready Librarian album tracks (carrying `navidrome_id`) to [SongRef] in play order. */
+fun albumTracksToSongRefs(
+    tracks: List<Track>,
+    albumId: String,
+    albumName: String,
+    artistName: String,
+    year: Int? = null,
+): List<SongRef> = tracks.mapNotNull { t ->
+    val id = t.navidromeId?.takeIf(::isValidSongId) ?: return@mapNotNull null
+    SongRef(
+        id = id,
+        title = t.title,
+        artist = artistName,
+        album = albumName,
+        albumId = albumId,
+        track = t.number,
+        disc = t.disc,
+        durationSec = t.duration ?: t.durationSeconds ?: 0,
+        year = year?.takeIf { it > 0 },
+        bitRateKbps = t.bitRate?.takeIf { it > 0 },
+        suffix = t.suffix.orEmpty(),
+        bitDepth = t.bitDepth?.takeIf { it > 0 },
+        samplingRateHz = t.samplingRate?.takeIf { it > 0 },
+    )
+}.sortedWith(compareBy({ it.disc ?: 1 }, { it.track ?: Int.MAX_VALUE }, { it.title.lowercase() }))
+
+/** Maps playback-ready Librarian artist `owned_tracks` (carrying `navidrome_id`) to [SongRef]. */
+fun librarySongsToSongRefs(
+    songs: List<LibrarySong>,
+    fallbackArtist: String = "",
+): List<SongRef> = songs.mapNotNull { s ->
+    val id = s.navidromeId.takeIf(::isValidSongId) ?: return@mapNotNull null
+    SongRef(
+        id = id,
+        title = s.title,
+        artist = s.artist?.ifBlank { null } ?: fallbackArtist,
+        album = s.album.orEmpty(),
+        albumId = s.albumId.orEmpty(),
+        track = s.trackNumber,
+        disc = s.discNumber,
+        durationSec = s.duration ?: 0,
+        year = s.year?.takeIf { it > 0 },
+        bitRateKbps = s.bitRate?.takeIf { it > 0 },
+        suffix = s.suffix.orEmpty(),
+        bitDepth = s.bitDepth?.takeIf { it > 0 },
+        samplingRateHz = s.samplingRate?.takeIf { it > 0 },
+    )
+}
 
 /**
  * Finds a page track among the album's songs: the same title first, then the same track number.
@@ -49,6 +100,27 @@ class PlayActions(
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
     private var job: Job? = null
+    private val albumSongsCache = java.util.concurrent.ConcurrentHashMap<String, List<SongRef>>()
+    private val artistSongsCache = java.util.concurrent.ConcurrentHashMap<String, List<SongRef>>()
+
+    /** Registers playback-ready Librarian tracks for an album so playback skips Subsonic `getAlbum`. */
+    fun cacheAlbumSongs(albumId: String, songs: List<SongRef>) {
+        if (albumId.isNotBlank() && songs.isNotEmpty()) albumSongsCache[albumId] = songs
+    }
+
+    /** Registers playback-ready Librarian tracks for an artist (and its albums) so playback skips Subsonic `getArtist`/`getAlbum`. */
+    fun cacheArtistSongs(artistId: String, songs: List<SongRef>) {
+        if (artistId.isNotBlank() && songs.isNotEmpty()) {
+            artistSongsCache[artistId] = songs
+            songs.groupBy { it.albumId }.forEach { (aid, albumTracks) ->
+                if (aid.isNotBlank() && albumTracks.isNotEmpty()) {
+                    albumSongsCache[aid] = albumTracks.sortedWith(
+                        compareBy({ it.disc ?: 1 }, { it.track ?: Int.MAX_VALUE }, { it.title.lowercase() })
+                    )
+                }
+            }
+        }
+    }
 
     private fun item(s: SongRef) = QueueItem(
         songId = s.id, title = s.title, artist = s.artist, album = s.album, albumId = s.albumId,
@@ -70,8 +142,15 @@ class PlayActions(
         withContext(io) { source.albumSongs(albumId) }.map(::item)
 
     /** Play album, or play from a track (by title or number) with the rest of the album after it. */
-    fun playAlbum(albumId: String, startTitle: String? = null, startNumber: Int? = null, shuffle: Boolean = false, startDisc: Int? = null) = launch {
-        val songs = withContext(io) { source.albumSongs(albumId) }
+    fun playAlbum(
+        albumId: String,
+        startTitle: String? = null,
+        startNumber: Int? = null,
+        shuffle: Boolean = false,
+        startDisc: Int? = null,
+        preloaded: List<SongRef> = emptyList(),
+    ) = launch {
+        val songs = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }.ifEmpty { withContext(io) { source.albumSongs(albumId) } }
         if (songs.isEmpty()) { _messages.tryEmit("No songs found for that album in your library."); return@launch }
         var start = 0
         if (startTitle != null) {
@@ -83,8 +162,9 @@ class PlayActions(
         controller.setShuffle(shuffle)
     }
 
-    fun queueAlbum(albumId: String, next: Boolean) = launch {
-        val items = album(albumId)
+    fun queueAlbum(albumId: String, next: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
+        val cached = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }
+        val items = if (cached.isNotEmpty()) cached.map(::item) else album(albumId)
         if (items.isEmpty()) { _messages.tryEmit("No songs found for that album in your library."); return@launch }
         if (next) controller.playNext(items) else controller.enqueue(items)
         _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
@@ -139,20 +219,33 @@ class PlayActions(
     }
 
     /** One track of an album, added after the current song or at the end. */
-    fun queueTrack(albumId: String, title: String, number: Int?, next: Boolean, disc: Int? = null) = launch {
-        val songs = withContext(io) { source.albumSongs(albumId) }
+    fun queueTrack(
+        albumId: String,
+        title: String,
+        number: Int?,
+        next: Boolean,
+        disc: Int? = null,
+        preloaded: List<SongRef> = emptyList(),
+    ) = launch {
+        val songs = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }.ifEmpty { withContext(io) { source.albumSongs(albumId) } }
         val match = matchSong(songs, title, number, disc)
         if (match == null) { _messages.tryEmit("Couldn't find \"$title\" in your library."); return@launch }
         queueSong(item(match), next)
     }
 
     /** Saves one track of an album on the device so it plays without a connection. */
-    fun downloadTrack(albumId: String, title: String, number: Int?, disc: Int? = null) {
+    fun downloadTrack(
+        albumId: String,
+        title: String,
+        number: Int?,
+        disc: Int? = null,
+        preloaded: List<SongRef> = emptyList(),
+    ) {
         val store = offline ?: return
         // Its own coroutine: a long download must not block Play, Add to queue and the like.
         scope.launch {
             try {
-                val songs = withContext(io) { source.albumSongs(albumId) }
+                val songs = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }.ifEmpty { withContext(io) { source.albumSongs(albumId) } }
                 val match = matchSong(songs, title, number, disc)
                 if (match == null) { _messages.tryEmit("Couldn't find \"$title\" in your library."); return@launch }
                 if (store.isSaved(match.id)) { _messages.tryEmit("\"${match.title}\" is already on this device."); return@launch }
@@ -216,17 +309,19 @@ class PlayActions(
         }
     }
 
-    fun queueArtist(artistId: String, next: Boolean) = launch {
-        _messages.tryEmit("Loading songs…")
-        val items = artistItems(artistId)
+    fun queueArtist(artistId: String, next: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
+        val cached = preloaded.ifEmpty { artistSongsCache[artistId].orEmpty() }
+        if (cached.isEmpty()) _messages.tryEmit("Loading songs…")
+        val items = if (cached.isNotEmpty()) cached.take(MAX_QUEUE).map(::item) else artistItems(artistId)
         if (items.isEmpty()) { _messages.tryEmit("No songs found for that artist in your library."); return@launch }
         if (next) controller.playNext(items) else controller.enqueue(items)
         _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
     }
 
-    fun playArtist(artistId: String, shuffle: Boolean) = launch {
-        _messages.tryEmit("Loading songs…")
-        val all = artistItems(artistId)
+    fun playArtist(artistId: String, shuffle: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
+        val cached = preloaded.ifEmpty { artistSongsCache[artistId].orEmpty() }
+        if (cached.isEmpty()) _messages.tryEmit("Loading songs…")
+        val all = if (cached.isNotEmpty()) cached.take(MAX_QUEUE).map(::item) else artistItems(artistId)
         if (all.isEmpty()) { _messages.tryEmit("No songs found for that artist in your library."); return@launch }
         controller.playItems(all, if (shuffle) random.nextInt(minOf(all.size, MAX_QUEUE)) else 0)
         controller.setShuffle(shuffle)

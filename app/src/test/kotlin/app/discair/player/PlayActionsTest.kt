@@ -220,4 +220,56 @@ class PlayActionsTest {
         r.actions.useSonicPath(r.actions.sonicPathItems("a", "z"), playNow = true); advanceUntilIdle()
         assertEquals(listOf("a", "m", "z"), r.controller.state.value.queue.items.map { it.songId })
     }
+
+    @Test fun albumTracksToSongRefsMapsNavidromeIdAndSortsByDiscAndTrack() {
+        val tracks = listOf(
+            app.discair.model.Track(title = "B2", number = 2, disc = 2, owned = true, navidromeId = "nd-b2", duration = 210, bitRate = 900, suffix = "flac", samplingRate = 44100, bitDepth = 16),
+            app.discair.model.Track(title = "Unowned", number = 3, disc = 1, owned = false, navidromeId = null),
+            app.discair.model.Track(title = "A1", number = 1, disc = 1, owned = true, navidromeId = "nd-a1", durationSeconds = 180, bitRate = 320, suffix = "mp3"),
+        )
+        val refs = albumTracksToSongRefs(tracks, albumId = "al-9", albumName = "My Album", artistName = "My Artist", year = 2021)
+        assertEquals(listOf("nd-a1", "nd-b2"), refs.map { it.id })
+        assertEquals(180, refs[0].durationSec)
+        assertEquals(2021, refs[0].year)
+        assertEquals("flac", refs[1].suffix)
+        assertEquals(44100, refs[1].samplingRateHz)
+        assertEquals(16, refs[1].bitDepth)
+    }
+
+    @Test fun cachedLibrarianAlbumTracksPlayWithoutCallingSubsonic() = runTest {
+        val r = rig(FakeSource())
+        val refs = albumTracksToSongRefs(
+            listOf(
+                app.discair.model.Track(title = "First", number = 1, disc = 1, owned = true, navidromeId = "nd-1", duration = 120),
+                app.discair.model.Track(title = "Second", number = 2, disc = 1, owned = true, navidromeId = "nd-2", duration = 150),
+            ),
+            albumId = "al-lib", albumName = "Lib Album", artistName = "Lib Artist",
+        )
+        r.actions.cacheAlbumSongs("al-lib", refs)
+        r.actions.playAlbum("al-lib", startTitle = "Second", startNumber = 2, startDisc = 1); advanceUntilIdle()
+        assertTrue(r.source.requests.isEmpty())
+        assertEquals(listOf("nd-1", "nd-2"), r.controller.state.value.queue.items.map { it.songId })
+        assertEquals(1, r.controller.state.value.queue.index)
+    }
+
+    @Test fun cachedLibrarianArtistTracksPlayArtistAndTopSongWithoutCallingSubsonic() = runTest {
+        val r = rig(FakeSource())
+        val refs = librarySongsToSongRefs(
+            listOf(
+                app.discair.model.LibrarySong(navidromeId = "nd-10", title = "Song A", album = "Alb 1", albumId = "al-1", trackNumber = 1, discNumber = 1, duration = 200),
+                app.discair.model.LibrarySong(navidromeId = "nd-20", title = "Song B", album = "Alb 2", albumId = "al-2", trackNumber = 1, discNumber = 1, duration = 240),
+            ),
+            fallbackArtist = "Canonical Artist",
+        )
+        r.actions.cacheArtistSongs("ar-lib", refs)
+        r.actions.playArtist("ar-lib", shuffle = false); advanceUntilIdle()
+        assertTrue(r.source.requests.isEmpty())
+        assertEquals(listOf("nd-10", "nd-20"), r.controller.state.value.queue.items.map { it.songId })
+        assertEquals("Canonical Artist", r.controller.state.value.queue.items[0].artist)
+
+        // Tapping a top song on the artist page calls playAlbum(albumId, title, null) — also skips Subsonic.
+        r.actions.playAlbum("al-2", startTitle = "Song B", startNumber = null); advanceUntilIdle()
+        assertTrue(r.source.requests.isEmpty())
+        assertEquals(listOf("nd-20"), r.controller.state.value.queue.items.map { it.songId })
+    }
 }
