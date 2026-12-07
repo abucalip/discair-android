@@ -143,6 +143,12 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
     // Playback is for albums in the library only; the id is the Navidrome album id the page already carries.
     val albumId = (info?.id ?: route.id)?.takeIf { owned && !route.browseOnly && it.isNotBlank() }
     val play = app.discair.ui.player.LocalPlayActions.current
+    androidx.compose.runtime.LaunchedEffect(albumId, tracks, title, artist, year) {
+        if (albumId != null) {
+            val refs = app.discair.player.albumTracksToSongRefs(tracks, albumId, title, artist, year)
+            if (refs.isNotEmpty()) play.cacheAlbumSongs(albumId, refs)
+        }
+    }
     // Edition picker (docs/archive/completed/artwork.md, idea 7): the owner's pick is stored on the server, which serves it on every screen.
     val editions = remember(artIndex) { app.discair.model.coverEditions(artIndex) }
     var choice by remember(info?.artworkChoice) { mutableStateOf(info?.artworkChoice) }

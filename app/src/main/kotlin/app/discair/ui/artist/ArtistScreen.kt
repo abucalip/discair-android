@@ -136,6 +136,12 @@ private fun ArtistContent(
     val collage by rememberArtistCollage(owned)
     val artistId = (info?.id ?: route.id)?.takeIf { it.isNotBlank() && owned.isNotEmpty() }
     val play = app.discair.ui.player.LocalPlayActions.current
+    LaunchedEffect(artistId, sections.ownedTracks.items, name) {
+        if (artistId != null) {
+            val refs = app.discair.player.librarySongsToSongRefs(sections.ownedTracks.items, fallbackArtist = name)
+            if (refs.isNotEmpty()) play.cacheArtistSongs(artistId, refs)
+        }
+    }
 
     if (showPaths && pathsMbid != null) ArtistPathsSheet(name, pathsMbid, open) { showPaths = false }
     if (showIdentitySheet && info != null) ArtistIdentitySheet(
