@@ -87,6 +87,7 @@ internal fun FlowArtistContent(d: CoverStackArtistData, open: Opener, list: Lazy
             add("Play next" to { play.queueArtist(artistId, next = true) })
             add("Add to queue" to { play.queueArtist(artistId, next = false) })
         }
+        if (d.inLibrary) add("Identity & Sources" to d.onIdentity)
     }
     val owned = d.owned
     LightStatusBarIcons()
@@ -155,14 +156,6 @@ internal fun FlowArtistContent(d: CoverStackArtistData, open: Opener, list: Lazy
         }
         if (info?.creditedSpellings?.isNotEmpty() == true) {
             item { ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }
-        }
-        if (info?.owned == true) {
-            item {
-                app.discair.ui.common.OutlinedButton(
-                    onClick = d.onIdentity,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).heightIn(min = Target),
-                ) { Text("Identity & Sources") }
-            }
         }
         val allSongs = d.sections.topSongs.items
         if (allSongs.isNotEmpty()) {

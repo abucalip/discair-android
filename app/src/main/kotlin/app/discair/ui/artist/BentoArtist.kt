@@ -111,15 +111,21 @@ internal fun BentoArtistContent(
         own + miss
     }
 
-    if (showMenu && artistId != null) {
+    val menuItems = buildList {
+        if (artistId != null) {
+            add(Triple("Play next", BentoIcons.Play) { play.queueArtist(artistId, next = true) })
+            add(Triple("Add to queue", BentoIcons.Queue) { play.queueArtist(artistId, next = false) })
+        }
+        if (d.inLibrary) {
+            add(Triple("Identity & Sources", BentoIcons.Info, d.onIdentity))
+        }
+    }
+    if (showMenu && menuItems.isNotEmpty()) {
         BentoActionSheet(
             eyebrow = "Artist",
             title = d.name,
             cover = { ArtistPhoto(d.name, d.owned.firstOrNull()?.artworkUrl, Modifier.size(54.dp), circle = true) },
-            items = listOf(
-                Triple("Play next", BentoIcons.Play) { play.queueArtist(artistId, next = true) },
-                Triple("Add to queue", BentoIcons.Queue) { play.queueArtist(artistId, next = false) },
-            ),
+            items = menuItems,
             onDismiss = { showMenu = false },
         )
     }
@@ -151,7 +157,7 @@ internal fun BentoArtistContent(
             BentoPageBar(
                 onBack = open.back,
                 title = "Artist",
-                action = if (artistId != null) ({
+                action = if (menuItems.isNotEmpty()) ({
                     BentoIconButton(BentoIcons.More, "More for ${d.name}", { showMenu = true }, inHeader = true)
                 }) else null,
             )
@@ -270,13 +276,6 @@ internal fun BentoArtistContent(
         if (info?.creditedSpellings?.isNotEmpty() == true) {
             item(key = "spellings") {
                 ArtistAlternateSpellingsRow(d.name, info, Modifier.padding(horizontal = Side))
-            }
-        }
-        if (info?.owned == true) {
-            item(key = "identity-btn") {
-                Box(Modifier.padding(horizontal = Side)) {
-                    BentoButton("Identity & Sources", d.onIdentity, kind = BentoButtonKind.Outline, small = true)
-                }
             }
         }
 

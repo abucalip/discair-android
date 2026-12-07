@@ -97,7 +97,7 @@ internal fun LocalizedArtistBio(
                     ) {
                         Text(
                             code.uppercase(),
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = if (active) MaterialTheme.colorScheme.onPrimary
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -139,7 +139,7 @@ internal fun ArtistAlternateSpellingsRow(
     Column(modifier = modifier) {
         Text(
             "Also credited as",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 6.dp),
         )
@@ -182,32 +182,52 @@ internal fun ArtistContextLinksSection(
     Column(modifier = modifier) {
         Heading("Explore Further", Modifier.padding(horizontal = 16.dp))
         if (tabs.size > 1) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                tabs.forEach { tab ->
-                    val isSelected = tab.category == active.category
-                    val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-                    val fg = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-                    Box(
-                        Modifier
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(bg)
-                            .clickable(role = Role.Tab) { selectedCategory = tab.category }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
-                        Text(
-                            "${tab.title} ${tab.links.size}",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = fg,
-                        )
+            val tabLabels = tabs.map { "${it.title} ${it.links.size}" }
+            val selectedIdx = tabs.indexOfFirst { it.category == active.category }.coerceAtLeast(0)
+            val onTabSelect: (Int) -> Unit = { idx -> selectedCategory = tabs[idx].category }
+            when (app.discair.ui.theme.LocalPalette.current.layout) {
+                app.discair.ui.theme.Layout.Index -> app.discair.ui.common.IndexTabs(
+                    tabLabels, selectedIdx, onTabSelect, Modifier.padding(bottom = 10.dp),
+                )
+                app.discair.ui.theme.Layout.Gallery -> app.discair.ui.common.GalleryTabs(
+                    tabLabels, selectedIdx, onTabSelect, Modifier.padding(bottom = 10.dp),
+                )
+                app.discair.ui.theme.Layout.Bento -> app.discair.ui.common.BentoTabs(
+                    tabLabels, selectedIdx, onTabSelect, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                )
+                app.discair.ui.theme.Layout.Flow -> app.discair.ui.common.FlowTabs(
+                    tabLabels, selectedIdx, onTabSelect, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                )
+                app.discair.ui.theme.Layout.CoverStack -> app.discair.ui.common.CoverStackTabs(
+                    tabLabels, selectedIdx, onTabSelect, Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                )
+                else -> Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tabs.forEachIndexed { idx, tab ->
+                        val isSelected = idx == selectedIdx
+                        val bg = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
+                        val fg = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        Box(
+                            Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(bg)
+                                .clickable(role = Role.Tab) { onTabSelect(idx) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                tabLabels[idx],
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = fg,
+                            )
+                        }
                     }
                 }
             }
@@ -241,7 +261,7 @@ internal fun ArtistContextLinksSection(
                             ) {
                                 Text(
                                     ArtistEditionHelpers.formatContextCategory(link.category),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

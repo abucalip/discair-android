@@ -512,24 +512,43 @@ private fun MixChoices(label: String, selected: String, options: List<Pair<Strin
         Text(label, color = p.text, style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() })
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val stacked = maxWidth < 300.dp * LocalDensity.current.fontScale
+            val fontScale = LocalDensity.current.fontScale
+            val stacked = maxWidth < 300.dp * fontScale
+            val twoByTwo = !stacked && options.size == 4 && maxWidth < 520.dp * fontScale
             val choice: @Composable (Pair<String, String>, Modifier) -> Unit = { (value, title), modifier ->
                 val on = value == selected
                 Box(modifier.heightIn(min = 48.dp).clip(shape)
                     .background(if (on) fill else p.raised)
                     .then(if (on) Modifier.border(themeBorder(BorderStroke(1.dp, fill)), shape) else Modifier)
                     .selectable(selected = on, enabled = enabled, role = Role.RadioButton, onClick = { choose(value) })
-                    .padding(horizontal = 12.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(title, color = if (on) onFill else p.text, style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
+                    .padding(horizontal = 10.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        title,
+                        color = if (on) onFill else p.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             val group = Modifier.fillMaxWidth().selectableGroup().brutalShadow(shape).clip(shape)
                 .background(p.raised).border(themeBorder(BorderStroke(1.dp, p.edge)), shape).padding(4.dp)
-            if (stacked) Column(group, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                options.forEach { choice(it, Modifier.fillMaxWidth()) }
-            } else Row(group, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                options.forEach { choice(it, Modifier.weight(1f)) }
+            when {
+                stacked -> Column(group, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    options.forEach { choice(it, Modifier.fillMaxWidth()) }
+                }
+                twoByTwo -> Column(group, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    options.chunked(2).forEach { rowOptions ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            rowOptions.forEach { choice(it, Modifier.weight(1f)) }
+                        }
+                    }
+                }
+                else -> Row(group, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    options.forEach { choice(it, Modifier.weight(1f)) }
+                }
             }
         }
     }

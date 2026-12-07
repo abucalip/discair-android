@@ -287,12 +287,24 @@ private fun GalleryWord(label: String, on: Boolean, style: TextStyle, role: Role
 @Composable
 fun GalleryTabs(labels: List<String>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val p = LocalPalette.current
+    val gap = when {
+        labels.size >= 5 -> 12.dp
+        labels.size == 4 -> 16.dp
+        else -> 22.dp
+    }
+    val style = GalleryType.tab().let {
+        when {
+            labels.size >= 5 -> it.copy(fontSize = 11.5.sp)
+            labels.size == 4 -> it.copy(fontSize = 12.sp)
+            else -> it
+        }
+    }
     Row(
         modifier.fillMaxWidth().drawBehind { drawRect(p.edge, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
             .horizontalScroll(rememberScrollState()).padding(horizontal = GalleryRules.GUTTER.dp),
-        horizontalArrangement = Arrangement.spacedBy(22.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
-        labels.forEachIndexed { i, label -> GalleryWord(label, i == selectedIndex, GalleryType.tab(), Role.Tab, padTop = 12.dp, padBottom = 10.dp) { onSelect(i) } }
+        labels.forEachIndexed { i, label -> GalleryWord(label, i == selectedIndex, style, Role.Tab, padTop = 12.dp, padBottom = 10.dp) { onSelect(i) } }
     }
 }
 

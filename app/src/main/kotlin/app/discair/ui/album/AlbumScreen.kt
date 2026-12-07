@@ -373,7 +373,6 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             }
             item { Summary(tracks.size, tracks.sumOf { it.durationSeconds ?: 0 }, tracks.count { it.owned }) }
         }
-        item { ServiceLinks(artist, title, info?.releaseGroupMbid) }
         val similarAlbums = s.similarAlbums.items
         if (similarAlbums.isNotEmpty()) {
             item { Heading("Similar albums", Modifier.padding(horizontal = 16.dp)) }
@@ -538,10 +537,10 @@ internal fun InfoReviewsTabs(
     val paragraphs = description?.paragraphs.orEmpty()
     var chosen by remember(artist, album) { mutableStateOf<Int?>(null) }
     val labels = buildList {
-        add("Info")
         add("Details")
-        add("Reviews")
         if (booklet != null) add("Booklet")
+        add("Credits")
+        add("Reviews")
     }
     val tab = (chosen ?: if (finished && paragraphs.isEmpty() && editionIdentity == null) labels.indexOf("Reviews") else 0).coerceAtMost(labels.size - 1)
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
@@ -549,19 +548,30 @@ internal fun InfoReviewsTabs(
             selectedTabIndex = tab, containerColor = Color.Transparent, contentColor = Ink.AccentText,
             divider = { RowDivider(Modifier.padding(horizontal = 16.dp)) },
         ) {
+            val tabFontSize = when {
+                labels.size >= 5 -> 11.sp
+                labels.size == 4 -> 12.sp
+                else -> MaterialTheme.typography.labelLarge.fontSize
+            }
             labels.forEachIndexed { i, label ->
                 Tab(
                     selected = tab == i, onClick = { chosen = i }, modifier = Modifier.heightIn(min = Target),
                     selectedContentColor = Ink.AccentText, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = { Text(label, style = MaterialTheme.typography.labelLarge) },
+                    text = { Text(label, style = MaterialTheme.typography.labelLarge.copy(fontSize = tabFontSize), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
         when (labels[tab]) {
-            "Info" -> InfoTab(description, paragraphs, finished, editionIdentity)
-            "Details" -> DetailsTab(navidromeId, mbid, editionIdentity)
-            "Reviews" -> ReviewsTab(artist, album, mbid)
+            "Details" -> DetailsTab(
+                navidromeId = navidromeId,
+                rgid = mbid,
+                editionIdentity = editionIdentity,
+                hasDescription = paragraphs.isNotEmpty(),
+                descriptionHeader = if (paragraphs.isNotEmpty()) ({ InfoTab(description, paragraphs, finished, null) }) else null,
+            )
             "Booklet" -> booklet?.let { BookletTab(it) }
+            "Credits" -> CreditsTab(navidromeId, mbid)
+            "Reviews" -> ReviewsTab(artist, album, mbid)
         }
     }
 }

@@ -343,7 +343,7 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
 
         // Active tab body
         when (tabs[tab]) {
-            "Songs" -> {
+            "Tracks" -> {
                 item(key = "tracks") {
                     BentoTile(
                         Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
@@ -397,27 +397,21 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                     }
                 }
             }
-            "Info" -> {
-                item(key = "info") {
-                    BentoAlbumInfoTile(d, Modifier.padding(horizontal = Side).bentoTileEnter(3, pageKey))
-                }
-            }
             "Details" -> {
                 item(key = "details") {
                     BentoTile(
                         Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
                         tone = BentoTone.Surface,
                     ) {
-                        DetailsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid, d.info?.editionIdentity)
+                        val hasDesc = d.description?.paragraphs?.isNotEmpty() == true
+                        DetailsTab(
+                            navidromeId = d.albumId ?: d.info?.id ?: d.route.id,
+                            rgid = d.info?.releaseGroupMbid,
+                            editionIdentity = d.info?.editionIdentity,
+                            hasDescription = hasDesc,
+                            descriptionHeader = if (hasDesc) ({ BentoAlbumInfoTile(d) }) else null,
+                        )
                     }
-                }
-            }
-            "Reviews" -> {
-                item(key = "reviews") {
-                    BentoAlbumReviewsTile(
-                        d.artist, d.title, d.info?.releaseGroupMbid,
-                        Modifier.padding(horizontal = Side).bentoTileEnter(3, pageKey),
-                    )
                 }
             }
             "Booklet" -> {
@@ -427,6 +421,24 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                             BookletTab(b)
                         }
                     }
+                }
+            }
+            "Credits" -> {
+                item(key = "credits") {
+                    BentoTile(
+                        Modifier.padding(horizontal = Side).fillMaxWidth().bentoTileEnter(3, pageKey),
+                        tone = BentoTone.Surface,
+                    ) {
+                        CreditsTab(d.albumId ?: d.info?.id ?: d.route.id, d.info?.releaseGroupMbid)
+                    }
+                }
+            }
+            "Reviews" -> {
+                item(key = "reviews") {
+                    BentoAlbumReviewsTile(
+                        d.artist, d.title, d.info?.releaseGroupMbid,
+                        Modifier.padding(horizontal = Side).bentoTileEnter(3, pageKey),
+                    )
                 }
             }
         }
