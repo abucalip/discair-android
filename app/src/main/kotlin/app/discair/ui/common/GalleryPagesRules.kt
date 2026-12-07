@@ -69,9 +69,9 @@ object GalleryPagesRules {
     fun missingSub(year: Int?, popularity: Long): String =
         listOfNotNull(year?.toString(), if (popularity > 0) abbreviate(popularity) + " listens" else null).joinToString(" · ")
 
-    /** The album page's tabs, in order: Songs (when the page lists songs), Info, Reviews and Booklet (only with booklet pages). */
+    /** The album page's tabs, in order: Songs (when the page lists songs), Info, Details, Reviews and Booklet (only with booklet pages). */
     fun albumTabs(hasSongs: Boolean, hasBooklet: Boolean): List<String> =
-        listOfNotNull(if (hasSongs) "Songs" else null, "Info", "Reviews", if (hasBooklet) "Booklet" else null)
+        listOfNotNull(if (hasSongs) "Songs" else null, "Info", "Details", "Reviews", if (hasBooklet) "Booklet" else null)
 
     /** The tab shown before the reader picks one: Songs when listed; else Reviews once an album with no description has finished loading; else Info. */
     fun defaultTab(tabs: List<String>, finished: Boolean, noDescription: Boolean): Int = when {
