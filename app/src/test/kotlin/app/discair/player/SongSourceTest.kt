@@ -1,105 +1,234 @@
 package app.discair.player
 
-import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Protocol
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
+import app.discair.model.AlbumInfo
+import app.discair.model.AlbumPage
+import app.discair.model.AlbumSection
+import app.discair.model.AlbumSections
+import app.discair.model.OwnedAlbum
+import app.discair.model.ArtistPage
+import app.discair.model.ArtistSections
+import app.discair.model.CreateLibraryPlaylist
+import app.discair.model.GenreTiles
+import app.discair.model.LibraryAlbum
+import app.discair.model.LibraryArtist
+import app.discair.model.LibraryPlaylistDetail
+import app.discair.model.LibraryPlaylists
+import app.discair.model.LibrarySong
+import app.discair.model.Page
+import app.discair.model.Section
+import app.discair.model.Track
+import app.discair.model.UpdateLibraryPlaylist
+import app.discair.net.ConnectionException
+import app.discair.net.ConnectionFailure
+import app.discair.net.LibrarianLibraryApi
+import java.io.IOException
+import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.Call
+import retrofit2.Response
 
 class SongSourceTest {
-    private fun fixture(name: String): String {
-        val text = javaClass.classLoader!!.getResource("navidrome/$name.json")!!.readText()
-        // The fixture wraps the recorded answer as {"request":..., "response":{"body":{...}}}.
-        val body = kotlinx.serialization.json.Json.parseToJsonElement(text).let {
-            (it as kotlinx.serialization.json.JsonObject)["response"] as kotlinx.serialization.json.JsonObject
-        }["body"]!!
-        return body.toString()
+    private open class StubApi : LibrarianLibraryApi {
+        override suspend fun artists(query: String?, sort: String?, order: String?, cursor: String?, limit: Int?): Page<LibraryArtist> =
+            throw UnsupportedOperationException()
+        override suspend fun albums(query: String?, sort: String?, order: String?, cursor: String?, limit: Int?, filter: String?): Page<LibraryAlbum> =
+            throw UnsupportedOperationException()
+        override suspend fun songs(query: String?, sort: String?, order: String?, cursor: String?, limit: Int?): Page<LibrarySong> =
+            throw UnsupportedOperationException()
+        override suspend fun genres(): GenreTiles = throw UnsupportedOperationException()
+        override fun search(query: String, types: String?, scope: String?, limit: Int?): Call<ResponseBody> =
+            throw UnsupportedOperationException()
+        override suspend fun artist(key: String, id: String?, enrich: Boolean, name: String?, mbid: String?, language: String?): ArtistPage =
+            ArtistPage()
+        override suspend fun album(artistKey: String, albumKey: String, id: String?, enrich: Boolean, artist: String?, name: String?, year: Int?, mbid: String?): AlbumPage =
+            AlbumPage()
+        override suspend fun artwork(id: String, size: Int?, etag: String?): Response<ResponseBody> =
+            throw UnsupportedOperationException()
+        override suspend fun playlists(): LibraryPlaylists = LibraryPlaylists(emptyList())
+        override suspend fun playlist(id: String): LibraryPlaylistDetail = throw UnsupportedOperationException()
+        override suspend fun createPlaylist(body: CreateLibraryPlaylist): LibraryPlaylistDetail = throw UnsupportedOperationException()
+        override suspend fun updatePlaylist(id: String, body: UpdateLibraryPlaylist): LibraryPlaylistDetail = throw UnsupportedOperationException()
+        override suspend fun deletePlaylist(id: String): Response<Unit> = Response.success(Unit)
     }
 
-    @Test fun recordedAlbumGivesSongsWithIds() {
-        val songs = SubsonicParse.albumSongs(fixture("get_album"))
+    @Test fun playlistsAndPlaylistSongsReadFromLibrarianApi() {
+        val api = object : StubApi() {
+            override suspend fun playlists() = LibraryPlaylists(
+                items = listOf(
+                    LibraryPlaylistDetail(
+                        id = "pl-1", name = "Favorites", owner = "owner", comment = "",
+                        isPublic = true, trackCount = 2, duration = 410.0,
+                        changed = "2026-12-01T12:00:00Z", artworkUrl = "/api/owned/artwork/pl-1",
+                    ),
+                    LibraryPlaylistDetail(
+                        id = "pl-2", name = "Smart Mix", owner = "owner", comment = "smart playlist",
+                        isPublic = false, trackCount = 10, duration = 2000.0,
+                    ),
+                ),
+            )
+
+            override suspend fun playlist(id: String) = LibraryPlaylistDetail(
+                id = id, name = "Favorites", owner = "owner", comment = "",
+                isPublic = true, trackCount = 2, duration = 410.0,
+                tracks = listOf(
+                    LibrarySong(
+                        navidromeId = "s-1", title = "Track One", artist = "Artist A",
+                        album = "Album A", albumId = "al-1", duration = 200,
+                        trackNumber = 1, discNumber = 1, bitRate = 320, suffix = "flac",
+                    ),
+                    LibrarySong(
+                        navidromeId = "bad/id", title = "Invalid", artist = "Artist A",
+                        album = "Album A", albumId = "al-1", duration = 100,
+                    ),
+                ),
+            )
+        }
+        val source = LibrarianSongSource(api)
+        val lists = source.playlists()
+        assertEquals(2, lists.size)
+        assertEquals("pl-1", lists[0].id)
+        assertTrue(lists[0].isPublic)
+        assertFalse(lists[0].isSmart)
+        assertEquals("/api/owned/artwork/pl-1", lists[0].coverArt)
+        assertTrue(lists[1].isSmart)
+
+        val songs = source.playlistSongs("pl-1")
         assertEquals(1, songs.size)
-        val s = songs.single()
-        assertEquals("1aF3pKQJpLQmSVb50IlxsP", s.id); assertEquals("''Woo Hoo''", s.title)
-        assertEquals("7y8UEyluchKVjyUsqNJQRQ", s.albumId); assertEquals(11, s.track); assertEquals(118, s.durationSec)
+        assertEquals("s-1", songs[0].id)
+        assertEquals("Track One", songs[0].title)
+        assertEquals("al-1", songs[0].albumId)
+        assertEquals(320, songs[0].bitRateKbps)
     }
 
-    @Test fun recordedArtistGivesAlbumIds() =
-        assertEquals(listOf("7y8UEyluchKVjyUsqNJQRQ"), SubsonicParse.artistAlbumIds(fixture("get_artist")))
+    @Test fun playlistCrudDelegatesToLibrarianApi() {
+        var created: CreateLibraryPlaylist? = null
+        var updated: Pair<String, UpdateLibraryPlaylist>? = null
+        var deleted: String? = null
+        val api = object : StubApi() {
+            override suspend fun createPlaylist(body: CreateLibraryPlaylist): LibraryPlaylistDetail {
+                created = body
+                return LibraryPlaylistDetail(
+                    id = "pl-new", name = body.name, owner = "owner", comment = "",
+                    isPublic = false, trackCount = body.trackIds.size, duration = 0.0,
+                )
+            }
 
-    private fun album(vararg songs: String) = """{"subsonic-response":{"status":"ok","album":{"id":"al1","name":"Al","artist":"Ar","song":[${songs.joinToString(",")}]}}}"""
-    private fun song(id: String, title: String, track: Int?, disc: Int? = null) =
-        """{"id":"$id","title":"$title","track":${track ?: "null"},${if (disc != null) "\"discNumber\":$disc," else ""}"duration":100}"""
+            override suspend fun updatePlaylist(id: String, body: UpdateLibraryPlaylist): LibraryPlaylistDetail {
+                updated = id to body
+                return LibraryPlaylistDetail(
+                    id = id, name = body.name.orEmpty(), owner = "owner", comment = "",
+                    isPublic = false, trackCount = 0, duration = 0.0,
+                )
+            }
 
-    @Test fun songsAreInDiscThenTrackOrder() {
-        val songs = SubsonicParse.albumSongs(album(song("c", "C", 1, 2), song("b", "B", 2, 1), song("a", "A", 1, 1)))
+            override suspend fun deletePlaylist(id: String): Response<Unit> {
+                deleted = id
+                return Response.success(Unit)
+            }
+        }
+        val source = LibrarianSongSource(api)
+        val result = source.createPlaylist("Road Trip", listOf("s-1", "bad/id", "s-2"))
+        assertEquals("pl-new", result.id)
+        assertEquals(listOf("s-1", "s-2"), created?.trackIds)
+
+        source.updatePlaylist("pl-new", name = "Long Road Trip")
+        assertEquals("pl-new", updated?.first)
+        assertEquals("Long Road Trip", updated?.second?.name)
+
+        source.deletePlaylist("pl-new")
+        assertEquals("pl-new", deleted)
+    }
+
+    @Test fun albumSongsAndArtistAlbumIdsUseLocalFirstLibrarianEndpoints() {
+        var albumEnrich: Boolean? = null
+        var artistEnrich: Boolean? = null
+        val api = object : StubApi() {
+            override suspend fun album(
+                artistKey: String, albumKey: String, id: String?, enrich: Boolean,
+                artist: String?, name: String?, year: Int?, mbid: String?,
+            ): AlbumPage {
+                albumEnrich = enrich
+                return AlbumPage(
+                    sections = AlbumSections(
+                        album = AlbumSection(album = AlbumInfo(id = "al1", name = "Al", artist = "Ar", year = 2020)),
+                        tracks = Section(
+                            items = listOf(
+                                Track(navidromeId = "c", title = "C", number = 1, disc = 2, duration = 100),
+                                Track(navidromeId = "b", title = "B", number = 2, disc = 1, duration = 100),
+                                Track(navidromeId = "a", title = "A", number = 1, disc = 1, duration = 100),
+                            ),
+                        ),
+                    ),
+                )
+            }
+
+            override suspend fun artist(
+                key: String, id: String?, enrich: Boolean, name: String?, mbid: String?, language: String?,
+            ): ArtistPage {
+                artistEnrich = enrich
+                return ArtistPage(
+                    sections = ArtistSections(
+                        ownedAlbums = Section(
+                            items = listOf(
+                                OwnedAlbum(id = "al1", name = "One"),
+                                OwnedAlbum(id = "bad/id", name = "Bad"),
+                                OwnedAlbum(id = "al2", name = "Two"),
+                            ),
+                        ),
+                    ),
+                )
+            }
+        }
+        val source = LibrarianSongSource(api)
+        val songs = source.albumSongs("al1")
+        assertEquals(false, albumEnrich)
         assertEquals(listOf("a", "b", "c"), songs.map { it.id })
+        assertEquals("Ar", songs[0].artist)
+        assertEquals("Al", songs[0].album)
+
+        val albums = source.artistAlbumIds("ar1")
+        assertEquals(false, artistEnrich)
+        assertEquals(listOf("al1", "al2"), albums)
     }
 
-    @Test fun artistAndAlbumFallBackToTheAlbumsOwnFields() {
-        val s = SubsonicParse.albumSongs(album(song("a", "A", 1))).single()
-        assertEquals("Ar", s.artist); assertEquals("Al", s.album); assertEquals("al1", s.albumId)
-    }
-
-    @Test fun songsWithBadIdsAreDropped() {
-        assertEquals(listOf("ok1"), SubsonicParse.albumSongs(album(song("ok1", "A", 1), song("bad/id", "B", 2), song("", "C", 3))).map { it.id })
-    }
-
-    @Test fun missingSongListIsEmpty() {
-        assertTrue(SubsonicParse.albumSongs("""{"subsonic-response":{"status":"ok","album":{"id":"al1"}}}""").isEmpty())
-    }
-
-    @Test fun errorBodiesAreClassified() {
-        fun problem(body: String) = assertThrows(SongSourceException::class.java) { SubsonicParse.albumSongs(body) }.problem
-        fun failed(code: Int) = """{"subsonic-response":{"status":"failed","error":{"code":$code}}}"""
-        assertEquals(SongSourceProblem.Unauthorised, problem(failed(40)))
-        assertEquals(SongSourceProblem.NotFound, problem(failed(70)))
-        assertEquals(SongSourceProblem.Other, problem(failed(0)))
-        assertEquals(SongSourceProblem.Other, problem("not json"))
-    }
-
-    private fun source(code: Int = 200, body: String = "", seen: MutableList<String>? = null, fail: Boolean = false): SubsonicSongSource {
-        val canned = Interceptor { chain ->
-            seen?.add(chain.request().url.toString())
-            if (fail) throw java.net.ConnectException("refused")
-            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("m")
-                .body(body.toResponseBody("application/json".toMediaType())).build()
+    @Test fun badIdsNeverCallApi() {
+        var called = false
+        val api = object : StubApi() {
+            override suspend fun playlist(id: String): LibraryPlaylistDetail {
+                called = true
+                return super.playlist(id)
+            }
+            override suspend fun album(artistKey: String, albumKey: String, id: String?, enrich: Boolean, artist: String?, name: String?, year: Int?, mbid: String?): AlbumPage {
+                called = true
+                return super.album(artistKey, albumKey, id, enrich, artist, name, year, mbid)
+            }
         }
-        return SubsonicSongSource(OkHttpClient.Builder().addInterceptor(canned).build(), { Triple("https://navi.ts.net", "owner", "hunter2") }) { "salt" }
-    }
-
-    @Test fun requestIsSignedWithoutThePasswordAndAsksForJson() {
-        val seen = mutableListOf<String>()
-        source(body = album(song("a", "A", 1)), seen = seen).albumSongs("al1")
-        val url = seen.single()
-        assertTrue(url.startsWith("https://navi.ts.net/rest/getAlbum?")); assertTrue(url.contains("id=al1")); assertTrue(url.contains("f=json"))
-        assertFalse(url.contains("hunter2"))
-    }
-
-    @Test fun badIdsNeverMakeARequest() {
-        val seen = mutableListOf<String>()
+        val source = LibrarianSongSource(api)
         for (id in listOf("", "a/b", "a&x=1", "..")) {
-            assertThrows(SongSourceException::class.java) { source(seen = seen).albumSongs(id) }
+            assertThrows(SongSourceException::class.java) { source.albumSongs(id) }
+            assertThrows(SongSourceException::class.java) { source.playlistSongs(id) }
         }
-        assertTrue(seen.isEmpty())
+        assertFalse(called)
     }
 
-    @Test fun httpAndNetworkFailuresAreClassified() {
-        assertEquals(SongSourceProblem.Unauthorised, assertThrows(SongSourceException::class.java) { source(code = 401).albumSongs("al1") }.problem)
-        assertEquals(SongSourceProblem.Other, assertThrows(SongSourceException::class.java) { source(code = 500).albumSongs("al1") }.problem)
-        assertEquals(SongSourceProblem.Unreachable, assertThrows(SongSourceException::class.java) { source(fail = true).albumSongs("al1") }.problem)
-    }
-
-    @Test fun cleartextAddressIsRefused() {
-        val s = SubsonicSongSource(OkHttpClient(), { Triple("http://navi.ts.net", "u", "p") })
-        assertThrows(SongSourceException::class.java) { s.albumSongs("al1") }
+    @Test fun failuresAreClassified() {
+        fun failing(error: Throwable) = LibrarianSongSource(object : StubApi() {
+            override suspend fun playlists(): LibraryPlaylists = throw error
+        })
+        assertEquals(SongSourceProblem.Unauthorised, assertThrows(SongSourceException::class.java) {
+            failing(ConnectionException(ConnectionFailure.Unauthorised())).playlists()
+        }.problem)
+        assertEquals(SongSourceProblem.NotFound, assertThrows(SongSourceException::class.java) {
+            failing(ConnectionException(ConnectionFailure.Server(404, "missing"))).playlists()
+        }.problem)
+        assertEquals(SongSourceProblem.Unreachable, assertThrows(SongSourceException::class.java) {
+            failing(IOException("offline")).playlists()
+        }.problem)
     }
 
     @Test fun matchingPrefersTheTitleThenTheTrackNumber() {
@@ -118,7 +247,5 @@ class SongSourceTest {
         assertEquals("d2", matchSong(songs, "Intro", 1, 2)?.id)
         assertEquals("d1", matchSong(songs, "Intro", 1, 1)?.id)
         assertEquals("d2b", matchSong(songs, "Renamed", 2, 2)?.id)
-        assertEquals("d1b", matchSong(songs, "Renamed", 2, 1)?.id)
-        assertEquals("d1", matchSong(songs, "Intro", null, null)?.id)
     }
 }

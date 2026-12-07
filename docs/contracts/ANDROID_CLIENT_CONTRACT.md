@@ -59,8 +59,8 @@ Out of scope for v1:
 
 ## 5. Data sources: who supplies what
 
-### 5.1 Navidrome, directly (library metadata)
-`getArtists`, `getArtist`, `getAlbum`, `getAlbumList2`, `getGenres`, `search3`, `getCoverArt`, `ping`. Used for library browsing, owned-state and cover art of owned albums. The app uses these only for what Navidrome owns.
+### 5.1 Navidrome, directly (playback, scrobbling, health)
+`stream.view`, `scrobble`, and `ping`. Navidrome is kept strictly for audio streaming/transcoding, scrobbling, and connection health; all library browsing, search, artist/album detail, owned cover art, and playlists go through Librarian.
 
 ### 5.2 Librarian (recommendations, detail, acquisition)
 
@@ -86,7 +86,8 @@ Out of scope for v1:
 | Genre page | `GET /api/genres/{tag}` |
 | Bio, details, links, year | `GET /api/artist-bio`, `/api/album-details`, `/api/album-description`, `/api/album-links`, `/api/album-year` |
 | Images | `GET /api/artwork`, `GET /api/artist-image`, owned cover art under `owned_artwork` |
-| Library browse | `GET /api/library/artists` and `GET /api/library/albums` with server cursors, plus `GET /api/library/genres` for the full genre list |
+| Library browse | `GET /api/library/artists`, `GET /api/library/albums`, and `GET /api/library/songs` with server cursors, plus `GET /api/library/genres` for the full genre list |
+| Playlists | `GET /api/playlists`, `GET /api/playlists/{id}`, `POST /api/playlists`, `PATCH /api/playlists/{id}`, `DELETE /api/playlists/{id}` (backed by Navidrome on the server) |
 | Health | `GET /api/health` |
 
 For the planned Librarian detail migration, request `enrich=false` for the first artist or album response. Queue owned tracks with `navidrome_id` as the stream and scrobble ID. Use `artwork_url` with the Librarian session and honor its private cache headers and `ETag`. The [server contract](https://github.com/abucalip/navi-librarian/blob/main/docs/contracts/SERVER_V2_CONTRACT.md#local-first-artist-and-album-detail) defines the track fields and the follow-up enrichment request.

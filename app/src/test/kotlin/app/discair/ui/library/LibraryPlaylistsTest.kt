@@ -8,7 +8,10 @@ import app.discair.model.SavedRadioMix
 import app.discair.model.filterAndSortPlaylists
 import app.discair.model.formatPlaylistDuration
 import app.discair.model.toLibraryPlaylistItem
-import app.discair.player.SubsonicParse
+import app.discair.model.LibraryPlaylistDetail
+import app.discair.model.LibrarySong
+import app.discair.player.LibrarianSongSource
+import app.discair.player.librarySongsToSongRefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -119,41 +122,49 @@ class LibraryPlaylistsTest {
         assertFalse(inbox.canDelete)
     }
 
-    @Test fun parsesSubsonicPlaylistsAndSongs() {
-        val playlistsJson = """
-            {
-              "subsonic-response": {
-                "status": "ok",
-                "playlists": {
-                  "playlist": [
-                    {"id": "pl-1", "name": "Favorites", "songCount": 12, "duration": 2400, "public": true, "changed": "2026-12-01T12:00:00Z"},
-                    {"id": "pl-2", "name": "Auto Smart", "songCount": 30, "duration": 6000, "public": false, "smart": true}
-                  ]
-                }
-              }
-            }
-        """.trimIndent()
-        val parsed = SubsonicParse.playlists(playlistsJson)
-        assertEquals(2, parsed.size)
-        assertEquals("pl-1", parsed[0].id)
-        assertTrue(parsed[0].isPublic)
-        assertFalse(parsed[0].isSmart)
-        assertTrue(parsed[1].isSmart)
+    @Test fun mapsLibrarianPlaylistsAndSongs() {
+        val regular = LibrarianSongSource.toNavidromePlaylist(
+            LibraryPlaylistDetail(
+                id = "pl-1",
+                name = "Favorites",
+                owner = "owner",
+                comment = "",
+                isPublic = true,
+                trackCount = 12,
+                duration = 2400.0,
+                changed = "2026-12-01T12:00:00Z",
+                artworkUrl = "/api/owned/artwork/pl-1",
+            ),
+        )
+        val smart = LibrarianSongSource.toNavidromePlaylist(
+            LibraryPlaylistDetail(
+                id = "pl-2",
+                name = "Auto Smart",
+                owner = "owner",
+                comment = "smart playlist",
+                isPublic = false,
+                trackCount = 30,
+                duration = 6000.0,
+            ),
+        )
+        assertEquals("pl-1", regular.id)
+        assertTrue(regular.isPublic)
+        assertFalse(regular.isSmart)
+        assertEquals("/api/owned/artwork/pl-1", regular.coverArt)
+        assertTrue(smart.isSmart)
 
-        val songsJson = """
-            {
-              "subsonic-response": {
-                "status": "ok",
-                "playlist": {
-                  "id": "pl-1",
-                  "entry": [
-                    {"id": "s-1", "title": "Track One", "artist": "Artist A", "album": "Album A", "albumId": "al-1", "duration": 200}
-                  ]
-                }
-              }
-            }
-        """.trimIndent()
-        val songs = SubsonicParse.playlistSongs(songsJson)
+        val songs = librarySongsToSongRefs(
+            listOf(
+                LibrarySong(
+                    navidromeId = "s-1",
+                    title = "Track One",
+                    artist = "Artist A",
+                    album = "Album A",
+                    albumId = "al-1",
+                    duration = 200,
+                ),
+            ),
+        )
         assertEquals(1, songs.size)
         assertEquals("s-1", songs[0].id)
         assertEquals("Track One", songs[0].title)

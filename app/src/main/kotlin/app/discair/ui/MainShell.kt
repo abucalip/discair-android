@@ -172,7 +172,7 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
     val playActions = remember(repo) {
         app.discair.player.PlayActions(
             app.discair.player.OfflineAwareSongSource(
-                app.discair.player.SubsonicSongSource(okhttp3.OkHttpClient(), { container.servers.let { Triple(it.navidromeUrl, it.navidromeUser, it.navidromePassword) } }),
+                repo.songSource(),
                 container.offline,
             ),
             player, scope, Dispatchers.IO, { id -> repo.absolute("/api/owned/artwork/$id") },
