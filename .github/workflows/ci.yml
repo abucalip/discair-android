@@ -30,7 +30,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --tests 'app.discair.net.LibrarianApiTest' --tests 'app.discair.DtoFixtureTest' --tests 'app.discair.LibraryViewModelTest' --tests 'app.discair.data.DetailTwoStageTest' --tests 'app.discair.player.PlayActionsTest' --tests 'app.discair.player.SongSourceTest' --tests 'app.discair.ui.library.LibraryPlaylistsTest' --stacktrace
 
       - name: Run focused artist identity tests
-        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --stacktrace
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --tests 'app.discair.model.WorkPageTest' --stacktrace
 
       - name: Run focused album details tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --stacktrace

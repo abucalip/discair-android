@@ -12,6 +12,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.discair.model.ArtistEditionHelpers
 import app.discair.model.EditionIdentity
+import app.discair.model.MusicWork
 import app.discair.ui.theme.Ink
 
 /** Verified edition details, attributed pressing facts, candidate pressings, and linked musical works. */
@@ -119,6 +124,7 @@ internal fun AlbumEditionSection(
         }
 
         val works = edition.distinctWorks
+        var selectedWork by remember { mutableStateOf<MusicWork?>(null) }
         if (works.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
@@ -130,14 +136,17 @@ internal fun AlbumEditionSection(
                 works.forEach { work ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         val title = work.title?.takeIf { it.isNotBlank() } ?: work.mbid
+                        val canOpenSheet = work.mbid.isNotBlank()
                         Text(
                             title,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (!work.sourceUrl.isNullOrBlank()) Ink.AccentText else MaterialTheme.colorScheme.onSurface,
-                            modifier = if (!work.sourceUrl.isNullOrBlank()) {
-                                Modifier.clickable(role = Role.Button) { uri.openUri(work.sourceUrl) }
-                            } else Modifier,
+                            color = if (canOpenSheet || !work.sourceUrl.isNullOrBlank()) Ink.AccentText else MaterialTheme.colorScheme.onSurface,
+                            modifier = when {
+                                canOpenSheet -> Modifier.clickable(role = Role.Button) { selectedWork = work }
+                                !work.sourceUrl.isNullOrBlank() -> Modifier.clickable(role = Role.Button) { uri.openUri(work.sourceUrl) }
+                                else -> Modifier
+                            },
                         )
                         ArtistEditionHelpers.formatWorkCredits(work)?.let { credits ->
                             Text(
@@ -149,6 +158,9 @@ internal fun AlbumEditionSection(
                     }
                 }
             }
+        }
+        selectedWork?.let { work ->
+            WorkDetailSheet(work = work, onDismiss = { selectedWork = null })
         }
     }
 }
