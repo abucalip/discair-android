@@ -68,6 +68,10 @@ import app.discair.ui.common.OutlinedTextField
 import app.discair.ui.common.Target
 import app.discair.ui.common.plural
 import app.discair.ui.player.LocalPlayActions
+import app.discair.ui.theme.Ink
+import app.discair.ui.theme.Layout
+import app.discair.ui.theme.LocalPalette
+import app.discair.ui.theme.themeShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,13 +88,17 @@ data class PlaylistThemeStyle(
     val text: Color,
     val mutedText: Color,
     val accent: Color,
+    val accentText: Color,
     val onAccent: Color,
+    val selectedChipBg: Color,
+    val selectedChipText: Color,
     val danger: Color,
     val titleStyle: TextStyle,
     val metaStyle: TextStyle,
     val chipStyle: TextStyle,
     val cardShape: Shape,
     val chipShape: Shape,
+    val pillShape: Shape,
     val artShape: Shape,
     val horizontalPadding: Dp = 16.dp,
     val playIcon: ImageVector = Icons.Filled.PlayArrow,
@@ -100,23 +108,54 @@ data class PlaylistThemeStyle(
 
 @Composable
 fun defaultPlaylistThemeStyle(): PlaylistThemeStyle {
+    val p = LocalPalette.current
     val cs = MaterialTheme.colorScheme
     val ty = MaterialTheme.typography
+    val controlPalette = p.layout in listOf(Layout.Gallery, Layout.Index, Layout.Bento)
+    val chipShape = when (p.layout) {
+        Layout.Gallery -> themeShape(2.dp)
+        Layout.Index -> themeShape(4.dp)
+        Layout.CoverStack -> themeShape(6.dp)
+        Layout.Flow -> themeShape(12.dp)
+        else -> themeShape(999.dp)
+    }
+    val pillShape = when (p.layout) {
+        Layout.Gallery, Layout.Index -> themeShape(2.dp)
+        Layout.CoverStack -> themeShape(4.dp)
+        Layout.Bento -> themeShape(8.dp)
+        else -> themeShape(6.dp)
+    }
+    val cardShape = when (p.layout) {
+        Layout.Gallery, Layout.Index -> themeShape(2.dp)
+        Layout.CoverStack -> themeShape(8.dp)
+        Layout.Bento -> themeShape(18.dp)
+        else -> themeShape(14.dp)
+    }
+    val artShape = when (p.layout) {
+        Layout.Gallery, Layout.Index -> themeShape(2.dp)
+        Layout.CoverStack -> themeShape(6.dp)
+        Layout.Bento -> themeShape(14.dp)
+        else -> themeShape(10.dp)
+    }
     return PlaylistThemeStyle(
-        surface = cs.surface,
-        raised = cs.surfaceVariant,
-        border = cs.outlineVariant,
-        text = cs.onSurface,
-        mutedText = cs.onSurfaceVariant,
-        accent = cs.primary,
-        onAccent = cs.onPrimary,
+        surface = p.surface,
+        raised = p.raised,
+        border = p.edge,
+        text = p.text,
+        mutedText = p.textMuted,
+        accent = p.accent,
+        accentText = Ink.AccentText,
+        onAccent = p.onAccent,
+        selectedChipBg = if (controlPalette) p.control else p.accent,
+        selectedChipText = if (controlPalette) p.onControl else p.onAccent,
         danger = cs.error,
         titleStyle = ty.titleSmall,
         metaStyle = ty.bodySmall,
-        chipStyle = ty.labelMedium,
-        cardShape = RoundedCornerShape(14.dp),
-        chipShape = RoundedCornerShape(999.dp),
-        artShape = RoundedCornerShape(10.dp),
+        chipStyle = ty.bodySmall,
+        cardShape = cardShape,
+        chipShape = chipShape,
+        pillShape = pillShape,
+        artShape = artShape,
     )
 }
 
@@ -130,6 +169,7 @@ internal fun LibraryPlaylistsContent(
     model: LibraryViewModel,
     useGrid: Boolean,
     style: PlaylistThemeStyle = defaultPlaylistThemeStyle(),
+    onOpenPlaylist: (LibraryPlaylistItem) -> Unit = {},
     onOpenInboxEdition: (Long) -> Unit = {},
     onOpenRadioMix: (String) -> Unit = {},
     onMessage: (String) -> Unit = {},
@@ -197,6 +237,7 @@ internal fun LibraryPlaylistsContent(
         when {
             item.editionId != null -> onOpenInboxEdition(item.editionId)
             item.previewId != null -> onOpenRadioMix(item.previewId)
+            item.navidromeId != null -> onOpenPlaylist(item)
             else -> playItem(item, shuffle = false)
         }
     }
@@ -217,8 +258,8 @@ internal fun LibraryPlaylistsContent(
                     Modifier
                         .heightIn(min = 36.dp)
                         .clip(style.chipShape)
-                        .background(if (selected) style.accent else style.surface)
-                        .border(1.dp, if (selected) style.accent else style.border, style.chipShape)
+                        .background(if (selected) style.selectedChipBg else style.surface)
+                        .border(1.dp, if (selected) style.selectedChipBg else style.border, style.chipShape)
                         .clickable(role = Role.Button) { model.selectPlaylistFilter(source) }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
@@ -227,7 +268,7 @@ internal fun LibraryPlaylistsContent(
                         source.label,
                         style = style.chipStyle,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (selected) style.onAccent else style.text,
+                        color = if (selected) style.selectedChipText else style.text,
                         maxLines = 1,
                     )
                 }
@@ -621,14 +662,15 @@ private fun PlaylistOverflowMenu(
 private fun SourcePill(label: String, style: PlaylistThemeStyle, overlay: Boolean = false) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (overlay) Color.Black.copy(alpha = 0.68f) else style.raised)
+            .clip(style.pillShape)
+            .background(if (overlay) style.surface.copy(alpha = 0.88f) else style.raised)
+            .border(1.dp, style.border, style.pillShape)
             .padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
         Text(
             label,
-            style = style.metaStyle,
-            color = if (overlay) Color.White else style.accent,
+            style = style.chipStyle,
+            color = if (overlay) style.text else style.accentText,
             maxLines = 1,
         )
     }

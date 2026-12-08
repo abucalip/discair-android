@@ -94,6 +94,7 @@ internal fun IndexLibrary(
     model: LibraryViewModel,
     open: Opener,
     list: LazyListState,
+    onOpenPlaylist: (app.discair.model.LibraryPlaylistItem) -> Unit = {},
     onOpenInboxEdition: (Long) -> Unit = {},
     onOpenRadioMix: (String) -> Unit = {},
 ) {
@@ -175,6 +176,7 @@ internal fun IndexLibrary(
                         onAccent = p.onAccent,
                         horizontalPadding = Gutter,
                     ),
+                    onOpenPlaylist = onOpenPlaylist,
                     onOpenInboxEdition = onOpenInboxEdition,
                     onOpenRadioMix = onOpenRadioMix,
                 )

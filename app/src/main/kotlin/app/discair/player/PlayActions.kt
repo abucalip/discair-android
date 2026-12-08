@@ -179,6 +179,14 @@ class PlayActions(
         controller.setShuffle(shuffle)
     }
 
+    /** Plays already-loaded playlist songs starting at [startIndex] (or shuffled). */
+    fun playPlaylistSongs(songs: List<SongRef>, startIndex: Int = 0, shuffle: Boolean = false) {
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return }
+        val start = if (shuffle) random.nextInt(songs.size) else startIndex.coerceIn(0, songs.lastIndex)
+        controller.playItems(songs.map(::item), start)
+        controller.setShuffle(shuffle)
+    }
+
     /** Queues a Navidrome playlist next or at the end of the queue. */
     fun queuePlaylist(playlistId: String, next: Boolean) = launch {
         val songs = withContext(io) { source.playlistSongs(playlistId) }.map(::item)
