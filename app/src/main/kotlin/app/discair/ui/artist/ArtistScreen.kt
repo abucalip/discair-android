@@ -371,7 +371,7 @@ private fun ArtistContent(
                         AlbumCover(name, album.name, null, Modifier.size(48.dp), rgid = album.releaseGroupMbid)
                         Column(Modifier.weight(1f).padding(start = 16.dp)) {
                             Text(album.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            val sub = listOfNotNull(album.year?.toString(), if (album.popularity > 0) abbreviate(album.popularity) + " listens" else null).joinToString(" · ")
+                            val sub = listOfNotNull("Essentials".takeIf { album.essential }, album.year?.toString(), if (album.popularity > 0) abbreviate(album.popularity) + " listens" else null).joinToString(" · ")
                             if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         GetAlbumButton(name, album.name, pageMetadata(name, album.name, album.year))
