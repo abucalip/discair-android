@@ -330,6 +330,8 @@ internal fun BentoRadioNow(
     status: String?,
     onClose: () -> Unit,
     onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {},
+    onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
     val t = bentoTones()
@@ -364,6 +366,7 @@ internal fun BentoRadioNow(
                         } else {
                             Icon(BentoIcons.Radio, null, tint = p.control, modifier = Modifier.size(64.dp))
                         }
+                        RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd), badgeSize = 36.dp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BentoPlayingBars(state.isPlaying)

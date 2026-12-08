@@ -52,6 +52,7 @@ data class RadioNow(
     val playId: Long?,
     val inLibrary: Boolean,
     val coverUrl: String?,
+    val album: String? = null,
 ) {
     /** Contract 3.2: Download is enabled only when the state is `ok` and the song has been heard long enough to have a play id. */
     val canDownload: Boolean get() = state == RadioNowState.Ok && playId != null
@@ -64,7 +65,7 @@ data class RadioNow(
     }
 
     companion object {
-        val Unknown = RadioNow(RadioNowState.Unavailable, null, null, null, null, false, null)
+        val Unknown = RadioNow(RadioNowState.Unavailable, null, null, null, null, false, null, null)
     }
 }
 
@@ -89,6 +90,7 @@ private fun JsonObject.toNow() = RadioNow(
     playId = long("play_id"),
     inLibrary = flag("in_library") ?: false,
     coverUrl = text("cover_url")?.takeIf { it.isNotBlank() },
+    album = text("album")?.takeIf { it.isNotBlank() },
 )
 
 /**

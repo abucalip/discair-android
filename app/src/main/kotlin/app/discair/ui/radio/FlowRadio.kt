@@ -245,6 +245,7 @@ private fun HeardRow(play: RadioPlay, download: RadioDownload, failure: String?,
 internal fun FlowRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
     artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
     val coverShape = RoundedCornerShape(FlowRadioRules.LIVE_COVER_RADIUS.dp)
@@ -263,6 +264,7 @@ internal fun FlowRadioNow(
             Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.widthIn(max = FlowRadioRules.LIVE_COVER.dp).fillMaxWidth().aspectRatio(1f).flowDepth(3, coverShape, p).clip(coverShape)) {
                     Cover(artwork, Modifier.fillMaxSize(), rect = true)
+                    RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd))
                 }
             }
             FlowTag(CoverStackRadioRules.airTag(state.isPlaying), tint = p.accentDim, labelColor = p.text)

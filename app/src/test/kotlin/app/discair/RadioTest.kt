@@ -157,6 +157,17 @@ class RadioTest {
         assertEquals("boom", app.discair.ui.settings.scrobblingText(null, "boom"))
     }
 
+    @Test fun nowParsesAlbumFieldWhenPresent() {
+        val withAlbum = app.discair.model.parseRadioNow(
+            """{"state":"ok","raw_title":"Massive Attack - Teardrop","artist":"Massive Attack","title":"Teardrop","album":"Mezzanine","play_id":7,"in_library":false,"cover_url":"/api/radio/stations/1/now-cover?v=abc"}""",
+        )
+        assertEquals("Mezzanine", withAlbum.album)
+        val withoutAlbum = app.discair.model.parseRadioNow(
+            """{"state":"ok","raw_title":"Air - Sexy Boy","artist":"Air","title":"Sexy Boy","album":"  ","play_id":8,"in_library":false,"cover_url":null}""",
+        )
+        assertEquals(null, withoutAlbum.album)
+    }
+
     @Test fun logoReaderStopsOneByteOverTheCap() {
         val big = java.io.ByteArrayInputStream(ByteArray(app.discair.data.RADIO_LOGO_MAX_BYTES + 500))
         assertEquals(app.discair.data.RADIO_LOGO_MAX_BYTES + 1, app.discair.ui.settings.readLogo { big }!!.size)

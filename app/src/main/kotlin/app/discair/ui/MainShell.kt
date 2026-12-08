@@ -273,6 +273,11 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
                 if (playerState.current?.isRadio == true) app.discair.ui.radio.RadioNowPlayingSheet(
                     playerState, player, radio, sleepTimer, onDismiss = { nowPlayingOpen = false },
                     onOpenHeard = { nowPlayingOpen = false; nav.navigate(HeardRoute) { launchSingleTop = true } },
+                    onOpenArtist = { artist -> nowPlayingOpen = false; open.artist(artist, null, null, null) },
+                    onOpenAlbum = { artist, album ->
+                        nowPlayingOpen = false
+                        open.album(app.discair.ui.common.routeKey(artist, album), artist, album, null, null)
+                    },
                 ) else NowPlayingSheet(
                     playerState, player, container.lyrics, extras = playerExtras, settings = container.playerSettings, onDismiss = { nowPlayingOpen = false }, onSignIn = { nowPlayingOpen = false; model.sessionExpired() },
                     onOpenArtist = { song -> nowPlayingOpen = false; open.artist(song.artist, null, null, null) },

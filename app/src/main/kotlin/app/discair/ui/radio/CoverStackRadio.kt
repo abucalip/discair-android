@@ -284,6 +284,7 @@ private fun Modifier.width64(): Modifier = this.then(Modifier.size(width = 64.dp
 internal fun CoverStackRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
     artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
     val coverShape = RoundedCornerShape(14.dp)
@@ -303,7 +304,10 @@ internal fun CoverStackRadioNow(
                 Box(
                     Modifier.widthIn(max = 296.dp).fillMaxWidth().aspectRatio(1f).coverStackShadow(coverShape, p, 5f).clip(coverShape)
                         .border(CoverStackRules.outline(p).dp, p.edgeStrong, coverShape),
-                ) { Cover(artwork, Modifier.fillMaxSize(), rect = true) }
+                ) {
+                    Cover(artwork, Modifier.fillMaxSize(), rect = true)
+                    RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd))
+                }
             }
             CoverStackTag(CoverStackRadioRules.airTag(state.isPlaying))
             Text(
