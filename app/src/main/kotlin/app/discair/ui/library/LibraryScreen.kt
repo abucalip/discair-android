@@ -79,6 +79,7 @@ import androidx.compose.runtime.collectAsState
 @Composable
 fun LibraryScreen(
     open: Opener,
+    onOpenPlaylist: (app.discair.model.LibraryPlaylistItem) -> Unit = {},
     onOpenInboxEdition: (Long) -> Unit = {},
     onOpenRadioMix: (String) -> Unit = {},
 ) {
@@ -92,15 +93,15 @@ fun LibraryScreen(
     val cell = 160f
 
     // Soft Brut draws its own arrangement (CoverStackLibrary.kt); every other theme continues below.
-    if (app.discair.ui.common.isCoverStack()) { CoverStackLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
+    if (app.discair.ui.common.isCoverStack()) { CoverStackLibrary(state, model, open, list, onOpenPlaylist, onOpenInboxEdition, onOpenRadioMix); return }
     // Flow draws its own arrangement (FlowLibrary.kt); the shell's bar carries its large title.
-    if (app.discair.ui.common.isFlow()) { FlowLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
+    if (app.discair.ui.common.isFlow()) { FlowLibrary(state, model, open, list, onOpenPlaylist, onOpenInboxEdition, onOpenRadioMix); return }
     // Gallery draws its own arrangement (GalleryLibrary.kt): the page head is the page's, there is no wordmark bar over it.
-    if (app.discair.ui.common.isGallery()) { GalleryLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
+    if (app.discair.ui.common.isGallery()) { GalleryLibrary(state, model, open, list, onOpenPlaylist, onOpenInboxEdition, onOpenRadioMix); return }
     // Index draws its own arrangement (IndexLibrary.kt) under the shell's Home bar, with its own Genres tab.
-    if (app.discair.ui.common.isIndex()) { IndexLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
+    if (app.discair.ui.common.isIndex()) { IndexLibrary(state, model, open, list, onOpenPlaylist, onOpenInboxEdition, onOpenRadioMix); return }
     // Bento draws its own arrangement (BentoLibrary.kt) under the shell's Bento header.
-    if (app.discair.ui.common.isBento()) { BentoLibrary(state, model, open, list, onOpenInboxEdition, onOpenRadioMix); return }
+    if (app.discair.ui.common.isBento()) { BentoLibrary(state, model, open, list, onOpenPlaylist, onOpenInboxEdition, onOpenRadioMix); return }
 
     Column(Modifier.fillMaxSize()) {
         PageHeading("Library", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), large = true)
@@ -117,6 +118,7 @@ fun LibraryScreen(
                     state = state,
                     model = model,
                     useGrid = false,
+                    onOpenPlaylist = onOpenPlaylist,
                     onOpenInboxEdition = onOpenInboxEdition,
                     onOpenRadioMix = onOpenRadioMix,
                 )

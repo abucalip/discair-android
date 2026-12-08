@@ -81,6 +81,7 @@ internal fun CoverStackLibrary(
     model: LibraryViewModel,
     open: Opener,
     list: LazyListState,
+    onOpenPlaylist: (app.discair.model.LibraryPlaylistItem) -> Unit = {},
     onOpenInboxEdition: (Long) -> Unit = {},
     onOpenRadioMix: (String) -> Unit = {},
 ) {
@@ -114,6 +115,7 @@ internal fun CoverStackLibrary(
                         accent = p.accent,
                         onAccent = p.onAccent,
                     ),
+                    onOpenPlaylist = onOpenPlaylist,
                     onOpenInboxEdition = onOpenInboxEdition,
                     onOpenRadioMix = onOpenRadioMix,
                 )

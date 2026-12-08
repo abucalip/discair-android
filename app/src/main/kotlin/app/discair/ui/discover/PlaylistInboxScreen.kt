@@ -179,7 +179,14 @@ internal fun RadioMixDetailScreen(id: String, onBack: () -> Unit, onPlay: (List<
                                         withContext(Dispatchers.IO) { repo.unpinRadioMix(id) }
                                         actionNotice = "Removed from Saved Mixes."
                                     } else {
-                                        val saved = withContext(Dispatchers.IO) { repo.pinRadioMix(id) }
+                                        val datedTitle = RadioMixRules.savedMixTitle(
+                                            kind = mix?.kind ?: "discovery",
+                                            tag = null,
+                                            serverTitle = mix?.title,
+                                        )
+                                        val saved = withContext(Dispatchers.IO) {
+                                            repo.pinRadioMix(id, app.discair.model.PinRadioMixRequest(title = datedTitle, autoExport = true))
+                                        }
                                         actionNotice = if (saved.status == "exported") {
                                             "Saved · already in Navidrome."
                                         } else {

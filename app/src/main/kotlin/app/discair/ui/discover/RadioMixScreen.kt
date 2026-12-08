@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import app.discair.model.PinRadioMixRequest
 import app.discair.model.RadioMixRequest
 import app.discair.model.SavedRadioMix
 import app.discair.ui.common.OutlinedButton
@@ -397,6 +398,14 @@ internal fun RadioMixScreen(kind: String, artistMbid: String?, onBack: () -> Uni
                             )
                             val id = mix.previewId
                             if (mix.state == "ready" && id != null) {
+                                val title = RadioMixRules.savedMixTitle(
+                                    kind = kind,
+                                    tag = tag.takeIf { artistMbid == null },
+                                    serverTitle = mix.title,
+                                )
+                                withContext(Dispatchers.IO) {
+                                    runCatching { repo.pinRadioMix(id, PinRadioMixRequest(title = title, autoExport = true)) }
+                                }
                                 previewId = id
                             } else message = mix.explanation
                         } catch (e: CancellationException) {
@@ -440,6 +449,30 @@ internal object RadioMixRules {
             t.isNotEmpty() && t.length <= 24 -> "Generate $t mix"
             else -> "Generate mix"
         }
+    }
+
+    private val mixDateFormatter: java.time.format.DateTimeFormatter =
+        java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US)
+
+    /** Names a saved mix from its seed genre/tag or artist/server title plus a date. */
+    fun savedMixTitle(
+        kind: String,
+        tag: String?,
+        serverTitle: String?,
+        date: java.time.LocalDate = java.time.LocalDate.now(),
+    ): String {
+        val formattedDate = date.format(mixDateFormatter)
+        val cleanTag = tag?.trim().orEmpty()
+        val base = when {
+            cleanTag.isNotEmpty() -> {
+                val titled = cleanTag.replaceFirstChar { if (it.isLowerCase()) it.titlecase(java.util.Locale.US) else it.toString() }
+                "$titled Mix"
+            }
+            !serverTitle.isNullOrBlank() -> serverTitle.trim()
+            kind == "artist" -> "Artist Radio"
+            else -> "Discovery Mix"
+        }
+        return if (base.endsWith(formattedDate)) base else "$base · $formattedDate"
     }
 }
 

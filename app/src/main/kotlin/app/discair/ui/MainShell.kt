@@ -422,6 +422,23 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
                             onBack = { nav.popBackStack() }, onPlay = { player.playOrderedItems(it) })
                     }
                 }
+                composable<RadioMixDetailRoute> { entry ->
+                    Opaque {
+                        app.discair.ui.discover.RadioMixDetailScreen(
+                            entry.toRoute<RadioMixDetailRoute>().id,
+                            onBack = { nav.popBackStack() },
+                            onPlay = { player.playOrderedItems(it) },
+                        )
+                    }
+                }
+                composable<PlaylistDetailRoute> { entry ->
+                    Opaque {
+                        app.discair.ui.library.PlaylistDetailScreen(
+                            entry.toRoute<PlaylistDetailRoute>(),
+                            onBack = { nav.popBackStack() },
+                        )
+                    }
+                }
                 composable<InboxEditionRoute> { entry ->
                     Opaque {
                         InboxEditionScreen(entry.toRoute<InboxEditionRoute>().id,
@@ -433,8 +450,19 @@ fun MainShell(state: UiState, model: AppViewModel, container: AppContainer) {
                         Opaque {
                             LibraryScreen(
                                 open = open,
+                                onOpenPlaylist = { item ->
+                                    val nid = item.navidromeId ?: return@LibraryScreen
+                                    nav.navigate(
+                                        PlaylistDetailRoute(
+                                            id = nid,
+                                            title = item.title,
+                                            isSmart = item.source == app.discair.model.PlaylistSource.Smart,
+                                            isPublic = item.isPublic,
+                                        ),
+                                    ) { launchSingleTop = true }
+                                },
                                 onOpenInboxEdition = { id -> nav.navigate(InboxEditionRoute(id)) { launchSingleTop = true } },
-                                onOpenRadioMix = { nav.navigate(RadioMixRoute()) { launchSingleTop = true } },
+                                onOpenRadioMix = { id -> nav.navigate(RadioMixDetailRoute(id)) { launchSingleTop = true } },
                             )
                         }
                     }

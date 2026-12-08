@@ -85,6 +85,7 @@ internal fun BentoLibrary(
     model: LibraryViewModel,
     open: Opener,
     list: LazyListState,
+    onOpenPlaylist: (app.discair.model.LibraryPlaylistItem) -> Unit = {},
     onOpenInboxEdition: (Long) -> Unit = {},
     onOpenRadioMix: (String) -> Unit = {},
 ) {
@@ -259,6 +260,7 @@ internal fun BentoLibrary(
                         artShape = RoundedCornerShape(14.dp),
                         horizontalPadding = Side,
                     ),
+                    onOpenPlaylist = onOpenPlaylist,
                     onOpenInboxEdition = onOpenInboxEdition,
                     onOpenRadioMix = onOpenRadioMix,
                 )
