@@ -22,6 +22,19 @@ object FlowHomeRules {
     const val SIDE_ALPHA = 0.75f
     const val SIDE_OVERHANG_DP = 70
     const val CAROUSEL_HEIGHT_DP = 236
+    const val SIDE_SCALE = SIDE_DP.toFloat() / CENTER_DP.toFloat()
+
+    /** Interpolated scale for a carousel page at [pageOffset] (0 = centred, 1 = neighbour). */
+    fun carouselScale(pageOffset: Float): Float {
+        val t = kotlin.math.abs(pageOffset).coerceIn(0f, 1f)
+        return 1f + (SIDE_SCALE - 1f) * t
+    }
+
+    /** Interpolated alpha for a carousel page at [pageOffset] (0 = centred, 1 = neighbour). */
+    fun carouselAlpha(pageOffset: Float): Float {
+        val t = kotlin.math.abs(pageOffset).coerceIn(0f, 1f)
+        return 1f + (SIDE_ALPHA - 1f) * t
+    }
 
     /** One cover in the carousel and what the lines and buttons under it need. [albumId] is the library album when the album is owned. */
     data class Item(val artist: String, val title: String, val year: Int?, val genre: String?, val albumId: String?, val artworkUrl: String?)

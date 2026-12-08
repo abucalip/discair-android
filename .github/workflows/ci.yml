@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --tests 'app.discair.model.WorkPageTest' --stacktrace
 
       - name: Run focused album details tests
-        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --stacktrace
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --tests 'app.discair.ui.FlowHomeRulesTest' --stacktrace
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace

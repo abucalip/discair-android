@@ -79,4 +79,16 @@ class FlowHomeRulesTest {
         assertEquals(220, FlowHomeRules.CENTER_DP); assertEquals(160, FlowHomeRules.SIDE_DP)
         assertEquals(0.75f, FlowHomeRules.SIDE_ALPHA, 0f); assertEquals(70, FlowHomeRules.SIDE_OVERHANG_DP); assertEquals(236, FlowHomeRules.CAROUSEL_HEIGHT_DP)
     }
+
+    @Test fun carouselScaleAndAlphaInterpolateBetweenCentreAndNeighbour() {
+        assertEquals(1f, FlowHomeRules.carouselScale(0f), 0.0001f)
+        assertEquals(FlowHomeRules.SIDE_SCALE, FlowHomeRules.carouselScale(1f), 0.0001f)
+        assertEquals(FlowHomeRules.SIDE_SCALE, FlowHomeRules.carouselScale(-2f), 0.0001f)
+        assertEquals((1f + FlowHomeRules.SIDE_SCALE) / 2f, FlowHomeRules.carouselScale(0.5f), 0.0001f)
+
+        assertEquals(1f, FlowHomeRules.carouselAlpha(0f), 0.0001f)
+        assertEquals(FlowHomeRules.SIDE_ALPHA, FlowHomeRules.carouselAlpha(1f), 0.0001f)
+        assertEquals(FlowHomeRules.SIDE_ALPHA, FlowHomeRules.carouselAlpha(-1.5f), 0.0001f)
+        assertEquals((1f + FlowHomeRules.SIDE_ALPHA) / 2f, FlowHomeRules.carouselAlpha(0.5f), 0.0001f)
+    }
 }
