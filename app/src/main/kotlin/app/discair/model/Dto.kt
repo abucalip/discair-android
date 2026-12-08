@@ -219,6 +219,7 @@ data class MissingAlbum(
     val key: String = "",
     val popularity: Long = 0,
     @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
+    val essential: Boolean = false,
 )
 
 @Serializable
