@@ -6,7 +6,6 @@ import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.filled.List
@@ -35,9 +38,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,9 +49,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.absoluteValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -229,24 +234,23 @@ private fun Carousel(
         FlowHomeRules.Tab.Played -> { state = recent.mapItems(); retry = retryRecent }
     }
     val items = (state as? Load.Ready)?.value.orEmpty()
-    var index by remember(tab) { mutableIntStateOf(0) }
-    val at = FlowHomeRules.clamp(index, items.size)
-    val item = items.getOrNull(at)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowTabs(FlowHomeRules.labels, tab.ordinal, { onTab(FlowHomeRules.Tab.entries[it]) }, Modifier.padding(horizontal = Gutter).fillMaxWidth())
         when {
             state is Load.Loading -> {
-                Covers(null, null, null, 0, {}, {})
+                LoadingCovers()
                 Column(Modifier.fillMaxWidth().padding(horizontal = Gutter), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.width(120.dp).height(26.dp).clip(RoundedCornerShape(10.dp)).background(p.raised))
                     Box(Modifier.width(210.dp).height(16.dp).clip(RoundedCornerShape(10.dp)).background(p.raised))
                 }
             }
             state is Load.Failed -> app.discair.ui.home.Inline(state.failure.message, retry)
-            item == null -> Muted(FlowHomeRules.empty(tab), Modifier.fillMaxWidth())
-            else -> {
-                val (prev, next) = FlowHomeRules.neighbours(at, items.size)
-                Covers(item, prev?.let { items[it] }, next?.let { items[it] }, items.size, { delta -> index = FlowHomeRules.step(at, items.size, delta) }, {})
+            items.isEmpty() -> Muted(FlowHomeRules.empty(tab), Modifier.fillMaxWidth())
+            else -> key(tab) {
+                val pagerState = rememberPagerState(initialPage = 0, pageCount = { items.size })
+                val at = FlowHomeRules.clamp(pagerState.currentPage, items.size)
+                val item = items[at]
+                Covers(items, pagerState)
                 val year = if (tab == FlowHomeRules.Tab.Picks) rememberAlbumYear(item.artist, item.title, item.year) else item.year
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = Gutter).clickable(role = Role.Button) {
@@ -277,46 +281,65 @@ private fun Load<List<ShelfAlbum>>.mapItems(): Load<List<FlowHomeRules.Item>> = 
 }
 
 /**
- * The cover carousel: the centred cover at 220dp with depth level 3, its neighbours at 160dp and 75% opacity, cut by the screen edge. A swipe
- * moves it; a tap on a neighbour brings it to the centre. With [centre] null it draws three blank covers (loading).
+ * The cover carousel: a horizontally scrollable pager with the centred cover at 220dp (depth level 3) and its neighbours scaled down
+ * to 160dp and 75% opacity. Dragging left or right scrolls smoothly; tapping a neighbour brings it to the centre.
  */
 @Composable
-private fun Covers(centre: FlowHomeRules.Item?, left: FlowHomeRules.Item?, right: FlowHomeRules.Item?, count: Int, onSwipe: (Int) -> Unit, @Suppress("UNUSED_PARAMETER") unused: () -> Unit) {
+private fun Covers(items: List<FlowHomeRules.Item>, pagerState: PagerState) {
     val p = LocalPalette.current
-    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     val small = RoundedCornerShape(FlowRules.RADIUS_COVER.dp)
-    val sideSize = FlowHomeRules.SIDE_DP.dp
-    val blank = centre == null
-    Box(
-        Modifier.fillMaxWidth().height(FlowHomeRules.CAROUSEL_HEIGHT_DP.dp).clip(androidx.compose.ui.graphics.RectangleShape)
-            .pointerInput(count) {
-                if (count < 2) return@pointerInput
-                var drag = 0f
-                detectHorizontalDragGestures(
-                    onDragStart = { drag = 0f },
-                    onHorizontalDrag = { _, amount -> drag += amount },
-                    onDragEnd = { FlowHomeRules.swipeDelta(drag / density.density)?.let(onSwipe) },
-                )
-            }
-            .semantics { if (!blank) stateDescription = "Swipe left or right for another album" },
+    val centerSize = FlowHomeRules.CENTER_DP.dp
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().height(FlowHomeRules.CAROUSEL_HEIGHT_DP.dp)
+            .semantics { stateDescription = "Swipe left or right for another album" },
+        contentAlignment = Alignment.Center,
     ) {
-        if (blank || left != null) SideCover(left, Alignment.CenterStart, -FlowHomeRules.SIDE_OVERHANG_DP, sideSize, small, p, onTap = { onSwipe(-1) })
-        if (blank || right != null) SideCover(right, Alignment.CenterEnd, FlowHomeRules.SIDE_OVERHANG_DP, sideSize, small, p, onTap = { onSwipe(1) })
-        val centreModifier = Modifier.align(Alignment.Center).size(FlowHomeRules.CENTER_DP.dp).flowDepth(3, small, p).clip(small)
-        if (centre != null) AlbumCover(centre.artist, centre.title, centre.artworkUrl, centreModifier, rect = true)
-        else Box(centreModifier.background(p.raised))
+        val horizontalPadding = ((maxWidth - centerSize) / 2).coerceAtLeast(0.dp)
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            pageSize = PageSize.Fixed(centerSize),
+            beyondViewportPageCount = 1,
+            verticalAlignment = Alignment.CenterVertically,
+        ) { page ->
+            val item = items[page]
+            val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue
+            val scale = FlowHomeRules.carouselScale(pageOffset)
+            val alpha = FlowHomeRules.carouselAlpha(pageOffset)
+            val isCentred = pageOffset < 0.5f
+            val baseModifier = Modifier
+                .size(centerSize)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    this.alpha = alpha
+                }
+                .then(if (isCentred) Modifier.flowDepth(3, small, p) else Modifier)
+                .clip(small)
+                .then(
+                    if (page != pagerState.currentPage) {
+                        Modifier.clickable(role = Role.Button, onClickLabel = "Show ${item.title}") {
+                            scope.launch { pagerState.animateScrollToPage(page) }
+                        }
+                    } else Modifier,
+                )
+            AlbumCover(item.artist, item.title, item.artworkUrl, baseModifier, rect = true)
+        }
     }
 }
 
+/** Three blank placeholder covers while the carousel is loading. */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.SideCover(
-    item: FlowHomeRules.Item?, at: Alignment, offset: Int, size: androidx.compose.ui.unit.Dp,
-    shape: RoundedCornerShape, p: app.discair.ui.theme.Palette, onTap: () -> Unit,
-) {
-    val m = Modifier.align(at).offset(x = offset.dp).size(size).alpha(FlowHomeRules.SIDE_ALPHA).clip(shape)
-    if (item == null) Box(m.background(p.raised))
-    else Box(m.clickable(role = Role.Button, onClickLabel = "Show ${item.title}", onClick = onTap)) {
-        AlbumCover(item.artist, item.title, item.artworkUrl, Modifier.fillMaxSize(), rect = true)
+private fun LoadingCovers() {
+    val p = LocalPalette.current
+    val small = RoundedCornerShape(FlowRules.RADIUS_COVER.dp)
+    val sideSize = FlowHomeRules.SIDE_DP.dp
+    Box(Modifier.fillMaxWidth().height(FlowHomeRules.CAROUSEL_HEIGHT_DP.dp).clip(androidx.compose.ui.graphics.RectangleShape)) {
+        Box(Modifier.align(Alignment.CenterStart).offset(x = (-FlowHomeRules.SIDE_OVERHANG_DP).dp).size(sideSize).alpha(FlowHomeRules.SIDE_ALPHA).clip(small).background(p.raised))
+        Box(Modifier.align(Alignment.CenterEnd).offset(x = FlowHomeRules.SIDE_OVERHANG_DP.dp).size(sideSize).alpha(FlowHomeRules.SIDE_ALPHA).clip(small).background(p.raised))
+        Box(Modifier.align(Alignment.Center).size(FlowHomeRules.CENTER_DP.dp).flowDepth(3, small, p).clip(small).background(p.raised))
     }
 }
 
