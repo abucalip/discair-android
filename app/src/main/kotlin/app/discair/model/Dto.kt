@@ -318,6 +318,7 @@ data class SimilarAlbum(
 @Serializable
 data class AlbumSections(
     val album: AlbumSection = AlbumSection(),
+    @SerialName("album_artists") val albumArtists: Section<SimilarArtist> = Section(),
     val genre: GenreValue = GenreValue(),
     val description: DescriptionSection = DescriptionSection(),
     val tracks: Section<Track> = Section(),

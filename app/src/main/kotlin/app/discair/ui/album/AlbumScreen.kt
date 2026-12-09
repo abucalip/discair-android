@@ -188,7 +188,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true },
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
             ),
             open, list,
         )
@@ -201,7 +201,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true },
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
             ),
             open, list, onTint,
         )
@@ -214,7 +214,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true },
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
             ),
             open, list,
         )
@@ -227,7 +227,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true },
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
             ),
             open, list,
         )
@@ -240,7 +240,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true },
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
             ),
             open, list,
         )
@@ -303,6 +303,9 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                     artist, title, pageMetadata(artist, title, year, info?.releaseGroupMbid),
                 )
             }
+        }
+        if (s.albumArtists.items.size >= 2) {
+            item { AlbumArtistsRow(s.albumArtists.items, open, Modifier.padding(top = 8.dp)) }
         }
         item {
             InfoReviewsTabs(

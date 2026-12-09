@@ -92,6 +92,7 @@ internal class CoverStackAlbumData(
     val similarArtists: List<SimilarArtist>,
     val pathsOn: Boolean,
     val onPaths: () -> Unit,
+    val albumArtists: List<SimilarArtist> = emptyList(),
 )
 
 /**
@@ -131,6 +132,7 @@ internal fun CoverStackAlbumContent(d: CoverStackAlbumData, open: Opener, list: 
                     MetaLine(d, open)
                     if (!d.owned) Text("Not in your library", color = p.caution, style = MaterialTheme.typography.bodyMedium)
                 }
+                if (d.albumArtists.size >= 2) AlbumArtistsRow(d.albumArtists, open)
                 if (albumId != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { play.playAlbum(albumId) }, Modifier.heightIn(min = Target)) {
                         Icon(ArtIcons.Play, contentDescription = null, Modifier.size(20.dp)); Text(" Play")
