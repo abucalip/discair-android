@@ -119,6 +119,7 @@ internal fun FlowAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyLi
             }
             item { Summary(d.tracks.size, d.tracks.sumOf { it.durationSeconds ?: 0 }, d.tracks.count { it.owned }) }
         }
+        if (d.albumArtists.size >= 2) item { AlbumArtistsRow(d.albumArtists, open) }
         item { InfoReviewsTabs(d.artist, d.title, d.description, d.descriptionFinished, d.booklet, mbid = d.info?.releaseGroupMbid, editionIdentity = d.info?.editionIdentity, navidromeId = d.albumId ?: d.info?.id ?: d.route.id) }
         if (d.similarAlbums.isNotEmpty()) {
             item { FlowHeading("Similar albums", Modifier.padding(top = 20.dp, bottom = 10.dp)) }
