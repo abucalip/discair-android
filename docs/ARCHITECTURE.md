@@ -32,7 +32,7 @@ Paths are relative to the repository root.
 | --- | --- |
 | App shell, navigation, routes, and genre views | `app/src/main/kotlin/app/discair/ui/` |
 | Home, library, album, and artist screens | `app/src/main/kotlin/app/discair/ui/home/`, `ui/library/`, `ui/album/`, `ui/artist/` |
-| Discover, radio, search, downloads, and stats screens | `app/src/main/kotlin/app/discair/ui/discover/`, `ui/radio/`, `ui/search/`, `ui/downloads/`, `ui/stats/` |
+| Discover, radio, search, downloads, and stats screens | `app/src/main/kotlin/app/discair/ui/discover/`, `ui/radio/`, `ui/search/` (`SearchViewModel.kt`, `SearchScreen.kt`), `ui/downloads/`, `ui/stats/` |
 | Discover Fresh Releases | `model/FreshReleases.kt`, `ui/discover/FreshReleasesPage.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `FreshReleasesTest` |
 | Discover Cover Color | `model/CoverColor.kt`, `ui/discover/CoverColorPage.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `CoverColorTest` |
 | Multilingual artist, work & edition identity | `model/ArtistEditionIdentity.kt`, `model/WorkPage.kt`, `ui/artist/ArtistIdentitySections.kt`, `ui/album/AlbumEditionSection.kt`, `ui/album/WorkDetailSheet.kt`, `data/Repository.kt` under `app/src/main/kotlin/app/discair/`; `ArtistEditionIdentityTest`, `WorkPageTest` |

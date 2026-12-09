@@ -26,11 +26,10 @@ import app.discair.ui.common.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -42,12 +41,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.discair.model.SearchEvent
 import app.discair.model.SearchResult
-import app.discair.net.ConnectionException
-import app.discair.net.classifyException
 import app.discair.ui.Opener
 import app.discair.ui.common.Cover
+import app.discair.ui.common.IndexListsRules
 import app.discair.ui.common.LocalRepository
 import app.discair.ui.common.OwnedMark
 import app.discair.ui.common.PageHeading
@@ -55,20 +52,15 @@ import app.discair.ui.common.RowDivider
 import app.discair.ui.common.Target
 import app.discair.ui.common.routeKey
 import app.discair.ui.theme.Ink
-import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
 
 /** Where a search stands. Results stay in the order the server streamed them; nothing is re-ranked here. */
-internal data class SearchState(
+data class SearchState(
     val results: List<SearchResult> = emptyList(),
     val running: Boolean = false,
     val done: Boolean = false,
     val partial: Boolean = false,
     val sourceProblem: Boolean = false,
+    val indexNotice: String? = null,
     val error: String? = null,
 )
 
@@ -97,59 +89,40 @@ internal val typeOrder = listOf("artist" to "Artists", "album" to "Albums", "son
 @Composable
 fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
     val repo = LocalRepository.current
-    var state by remember { mutableStateOf(SearchState()) }
+    val vm: SearchViewModel = viewModel(
+        key = "search-${System.identityHashCode(repo)}",
+        factory = SearchViewModelFactory(repo),
+    )
+    val state by vm.state.collectAsState()
     val focus = remember { FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
-    // A new query waits 400 ms for more typing, then replaces the running one (its stream is dropped).
-    LaunchedEffect(repo, text) {
-        val query = text.trim()
-        if (query.isEmpty()) { state = SearchState(); return@LaunchedEffect }
-        delay(400)
-        state = SearchState(running = true)
-        val collected = ArrayList<SearchResult>()
-        try {
-            withContext(Dispatchers.IO) {
-                val context = currentCoroutineContext()
-                repo.search(query.take(200)) { event ->
-                    // Ignore events from a query that has already been replaced.
-                    context.ensureActive()
-                    when (event) {
-                        is SearchEvent.Result -> { collected += event.result; state = state.copy(results = collected.toList()) }
-                        is SearchEvent.Source ->
-                            if (event.source.state in setOf("failed", "timeout", "rate_limited")) state = state.copy(sourceProblem = true)
-                        is SearchEvent.Done -> state = state.copy(running = false, done = true, partial = event.partial)
-                        is SearchEvent.Error -> state = state.copy(running = false, error = event.message)
-                        SearchEvent.Capabilities -> Unit
-                    }
-                }
-            }
-            if (state.running) state = state.copy(running = false, done = true)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            val failure = (e as? ConnectionException)?.failure ?: classifyException(e, networkAvailable = true)
-            state = state.copy(running = false, error = failure.message)
-        }
-    }
+    LaunchedEffect(vm, text) { vm.onQueryChange(text) }
     LaunchedEffect(Unit) { if (text.isEmpty()) focus.requestFocus() }
+
+    val status = when {
+        state.error != null -> state.error
+        text.isBlank() -> null
+        state.indexNotice != null && state.results.isEmpty() -> state.indexNotice
+        state.running && state.results.isEmpty() -> "Searching…"
+        state.running -> "Still searching…"
+        state.done && state.results.isEmpty() -> "No matches."
+        state.indexNotice != null -> state.indexNotice
+        state.sourceProblem || state.partial -> "Some sources did not answer, so this may be incomplete."
+        else -> null
+    }
+    val onSearchKey: () -> Unit = {
+        keyboard?.hide()
+        vm.submitNow(text)
+    }
 
     // Soft Brut draws its own arrangement (CoverStackSearch.kt); every other theme continues below.
     if (app.discair.ui.common.isCoverStack() || app.discair.ui.common.isFlow() || app.discair.ui.common.isGallery() || app.discair.ui.common.isIndex() || app.discair.ui.common.isBento()) {
-        val cs = when {
-            state.error != null -> state.error
-            text.isBlank() -> null
-            state.running && state.results.isEmpty() -> "Searching…"
-            state.running -> "Still searching…"
-            state.done && state.results.isEmpty() -> "No matches."
-            state.sourceProblem || state.partial -> "Some sources did not answer, so this may be incomplete."
-            else -> null
-        }
-        if (app.discair.ui.common.isBento()) BentoSearch(text, onText, state, cs, focus, { keyboard?.hide() }, open)
-        else if (app.discair.ui.common.isIndex()) IndexSearch(text, onText, state, cs, focus, { keyboard?.hide() }, open)
-        else if (app.discair.ui.common.isGallery()) GallerySearch(text, onText, state, cs, focus, { keyboard?.hide() }, open)
-        else if (app.discair.ui.common.isFlow()) FlowSearch(text, onText, state, cs, focus, { keyboard?.hide() }, open)
-        else CoverStackSearch(text, onText, state, cs, focus, { keyboard?.hide() }, open)
+        if (app.discair.ui.common.isBento()) BentoSearch(text, onText, state, status, focus, onSearchKey, open)
+        else if (app.discair.ui.common.isIndex()) IndexSearch(text, onText, state, status, focus, onSearchKey, open)
+        else if (app.discair.ui.common.isGallery()) GallerySearch(text, onText, state, status, focus, onSearchKey, open)
+        else if (app.discair.ui.common.isFlow()) FlowSearch(text, onText, state, status, focus, onSearchKey, open)
+        else CoverStackSearch(text, onText, state, status, focus, onSearchKey, open)
         return
     }
 
@@ -165,7 +138,7 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }), // typing already searches
+            keyboardActions = KeyboardActions(onSearch = { onSearchKey() }),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 56.dp).focusRequester(focus),
         )
@@ -173,15 +146,6 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
             "In your library first, then everything else.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
-        val status = when {
-            state.error != null -> state.error
-            text.isBlank() -> null
-            state.running && state.results.isEmpty() -> "Searching…"
-            state.running -> "Still searching…"
-            state.done && state.results.isEmpty() -> "No matches."
-            state.sourceProblem || state.partial -> "Some sources did not answer, so this may be incomplete."
-            else -> null
-        }
         status?.let {
             Text(
                 it, style = MaterialTheme.typography.bodyMedium,
@@ -195,19 +159,24 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
 
 @Composable
 private fun Results(results: List<SearchResult>, open: Opener) {
-    val owned = results.filter { it.owned }
-    val other = results.filter { !it.owned }
+    val grouped = remember(results) {
+        val owned = results.filter { it.owned }
+        val other = results.filter { !it.owned }.distinctBy { IndexListsRules.searchKey(it) }
+        val ownedSections = typeOrder.mapNotNull { (type, title) ->
+            val rows = owned.filter { it.type == type }.distinctBy { IndexListsRules.searchKey(it) }
+            if (rows.isEmpty()) null else Triple(type, title, rows)
+        }
+        ownedSections to other
+    }
+    val (ownedSections, other) = grouped
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        typeOrder.forEach { (type, title) ->
-            val rows = owned.filter { it.type == type }
-            if (rows.isNotEmpty()) {
-                item(key = "h-$type") { GroupHeading(title) }
-                items(rows.distinctBy { it.id }, key = { "o-${it.type}-${it.id}" }) { ResultRow(it, open, Modifier.animateItem()) }
-            }
+        ownedSections.forEach { (type, title, rows) ->
+            item(key = "h-$type") { GroupHeading(title) }
+            items(rows, key = { "o-" + IndexListsRules.searchKey(it) }) { ResultRow(it, open, Modifier.animateItem()) }
         }
         if (other.isNotEmpty()) {
             item(key = "h-other") { GroupHeading("Not in your library") }
-            items(other.distinctBy { it.type + it.id }, key = { "x-${it.type}-${it.id}" }) { ResultRow(it, open, Modifier.animateItem(), showType = true) }
+            items(other, key = { "x-" + IndexListsRules.searchKey(it) }) { ResultRow(it, open, Modifier.animateItem(), showType = true) }
         }
     }
 }

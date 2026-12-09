@@ -211,13 +211,20 @@ class LibrarianClient(
     }
 
     /** Cancelling a query closes its HTTP call even while waiting for the next event. */
-    internal suspend fun search(query: String, onEvent: (String, String) -> Unit) =
+    internal suspend fun search(query: String, scope: String = "all", onEvent: (String, String) -> Unit) =
         suspendCancellableCoroutine<Unit> { continuation ->
-            val call = libraryApi.search(query, scope = "all", limit = 10)
+            val call = libraryApi.search(query, scope = scope, limit = 10)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : retrofit2.Callback<ResponseBody> {
                 override fun onResponse(call: retrofit2.Call<ResponseBody>, response: retrofit2.Response<ResponseBody>) {
                     try {
+                        if (!response.isSuccessful) {
+                            val detail = errorDetail(response.errorBody()?.string().orEmpty())
+                            val failure = classifyStatus(response.code(), detail)
+                                ?: ConnectionFailure.Server(response.code(), detail)
+                            continuation.resumeWithException(ConnectionException(failure))
+                            return
+                        }
                         response.body()?.use { body ->
                             readEvents(body) { name, data ->
                                 if (continuation.isActive) onEvent(name, data)

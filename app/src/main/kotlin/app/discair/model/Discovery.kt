@@ -221,6 +221,7 @@ data class SearchResult(
     val artist: String? = null,
     @SerialName("artist_key") val artistKey: String? = null,
     val year: Int? = null,
+    @SerialName("release_group_mbid") val releaseGroupMbid: String? = null,
     val album: String? = null,
     val tag: String? = null,
     /** For a song result: the Navidrome album it is on, its length and its place (the server sends these). */
@@ -243,13 +244,21 @@ sealed interface SearchEvent {
     data class Source(val source: SourceState) : SearchEvent
     data class Done(val partial: Boolean) : SearchEvent
     data class Error(val message: String) : SearchEvent
-    data object Capabilities : SearchEvent
+    data class Capabilities(
+        val ownedIndexAvailable: Boolean = true,
+        val ownedIndexState: String = "fresh",
+    ) : SearchEvent
 }
 
 /** Decodes one SSE event; unknown event names are ignored (null). */
 fun parseSearchEvent(name: String, data: String): SearchEvent? = try {
     when (name) {
-        "capabilities" -> SearchEvent.Capabilities
+        "capabilities" -> {
+            val ownedIndex = (ApiJson.parseToJsonElement(data) as? JsonObject)?.get("owned_index") as? JsonObject
+            val available = (ownedIndex?.get("available") as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: true
+            val state = (ownedIndex?.get("state") as? JsonPrimitive)?.content ?: "fresh"
+            SearchEvent.Capabilities(ownedIndexAvailable = available, ownedIndexState = state)
+        }
         "result" -> SearchEvent.Result(ApiJson.decodeFromString(SearchResult.serializer(), data))
         "source" -> SearchEvent.Source(ApiJson.decodeFromString(SourceState.serializer(), data))
         "done" -> SearchEvent.Done(ApiJson.decodeFromString(Done.serializer(), data).partial)
