@@ -38,7 +38,7 @@ jobs:
       - name: Run focused album details tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --tests 'app.discair.ui.FlowHomeRulesTest' --stacktrace
 
-      - name: Run focused Index radio tests
+      - name: Run focused radio navigation and playback tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.ui.IndexPlayerRadioRulesTest' --tests 'app.discair.player.RadioPlaybackTest' --stacktrace
 
       - name: Run unit tests

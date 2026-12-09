@@ -6,6 +6,7 @@ import app.discair.model.RadioStation
 import app.discair.ui.player.CoverStackPlayerRules
 import app.discair.ui.player.IndexPlayerRules
 import app.discair.ui.radio.IndexRadioRules
+import app.discair.ui.radio.adjacentStation
 import java.time.Instant
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -87,19 +88,19 @@ class IndexPlayerRadioRulesTest {
 
     @Test fun adjacentStationsFollowTheListOrderAndWrap() {
         val stations = listOf(station("FIP"), station("Radio Paradise"), station("KEXP"))
-        assertEquals(stations[2], IndexRadioRules.adjacentStation(stations, stations[1].id, next = true))
-        assertEquals(stations[0], IndexRadioRules.adjacentStation(stations, stations[1].id, next = false))
-        assertEquals(stations[0], IndexRadioRules.adjacentStation(stations, stations[2].id, next = true))
-        assertEquals(stations[2], IndexRadioRules.adjacentStation(stations, stations[0].id, next = false))
+        assertEquals(stations[2], adjacentStation(stations, stations[1].id, next = true))
+        assertEquals(stations[0], adjacentStation(stations, stations[1].id, next = false))
+        assertEquals(stations[0], adjacentStation(stations, stations[2].id, next = true))
+        assertEquals(stations[2], adjacentStation(stations, stations[0].id, next = false))
     }
 
     @Test fun adjacentStationsRequireTheCurrentStationAndAnAlternative() {
         val current = station("FIP")
         val other = station("KEXP")
-        assertNull(IndexRadioRules.adjacentStation(emptyList(), current.id, next = true))
-        assertNull(IndexRadioRules.adjacentStation(listOf(current), current.id, next = false))
-        assertNull(IndexRadioRules.adjacentStation(listOf(current, other), "removed", next = true))
-        assertEquals(other, IndexRadioRules.adjacentStation(listOf(current, other), current.id, next = false))
+        assertNull(adjacentStation(emptyList(), current.id, next = true))
+        assertNull(adjacentStation(listOf(current), current.id, next = false))
+        assertNull(adjacentStation(listOf(current, other), "removed", next = true))
+        assertEquals(other, adjacentStation(listOf(current, other), current.id, next = false))
     }
 
     @Test fun aStationWasLastHeardAtItsLatestPlayOrSong() {

@@ -327,6 +327,7 @@ internal fun BentoRadioNow(
     live: RadioLive,
     item: QueueItem,
     artwork: String?,
+    stationNavigation: RadioStationNavigation,
     status: String?,
     onClose: () -> Unit,
     onOpenHeard: () -> Unit,
@@ -357,7 +358,8 @@ internal fun BentoRadioNow(
         BentoTile(Modifier.weight(1f).fillMaxWidth(), tone = BentoTone.Sun) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(
+                    RadioStationArtwork(
+                        stationNavigation, radio::play,
                         Modifier.size(212.dp).clip(RoundedCornerShape(24.dp)).background(t.chip),
                         contentAlignment = Alignment.Center,
                     ) {

@@ -283,7 +283,7 @@ private fun Modifier.width64(): Modifier = this.then(Modifier.size(width = 64.dp
 @Composable
 internal fun CoverStackRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
-    artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    artwork: String?, stationNavigation: RadioStationNavigation, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
     onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
@@ -301,7 +301,8 @@ internal fun CoverStackRadioNow(
         }
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
-                Box(
+                RadioStationArtwork(
+                    stationNavigation, radio::play,
                     Modifier.widthIn(max = 296.dp).fillMaxWidth().aspectRatio(1f).coverStackShadow(coverShape, p, 5f).clip(coverShape)
                         .border(CoverStackRules.outline(p).dp, p.edgeStrong, coverShape),
                 ) {
