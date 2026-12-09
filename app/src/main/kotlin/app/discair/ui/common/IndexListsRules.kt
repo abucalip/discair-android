@@ -125,7 +125,7 @@ object IndexListsRules {
     fun searchMeta(r: SearchResult): String = when (r.type) {
         "artist" -> listOfNotNull(r.albumCount?.let(::albumCount), r.genre?.takeIf { it.isNotBlank() }).joinToString(" · ")
         "album" -> listOfNotNull("Album", r.artist?.takeIf { it.isNotBlank() && !r.owned }, r.year?.toString()).joinToString(" · ")
-        "song" -> listOfNotNull("Song", r.album?.takeIf { it.isNotBlank() }, duration(r.duration)).joinToString(" · ")
+        "song" -> listOfNotNull("Track", r.album?.takeIf { it.isNotBlank() }, duration(r.duration)).joinToString(" · ")
         "genre" -> "Genre"
         else -> ""
     }

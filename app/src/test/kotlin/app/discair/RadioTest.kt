@@ -92,7 +92,7 @@ class RadioTest {
 
     @Test fun everyStateHasWordsNotColourAlone() {
         assertEquals("Pink Floyd - Time", radioNowText(parseRadioNow(body("radio_now_ok")), true))
-        assertTrue(radioNowText(parseRadioNow(body("radio_now_no_metadata")), true).contains("no song titles"))
+        assertTrue(radioNowText(parseRadioNow(body("radio_now_no_metadata")), true).contains("no track titles"))
         assertTrue(radioNowText(parseRadioNow(body("radio_now_unparsed")), true).contains("could not be matched"))
         assertTrue(radioNowText(parseRadioNow(body("radio_now_unavailable")), true).contains("unreachable"))
         assertTrue(radioNowText(RadioNow.Unknown.copy(state = RadioNowState.Idle), true).contains("Tune in"))
@@ -112,7 +112,7 @@ class RadioTest {
     @Test fun getAnswersBecomeTextAndOutcome() {
         assertTrue(app.discair.model.parseRadioGet("""{"ok":true,"status":"started","message":"Looking for it."}""").ok)
         val none = app.discair.model.parseRadioGet("""{"ok":true,"status":"no_matches"}""")
-        assertFalse(none.ok); assertEquals("No source had this song.", none.message)
+        assertFalse(none.ok); assertEquals("No source had this track.", none.message)
         assertEquals("Could not find which album this song is on.", app.discair.model.parseRadioGet("""{"ok":false,"message":"Could not find which album this song is on."}""").message)
         assertFalse(app.discair.model.parseRadioGet("garbage").ok)
     }

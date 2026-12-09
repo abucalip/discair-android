@@ -338,7 +338,7 @@ private fun JobRow(job: AcquisitionJob, hub: AcquisitionHub, now: Double, open: 
                 modifier = Modifier.clickable(role = Role.Button, onClick = openAlbum),
             )
             Text(
-                listOfNotNull(job.artistName, if (job.isSong) "Song on ${job.albumName}" else null, job.qualityProfile.takeIf { it != "Not reported" }).joinToString(" · "),
+                listOfNotNull(job.artistName, if (job.isSong) "Track on ${job.albumName}" else null, job.qualityProfile.takeIf { it != "Not reported" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = TextOverflow.Ellipsis,
             )

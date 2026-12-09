@@ -567,14 +567,14 @@ private fun Player(state: PlayerUiState, controller: PlayerController, onSignIn:
             ) {
                 Icon(PlayerIcons.Shuffle, contentDescription = "Shuffle", tint = if (brut) LocalContentColor.current else if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            app.discair.ui.common.PlayerIconButton(onClick = controller::previous, Modifier.size(buttonSize)) { Icon(PlayerIcons.Previous, contentDescription = "Previous song") }
+            app.discair.ui.common.PlayerIconButton(onClick = controller::previous, Modifier.size(buttonSize)) { Icon(PlayerIcons.Previous, contentDescription = "Previous track") }
             FilledIconButton(
                 onClick = controller::playPause, Modifier.size(64.dp),
                 colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
             ) {
                 Icon(if (state.isPlaying) PlayerIcons.Pause else PlayerIcons.Play, contentDescription = if (state.isPlaying) "Pause" else "Play", modifier = Modifier.size(32.dp))
             }
-            app.discair.ui.common.PlayerIconButton(onClick = controller::next, Modifier.size(buttonSize), enabled = state.queue.items.size > 1) { Icon(PlayerIcons.Next, contentDescription = "Next song") }
+            app.discair.ui.common.PlayerIconButton(onClick = controller::next, Modifier.size(buttonSize), enabled = state.queue.items.size > 1) { Icon(PlayerIcons.Next, contentDescription = "Next track") }
             val repeat = state.queue.repeat
             app.discair.ui.common.PlayerIconButton(
                 onClick = controller::cycleRepeat,

@@ -105,7 +105,7 @@ internal fun IndexEqualizer(editor: EqEditor, settings: EqSettings, status: EqRu
     IndexSettingsColumn {
         IndexSettingsHead("Equalizer", onBack, action = { app.discair.ui.common.IndexIconButton(IndexIcons.Refresh, "Reset to flat", onReset) })
         IndexSwitchRow(
-            "Equalizer on", if (on) "On. The curve below shapes everything you play here." else "Off. Songs play as they are. Turn it on to use the controls below.",
+            "Equalizer on", if (on) "On. The curve below shapes everything you play here." else "Off. Tracks play as they are. Turn it on to use the controls below.",
             on, onChange = editor::setEnabled,
         )
         eqStatusLine(on, status)?.let {
@@ -131,7 +131,7 @@ internal fun IndexEqualizer(editor: EqEditor, settings: EqSettings, status: EqRu
         val auto = settings.config.preGainAuto
         IndexSwitchRow(
             "Automatic headroom",
-            if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud songs do not distort."
+            if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud tracks do not distort."
             else "Manual. You set the volume change yourself. A strong boost can distort.",
             auto, on, editor::setPreGainAuto,
         )
@@ -214,7 +214,7 @@ internal fun IndexCrossfade(settings: app.discair.player.PlayerSettings, xf: Cro
         val keep = xf.skipSameAlbum
         IndexSwitchRow("Keep albums gapless", CrossfadeText.keepAlbumsHelp(keep), keep, on) { settings.crossfadeSkipSameAlbum = it }
         CrossfadeText.qualityLine(rate)?.let { IndexMuted(it, Modifier.padding(start = Gutter, end = Gutter, top = 12.dp)) }
-        IndexMuted("A change applies at the next song change, never to the song that is playing.", Modifier.padding(start = Gutter, end = Gutter, top = 8.dp))
+        IndexMuted("A change applies at the next track change, never to the track that is playing.", Modifier.padding(start = Gutter, end = Gutter, top = 8.dp))
     }
 }
 

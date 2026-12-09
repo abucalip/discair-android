@@ -116,7 +116,7 @@ fun SonicAlbumNeighbours.toAlbumAnswer(): AlbumAnswer {
 fun albumTabDescription(tab: AlbumTab, album: String, seeds: Int = 0): String = when (tab) {
     AlbumTab.StudioCrew -> "Albums that share a producer, engineer or mixer credit with $album."
     AlbumTab.GuestList -> "Albums where the guests credited on $album also appear."
-    AlbumTab.CoversAndSources -> "Other albums with a recording of a song on $album, and the works they come from."
+    AlbumTab.CoversAndSources -> "Other albums with a recording of a track on $album, and the works they come from."
     AlbumTab.SameYearSameScene -> "Albums from the same years as $album, linked by a label, an area or a shared artist."
     AlbumTab.SameRoom -> "Albums with a recording made in the same studio or at the same event as a recording on $album."
     AlbumTab.ListenThroughGaps -> "Albums that share a credit with $album and that you have played little or never."

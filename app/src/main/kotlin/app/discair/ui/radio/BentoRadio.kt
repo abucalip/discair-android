@@ -264,13 +264,13 @@ private fun BentoHeardBody(
         }
         when (plays) {
             Load.Loading -> items(3) { BentoSkeleton(Modifier.fillMaxWidth().height(84.dp), small = true) }
-            is Load.Failed -> item { BentoBanner("Could not load heard songs", plays.failure.message, onRetry = onReload) }
+            is Load.Failed -> item { BentoBanner("Could not load heard tracks", plays.failure.message, onRetry = onReload) }
             is Load.Ready -> {
                 if (plays.value.isEmpty()) {
                     item {
                         BentoTile(Modifier.fillMaxWidth()) {
                             Text(
-                                "Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.",
+                                "Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.",
                                 style = BentoType.body(), color = p.textMuted,
                             )
                         }

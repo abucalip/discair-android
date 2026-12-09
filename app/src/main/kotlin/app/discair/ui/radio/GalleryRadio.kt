@@ -219,7 +219,7 @@ internal fun GalleryHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, relo
                 val eyebrow = (plays as? Load.Ready)?.value?.let { GalleryRadioRules.heardEyebrow(it, Instant.now()) }.orEmpty()
                 GalleryPageHead("Heard on radio", Modifier.galleryArrive(0), eyebrow = eyebrow.ifEmpty { null })
                 Text(
-                    "Songs the stations played while you listened", style = GalleryType.body(), color = p.textMuted,
+                    "Tracks the stations played while you listened", style = GalleryType.body(), color = p.textMuted,
                     modifier = Modifier.galleryArrive(0).padding(start = GalleryRules.GUTTER.dp, end = GalleryRules.GUTTER.dp, top = 4.dp, bottom = 12.dp),
                 )
             }
@@ -230,7 +230,7 @@ internal fun GalleryHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, relo
                 Load.Loading -> item { Muted("Loading…") }
                 is Load.Failed -> item { Inline(plays.failure.message, reload) }
                 is Load.Ready -> {
-                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.") }
+                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.") }
                     itemsIndexed(plays.value, key = { _, play -> play.id }) { i, play ->
                         Column(Modifier.animateItem().galleryArrive(i + 1).padding(horizontal = GalleryRules.GUTTER.dp)) {
                             HeardRow(play, live.downloadFor(play.id, play.grabbed, play.inLibrary), live.failed[play.id]) { onDownload(play.id) }
@@ -342,7 +342,7 @@ internal fun GalleryRadioNow(
                 val download = live.download
                 GalleryButton(
                     CoverStackRadioRules.getLabel(download), { live.now?.playId?.let(radio::download) },
-                    Modifier.padding(start = GalleryRules.GUTTER.dp, top = 22.dp).semantics { contentDescription = "${download.label}: this song" },
+                    Modifier.padding(start = GalleryRules.GUTTER.dp, top = 22.dp).semantics { contentDescription = "${download.label}: this track" },
                     icon = GalleryIcons.Get, enabled = download.enabled,
                 )
             }

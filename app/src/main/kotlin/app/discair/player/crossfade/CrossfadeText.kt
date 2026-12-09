@@ -23,17 +23,17 @@ object CrossfadeText {
 
     /** The switch row's help text. */
     fun switchHelp(enabled: Boolean): String =
-        if (enabled) "On. The end of one song fades into the start of the next. Skipping a song yourself is not faded."
-        else "Off. Songs follow each other as they do now. Turn it on to choose a length."
+        if (enabled) "On. The end of one track fades into the start of the next. Skipping a track yourself is not faded."
+        else "Off. Tracks follow each other as they do now. Turn it on to choose a length."
 
     fun keepAlbumsHelp(keep: Boolean): String =
-        if (keep) "On. Songs that follow each other on one album play without a fade, so live and continuous albums stay seamless."
-        else "Off. Songs on one album fade into each other too."
+        if (keep) "On. Tracks that follow each other on one album play without a fade, so live and continuous albums stay seamless."
+        else "Off. Tracks on one album fade into each other too."
 
     /** Shown only when the stream is converted: such a stream can still be faded, but only if the server tells the song's length. */
     fun qualityLine(maxBitRate: Int?): String? =
         if (maxBitRate == null) null
-        else "Streaming quality is below Original. A converted song can be crossfaded, but a song whose length the server cannot tell is played without a fade."
+        else "Streaming quality is below Original. A converted track can be crossfaded, but a track whose length the server cannot tell is played without a fade."
 
     /** One press of minus or plus; stops at the ends. */
     fun nudge(seconds: Int, delta: Int): Int = CrossfadeSettings.sanitizeSeconds(CrossfadeSettings.sanitizeSeconds(seconds) + delta)

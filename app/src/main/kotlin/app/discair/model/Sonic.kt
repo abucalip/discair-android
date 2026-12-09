@@ -71,7 +71,7 @@ fun sonicFailure(error: Throwable): ConnectionFailure {
     val failure = (error as? ConnectionException)?.failure
     if (failure is ConnectionFailure.Server) {
         return when (failure.code) {
-            404 -> ConnectionFailure.Server(404, "The server doesn't know this song.")
+            404 -> ConnectionFailure.Server(404, "The server doesn't know this track.")
             422 -> ConnectionFailure.Server(422, "The server rejected the request.")
             502 -> ConnectionFailure.Server(502, "Sound matching isn't available right now. Try again later.")
             else -> failure

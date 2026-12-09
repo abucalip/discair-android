@@ -180,7 +180,7 @@ internal fun FlowHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, reload:
             item {
                 Column(Modifier.padding(start = Margin, end = Margin, top = 8.dp, bottom = 8.dp)) {
                     FlowLargeTitle("Heard on radio")
-                    Text("Songs the stations played while you listened", color = p.textMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
+                    Text("Tracks the stations played while you listened", color = p.textMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
                 }
             }
             live.message?.let { text ->
@@ -190,7 +190,7 @@ internal fun FlowHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, reload:
                 Load.Loading -> item { Muted("Loading…") }
                 is Load.Failed -> item { Inline(plays.failure.message, reload) }
                 is Load.Ready -> {
-                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.") }
+                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.") }
                     itemsIndexed(plays.value, key = { _, play -> play.id }) { i, play ->
                         Column(Modifier.animateItem().padding(horizontal = Margin)) {
                             HeardRow(play, live.downloadFor(play.id, play.grabbed, play.inLibrary), live.failed[play.id]) { onDownload(play.id) }
@@ -297,7 +297,7 @@ internal fun FlowRadioNow(
             }
             if (live.proxied) {
                 val download = live.download
-                WideButton(CoverStackRadioRules.getLabel(download), download.enabled, "${download.label}: this song") { live.now?.playId?.let(radio::download) }
+                WideButton(CoverStackRadioRules.getLabel(download), download.enabled, "${download.label}: this track") { live.now?.playId?.let(radio::download) }
             }
             live.message?.let {
                 Text(it, Modifier.fillMaxWidth().padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = p.textMuted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)

@@ -268,7 +268,7 @@ private fun Rows(state: LibraryState, model: LibraryViewModel, open: Opener, lis
                     Column(Modifier.weight(1f).padding(start = 16.dp)) {
                         Text(album.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            listOfNotNull(album.artist, album.year?.toString(), plural(album.songCount, "song")).joinToString(" · "),
+                            listOfNotNull(album.artist, album.year?.toString(), plural(album.songCount, "track")).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )

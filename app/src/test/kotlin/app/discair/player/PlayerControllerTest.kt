@@ -119,7 +119,7 @@ class PlayerControllerTest {
     @Test fun theCapIsReportedInWords() = runTest {
         val r = rig(); r.c.playItems((1..MAX_QUEUE).map(::song))
         r.c.enqueue(listOf(song(9999)))
-        assertEquals("Queue is full at 500 songs.", r.c.state.value.status)
+        assertEquals("Queue is full at 500 tracks.", r.c.state.value.status)
         assertEquals(MAX_QUEUE, r.c.state.value.queue.items.size)
     }
 

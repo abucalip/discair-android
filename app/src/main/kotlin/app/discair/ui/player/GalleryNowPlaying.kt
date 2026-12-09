@@ -153,7 +153,7 @@ object GalleryPlayerRules {
     fun upcoming(index: Int, size: Int): List<Int> = if (index < 0 || index >= size - 1) emptyList() else ((index + 1) until size).toList()
 
     /** "Next · 5 songs" (the singular for one). */
-    fun nextHeading(count: Int): String = "Next · $count ${if (count == 1) "song" else "songs"}"
+    fun nextHeading(count: Int): String = "Next · $count ${if (count == 1) "track" else "tracks"}"
 
     /** The playing song's line in the queue: "Talk Talk · playing, 3:12 of 9:39" (or "paused" while it is not playing; the time only when the length is known). */
     fun playingLine(artist: String, playing: Boolean, positionMs: Long, durationMs: Long): String {
@@ -462,13 +462,13 @@ private fun GalleryTransport(state: PlayerUiState, controller: PlayerController)
     val repeat = state.queue.repeat
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 14.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         TransportButton(GalleryIcons.Shuffle, "Shuffle", { controller.setShuffle(!shuffle) }, on = shuffle, state = if (shuffle) "On" else "Off")
-        TransportButton(GalleryIcons.Previous, "Previous song", controller::previous)
+        TransportButton(GalleryIcons.Previous, "Previous track", controller::previous)
         Box(
             Modifier.size(68.dp).clip(CircleShape).background(p.control).clickable(role = Role.Button, onClick = controller::playPause)
                 .semantics { contentDescription = if (state.isPlaying) "Pause" else "Play" },
             contentAlignment = Alignment.Center,
         ) { Icon(if (state.isPlaying) GalleryIcons.Pause else GalleryIcons.Play, null, tint = p.onControl, modifier = Modifier.size(28.dp)) }
-        TransportButton(GalleryIcons.Next, "Next song", controller::next, enabled = state.queue.items.size > 1)
+        TransportButton(GalleryIcons.Next, "Next track", controller::next, enabled = state.queue.items.size > 1)
         TransportButton(
             if (repeat == RepeatMode.One) GalleryIcons.RepeatOne else GalleryIcons.Repeat, "Repeat", controller::cycleRepeat, on = repeat != RepeatMode.Off,
             state = when (repeat) { RepeatMode.Off -> "Off"; RepeatMode.All -> "Repeat all"; RepeatMode.One -> "Repeat one" },
@@ -539,7 +539,7 @@ private fun GalleryLyricsBody(state: LyricsUiState, currentLine: Int, songId: St
     Column(modifier) {
         when (state) {
             LyricsUiState.Idle, is LyricsUiState.Loading -> Message("Loading lyrics…", progress = true)
-            is LyricsUiState.None -> Message("No lyrics for this song.")
+            is LyricsUiState.None -> Message("No lyrics for this track.")
             is LyricsUiState.Unsupported -> Message("Your Navidrome doesn't provide lyrics.")
             is LyricsUiState.Failed -> {
                 Message(lyricsFailureText(state.problem))
@@ -649,7 +649,7 @@ private fun GalleryQueueView(state: PlayerUiState, controller: PlayerController)
             )
         }
         if (next.isEmpty()) item(key = "none") {
-            Text("Nothing after this song.", style = GalleryType.body(), color = p.textMuted, modifier = Modifier.padding(horizontal = GalleryRules.GUTTER.dp))
+            Text("Nothing after this track.", style = GalleryType.body(), color = p.textMuted, modifier = Modifier.padding(horizontal = GalleryRules.GUTTER.dp))
         }
         itemsIndexed(next, key = { _, index -> "$index-${items[index].songId}" }) { _, index ->
             val song = items[index]
@@ -658,12 +658,12 @@ private fun GalleryQueueView(state: PlayerUiState, controller: PlayerController)
             val move = buildList {
                 if (index > 0) add("Move up" to { controller.move(index, index - 1) })
                 if (index < items.lastIndex) add("Move down" to { controller.move(index, index + 1) })
-                if (sonic) add("Add songs that sound like this" to { play.soundsLike(song.songId, queuedIds) })
-                if (sonic && playing != null) add("Sonic path from playing song to this one" to { pathTo = song })
+                if (sonic) add("Add tracks that sound like this" to { play.soundsLike(song.songId, queuedIds) })
+                if (sonic && playing != null) add("Sonic path from playing track to this one" to { pathTo = song })
             }
             Box(
                 Modifier.padding(horizontal = GalleryRules.GUTTER.dp)
-                    .combinedClickable(onClickLabel = "Play this song", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(index) }
+                    .combinedClickable(onClickLabel = "Play this track", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(index) }
                     .semantics { customActions = move.map { (label, run) -> CustomAccessibilityAction(label) { run(); true } } },
             ) {
                 GalleryRow(
@@ -682,7 +682,7 @@ private fun GalleryQueueView(state: PlayerUiState, controller: PlayerController)
         }
         if (sonic && playing != null) item(key = "soundslike") {
             GalleryButton(
-                "Add songs that sound like this", { play.soundsLike(playing.songId, queuedIds) },
+                "Add tracks that sound like this", { play.soundsLike(playing.songId, queuedIds) },
                 Modifier.padding(start = GalleryRules.GUTTER.dp, top = 6.dp), kind = GalleryButtonKind.Outlined, icon = GalleryIcons.Wave,
             )
         }

@@ -113,7 +113,7 @@ object CoverStackPlayerRules {
     /** Positions before the playing song; a state the mockup does not draw, so they stay reachable (listed in the PR). */
     fun earlier(size: Int, index: Int): List<Int> = if (size <= 0) emptyList() else (0 until index.coerceIn(0, size)).toList()
 
-    fun songs(count: Int) = "$count ${if (count == 1) "song" else "songs"}"
+    fun songs(count: Int) = "$count ${if (count == 1) "track" else "tracks"}"
 
     /** The eyebrow over the list: "Next up · 5 songs". */
     fun nextUpLabel(count: Int) = "Next up · ${songs(count)}"
@@ -221,11 +221,11 @@ private fun Transport(state: PlayerUiState, controller: PlayerController) {
     val repeat = state.queue.repeat
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         CsButton("Shuffle", 48, { controller.setShuffle(!shuffle) }, flat = true, on = shuffle, state = if (shuffle) "On" else "Off") { Icon(ArtIcons.Shuffle, null, tint = it) }
-        CsButton("Previous song", 48, controller::previous) { Icon(ArtIcons.Previous, null, tint = it) }
+        CsButton("Previous track", 48, controller::previous) { Icon(ArtIcons.Previous, null, tint = it) }
         CsButton(if (state.isPlaying) "Pause" else "Play", 68, controller::playPause, radius = 14, primary = true) {
             Icon(if (state.isPlaying) ArtIcons.Pause else ArtIcons.Play, null, tint = it, modifier = Modifier.size(32.dp))
         }
-        CsButton("Next song", 48, controller::next, enabled = state.queue.items.size > 1) { Icon(ArtIcons.Next, null, tint = it) }
+        CsButton("Next track", 48, controller::next, enabled = state.queue.items.size > 1) { Icon(ArtIcons.Next, null, tint = it) }
         CsButton(
             "Repeat", 48, controller::cycleRepeat, flat = true, on = repeat != RepeatMode.Off,
             state = when (repeat) { RepeatMode.Off -> "Off"; RepeatMode.All -> "Repeat all"; RepeatMode.One -> "Repeat one" },
@@ -376,7 +376,7 @@ private fun PlayingHeader(item: QueueItem, eyebrow: String?, trailing: @Composab
     }
 }
 
-/** The mockup's Queue: the playing song, "Next up", rows with a remove X, "Add songs that sound like this", then the seek bar and transport. */
+/** The mockup's Queue: the playing song, "Next up", rows with a remove X, "Add tracks that sound like this", then the seek bar and transport. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ColumnScope.QueueView(state: PlayerUiState, controller: PlayerController, peaks: FloatArray?) {
@@ -397,7 +397,7 @@ private fun ColumnScope.QueueView(state: PlayerUiState, controller: PlayerContro
     Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Eyebrow(CoverStackPlayerRules.nextUpLabel(next.size), Modifier.weight(1f), heading = true)
         if (next.isNotEmpty()) Box(
-            Modifier.heightIn(min = Target).clickable(role = Role.Button, onClickLabel = "Remove every upcoming song") { next.asReversed().forEach(controller::remove) }.padding(start = 8.dp),
+            Modifier.heightIn(min = Target).clickable(role = Role.Button, onClickLabel = "Remove every upcoming track") { next.asReversed().forEach(controller::remove) }.padding(start = 8.dp),
             contentAlignment = Alignment.Center,
         ) { Text("Clear", color = p.text, textDecoration = TextDecoration.Underline, style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold)) }
     }
@@ -419,12 +419,12 @@ private fun ColumnScope.QueueView(state: PlayerUiState, controller: PlayerContro
             val actions = buildList {
                 if (position > 0) add("Move up" to { controller.move(position, position - 1) })
                 if (position < items.lastIndex) add("Move down" to { controller.move(position, position + 1) })
-                if (sonic) add("Add songs that sound like this" to { play.soundsLike(song.songId, queuedIds) })
-                if (sonic) add("Sonic path from playing song to this one" to { pathTo = song })
+                if (sonic) add("Add tracks that sound like this" to { play.soundsLike(song.songId, queuedIds) })
+                if (sonic) add("Sonic path from playing track to this one" to { pathTo = song })
             }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                    .combinedClickable(onClickLabel = "Play this song", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(position) }
+                    .combinedClickable(onClickLabel = "Play this track", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(position) }
                     .semantics { customActions = actions.map { (label, run) -> CustomAccessibilityAction(label) { run(); true } } },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -455,7 +455,7 @@ private fun ColumnScope.QueueView(state: PlayerUiState, controller: PlayerContro
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(ArtIcons.Wave, contentDescription = null, tint = p.text, modifier = Modifier.size(20.dp))
-            Text("Add songs that sound like this", color = p.text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
+            Text("Add tracks that sound like this", color = p.text, style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold))
         }
     }
     SeekRow(state, controller, peaks)

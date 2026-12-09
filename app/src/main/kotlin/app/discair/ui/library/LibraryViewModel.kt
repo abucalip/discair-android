@@ -221,7 +221,7 @@ class LibraryViewModel(
         viewModelScope.launch {
             try {
                 val res = withContext(io) { repo.exportRadioMix(previewId) }
-                _state.update { it.copy(playlistMessage = "Exported ${res.savedCount} songs to Navidrome.") }
+                _state.update { it.copy(playlistMessage = "Exported ${res.savedCount} tracks to Navidrome.") }
                 reload()
             } catch (e: CancellationException) {
                 throw e

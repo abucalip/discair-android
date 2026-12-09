@@ -51,8 +51,8 @@ data class EqRuntimeStatus(val appliesToThisSong: Boolean = true, val faulted: B
 
 fun eqStatusLine(enabled: Boolean, status: EqRuntimeStatus): String? = when {
     !enabled -> null
-    status.faulted -> "Equalizer unavailable for this song."
-    !status.appliesToThisSong -> "Not applied to this song."
+    status.faulted -> "Equalizer unavailable for this track."
+    !status.appliesToThisSong -> "Not applied to this track."
     else -> null
 }
 

@@ -100,7 +100,7 @@ class OfflineSongs(
 
     /** Saves [song] on the device. Returns when it is whole. Throws [OfflineException]. */
     suspend fun download(song: SongRef) {
-        if (!isValidSongId(song.id)) throw OfflineException(OfflineProblem.Other, "That song can't be saved.")
+        if (!isValidSongId(song.id)) throw OfflineException(OfflineProblem.Other, "That track can't be saved.")
         if (isSaved(song.id)) { mark(song.id, OfflineStatus.Done); return }
         if (_status.value[song.id] == OfflineStatus.Downloading) return
         mark(song.id, OfflineStatus.Downloading)
@@ -113,7 +113,7 @@ class OfflineSongs(
         } catch (e: OfflineException) {
             mark(song.id, OfflineStatus.Failed); throw e
         } catch (e: Exception) {
-            mark(song.id, OfflineStatus.Failed); throw OfflineException(OfflineProblem.Other, "Couldn't save the song.")
+            mark(song.id, OfflineStatus.Failed); throw OfflineException(OfflineProblem.Other, "Couldn't save the track.")
         }
     }
 
@@ -137,7 +137,7 @@ class OfflineSongs(
                 // Subsonic reports errors as a small JSON or XML body with a 200; a song is never that small and that type.
                 val type = body.contentType()?.toString().orEmpty()
                 if (type.startsWith("application/json") || type.contains("xml") || type.startsWith("text/")) {
-                    throw OfflineException(OfflineProblem.Other, "Navidrome could not send that song.")
+                    throw OfflineException(OfflineProblem.Other, "Navidrome could not send that track.")
                 }
                 part.outputStream().use { out -> body.byteStream().use { it.copyTo(out) } }
             }
@@ -148,7 +148,7 @@ class OfflineSongs(
             part.delete(); throw e
         }
         val final = File(dir, "${song.id}.$extension")
-        if (!part.renameTo(final)) { part.delete(); throw OfflineException(OfflineProblem.Other, "Couldn't save the song.") }
+        if (!part.renameTo(final)) { part.delete(); throw OfflineException(OfflineProblem.Other, "Couldn't save the track.") }
         synchronized(this) {
             songs[song.id] = song
             files[song.id] = final

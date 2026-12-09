@@ -105,7 +105,7 @@ internal fun PlaylistDetailScreen(
 
     val totalDurationSec = remember(songs) { songs.sumOf { it.durationSec } }
     val metaLine = remember(songs.size, totalDurationSec, route.isSmart) {
-        val count = plural(songs.size, "song", "songs")
+        val count = plural(songs.size, "track", "tracks")
         val dur = formatPlaylistDuration(totalDurationSec)
         val parts = buildList {
             add(count)
@@ -320,7 +320,7 @@ internal fun PlaylistDetailScreen(
         AlertDialog(
             onDismissRequest = { deleteOpen = false },
             title = { Text("Delete “$title”?") },
-            text = { Text("This removes the playlist from Navidrome. The songs in your library will not be deleted.") },
+            text = { Text("This removes the playlist from Navidrome. The tracks in your library will not be deleted.") },
             confirmButton = {
                 TextButton(
                     onClick = {

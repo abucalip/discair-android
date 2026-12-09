@@ -336,7 +336,7 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
                     "Download to device" to { play.downloadTrack(albumId, t.title, t.number, disc = t.disc) },
                 ),
                 // The song menu's header (mockup sheets, frame 2): the album cover, "SONG 05 / 10 · ARTIST" and the song.
-                header = app.discair.ui.common.IndexMenuHeader(t.title, app.discair.ui.common.IndexSheetRules.eyebrow("Song", i + 1, d.tracks.size, d.artist)) {
+                header = app.discair.ui.common.IndexMenuHeader(t.title, app.discair.ui.common.IndexSheetRules.eyebrow("Track", i + 1, d.tracks.size, d.artist)) {
                     app.discair.ui.common.AlbumCover(d.artist, d.title, d.coverUrl, Modifier.size(app.discair.ui.common.IndexSheetRules.HEADER_ART.dp), rect = true)
                 },
             ) else Box(Modifier.size(48.dp))

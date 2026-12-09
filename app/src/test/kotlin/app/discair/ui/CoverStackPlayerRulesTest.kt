@@ -35,8 +35,8 @@ class CoverStackPlayerRulesTest {
     }
 
     @Test fun labelsCountSongs() {
-        assertEquals("Next up · 5 songs", CoverStackPlayerRules.nextUpLabel(5))
-        assertEquals("Next up · 1 song", CoverStackPlayerRules.nextUpLabel(1))
-        assertEquals("Next up · 0 songs", CoverStackPlayerRules.nextUpLabel(0))
+        assertEquals("Next up · 5 tracks", CoverStackPlayerRules.nextUpLabel(5))
+        assertEquals("Next up · 1 track", CoverStackPlayerRules.nextUpLabel(1))
+        assertEquals("Next up · 0 tracks", CoverStackPlayerRules.nextUpLabel(0))
     }
 }

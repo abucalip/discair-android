@@ -436,7 +436,7 @@ private fun IndexTransport(state: PlayerUiState, controller: PlayerController) {
     val repeat = state.queue.repeat
     Row(Modifier.fillMaxWidth().padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         TransportButton(IndexIcons.Shuffle, "Shuffle", { controller.setShuffle(!shuffle) }, on = shuffle, state = if (shuffle) "On" else "Off")
-        TransportButton(IndexIcons.Previous, "Previous song", controller::previous)
+        TransportButton(IndexIcons.Previous, "Previous track", controller::previous)
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(IndexPlayerRules.PLAY_BUTTON.dp).clip(RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp)).background(p.control)
@@ -444,7 +444,7 @@ private fun IndexTransport(state: PlayerUiState, controller: PlayerController) {
                 contentAlignment = Alignment.Center,
             ) { Icon(if (state.isPlaying) IndexIcons.Pause else IndexIcons.Play, null, tint = p.onControl, modifier = Modifier.size(IndexRules.ICON.dp)) }
         }
-        TransportButton(IndexIcons.Next, "Next song", controller::next, enabled = state.queue.items.size > 1)
+        TransportButton(IndexIcons.Next, "Next track", controller::next, enabled = state.queue.items.size > 1)
         TransportButton(
             if (repeat == RepeatMode.One) IndexIcons.RepeatOne else IndexIcons.Repeat, "Repeat", controller::cycleRepeat, on = repeat != RepeatMode.Off,
             state = when (repeat) { RepeatMode.Off -> "Off"; RepeatMode.All -> "Repeat all"; RepeatMode.One -> "Repeat one" },
@@ -484,7 +484,7 @@ private fun IndexLyricsView(input: CoverStackPlayerInput) {
     Column(Modifier.fillMaxSize()) {
         when (state) {
             LyricsUiState.Idle, is LyricsUiState.Loading -> Message("Loading lyrics…", progress = true)
-            is LyricsUiState.None -> Message("No lyrics for this song.")
+            is LyricsUiState.None -> Message("No lyrics for this track.")
             is LyricsUiState.Unsupported -> Message("Your Navidrome doesn't provide lyrics.")
             is LyricsUiState.Failed -> {
                 Message(lyricsFailureText(state.problem))
@@ -601,7 +601,7 @@ private fun IndexQueueView(state: PlayerUiState, controller: PlayerController) {
         item(key = "next") {
             IndexSectionHead("Up next", link = if (next.isNotEmpty()) "Clear" else null, onLink = { next.asReversed().forEach { controller.remove(it) } })
         }
-        if (next.isEmpty()) item(key = "none") { IndexMuted("Nothing after this song.", Modifier.padding(horizontal = IndexRules.GUTTER.dp)) }
+        if (next.isEmpty()) item(key = "none") { IndexMuted("Nothing after this track.", Modifier.padding(horizontal = IndexRules.GUTTER.dp)) }
         itemsIndexed(next, key = { _, index -> "$index-${items[index].songId}" }) { _, index ->
             val song = items[index]
             val unavailable = song.songId in state.queue.unavailable
@@ -609,13 +609,13 @@ private fun IndexQueueView(state: PlayerUiState, controller: PlayerController) {
             val actions = buildList {
                 if (index > 0) add("Move up" to { controller.move(index, index - 1) })
                 if (index < items.lastIndex) add("Move down" to { controller.move(index, index + 1) })
-                if (sonic) add("Add songs that sound like this" to { play.soundsLike(song.songId, queuedIds) })
-                if (sonic && playing != null) add("Sonic path from playing song to this one" to { pathTo = song })
+                if (sonic) add("Add tracks that sound like this" to { play.soundsLike(song.songId, queuedIds) })
+                if (sonic && playing != null) add("Sonic path from playing track to this one" to { pathTo = song })
                 add("Remove from queue" to { controller.remove(index) })
             }
             Box(
                 Modifier.padding(horizontal = IndexRules.GUTTER.dp)
-                    .combinedClickable(onClickLabel = "Play this song", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(index) }
+                    .combinedClickable(onClickLabel = "Play this track", role = Role.Button, onLongClickLabel = "More actions", onLongClick = { menu = true }) { if (!unavailable) controller.skipTo(index) }
                     .semantics { customActions = actions.map { (label, run) -> CustomAccessibilityAction(label) { run(); true } } },
             ) {
                 IndexRow(
@@ -638,7 +638,7 @@ private fun IndexQueueView(state: PlayerUiState, controller: PlayerController) {
         }
         if (sonic && playing != null) item(key = "soundslike") {
             IndexButton(
-                "Add songs that sound like this", { play.soundsLike(playing.songId, queuedIds) },
+                "Add tracks that sound like this", { play.soundsLike(playing.songId, queuedIds) },
                 Modifier.padding(start = IndexRules.GUTTER.dp, top = 14.dp), kind = IndexButtonKind.Ghost, icon = IndexIcons.Wave, small = true,
             )
         }

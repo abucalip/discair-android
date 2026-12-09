@@ -379,7 +379,7 @@ private fun BentoNowPlayingMain(
                 )
                 BentoIconButton(
                     icon = BentoIcons.Previous,
-                    description = "Previous song",
+                    description = "Previous track",
                     onClick = controller::previous,
                 )
                 val playInteraction = remember { MutableInteractionSource() }
@@ -402,7 +402,7 @@ private fun BentoNowPlayingMain(
                 }
                 BentoIconButton(
                     icon = BentoIcons.Next,
-                    description = "Next song",
+                    description = "Next track",
                     onClick = controller::next,
                     enabled = state.queue.items.size > 1,
                 )
@@ -569,7 +569,7 @@ private fun BentoLyricsView(item: QueueItem, input: CoverStackPlayerInput, modif
         BentoTile(Modifier.weight(1f).fillMaxWidth(), tone = BentoTone.Surface) {
             when (val l = input.lyricsState) {
                 LyricsUiState.Idle, is LyricsUiState.Loading -> Text("Loading lyrics…", style = BentoType.body(), color = p.textMuted)
-                is LyricsUiState.None -> Text("No lyrics found for this song.", style = BentoType.body(), color = p.textMuted)
+                is LyricsUiState.None -> Text("No lyrics found for this track.", style = BentoType.body(), color = p.textMuted)
                 is LyricsUiState.Unsupported -> Text("This server does not serve lyrics.", style = BentoType.body(), color = p.textMuted)
                 is LyricsUiState.Failed -> {
                     Text(lyricsFailureText(l.problem), style = BentoType.body(), color = p.textMuted)

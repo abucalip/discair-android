@@ -72,7 +72,7 @@ object IndexPagesRules {
         if (artist.isNotBlank()) add(IndexDatum("Artist", artist))
         if (year != null) add(IndexDatum("Year", year.toString()))
         if (!genre.isNullOrBlank()) add(IndexDatum("Genre", genre))
-        if (songs > 0) add(IndexDatum("Songs", songs.toString()))
+        if (songs > 0) add(IndexDatum("Tracks", songs.toString()))
     }
 
     /** "5 of 9"; null unless both are known and the total is not zero. */

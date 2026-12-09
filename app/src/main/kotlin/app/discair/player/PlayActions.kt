@@ -130,11 +130,11 @@ class PlayActions(
     )
 
     private fun launch(block: suspend () -> Unit) {
-        if (job?.isActive == true) { _messages.tryEmit("Still loading songs."); return }
+        if (job?.isActive == true) { _messages.tryEmit("Still loading tracks."); return }
         job = scope.launch {
             try { block() } catch (e: SongSourceException) { _messages.tryEmit(e.message.orEmpty()) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { _messages.tryEmit("Couldn't load the songs.") }
+            catch (e: Exception) { _messages.tryEmit("Couldn't load the tracks.") }
         }
     }
 
@@ -151,7 +151,7 @@ class PlayActions(
         preloaded: List<SongRef> = emptyList(),
     ) = launch {
         val songs = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }.ifEmpty { withContext(io) { source.albumSongs(albumId) } }
-        if (songs.isEmpty()) { _messages.tryEmit("No songs found for that album in your library."); return@launch }
+        if (songs.isEmpty()) { _messages.tryEmit("No tracks found for that album in your library."); return@launch }
         var start = 0
         if (startTitle != null) {
             val match = matchSong(songs, startTitle, startNumber, startDisc)
@@ -165,15 +165,15 @@ class PlayActions(
     fun queueAlbum(albumId: String, next: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
         val cached = preloaded.ifEmpty { albumSongsCache[albumId].orEmpty() }
         val items = if (cached.isNotEmpty()) cached.map(::item) else album(albumId)
-        if (items.isEmpty()) { _messages.tryEmit("No songs found for that album in your library."); return@launch }
+        if (items.isEmpty()) { _messages.tryEmit("No tracks found for that album in your library."); return@launch }
         if (next) controller.playNext(items) else controller.enqueue(items)
-        _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
+        _messages.tryEmit(if (next) "${items.size} tracks will play next." else "Added ${items.size} tracks to the queue.")
     }
 
     /** Plays a Navidrome playlist in playlist order (or shuffled). */
     fun playPlaylist(playlistId: String, shuffle: Boolean = false) = launch {
         val songs = withContext(io) { source.playlistSongs(playlistId) }
-        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return@launch }
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable tracks."); return@launch }
         val start = if (shuffle) random.nextInt(songs.size) else 0
         controller.playItems(songs.map(::item), start)
         controller.setShuffle(shuffle)
@@ -181,7 +181,7 @@ class PlayActions(
 
     /** Plays already-loaded playlist songs starting at [startIndex] (or shuffled). */
     fun playPlaylistSongs(songs: List<SongRef>, startIndex: Int = 0, shuffle: Boolean = false) {
-        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return }
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable tracks."); return }
         val start = if (shuffle) random.nextInt(songs.size) else startIndex.coerceIn(0, songs.lastIndex)
         controller.playItems(songs.map(::item), start)
         controller.setShuffle(shuffle)
@@ -190,14 +190,14 @@ class PlayActions(
     /** Queues a Navidrome playlist next or at the end of the queue. */
     fun queuePlaylist(playlistId: String, next: Boolean) = launch {
         val songs = withContext(io) { source.playlistSongs(playlistId) }.map(::item)
-        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable songs."); return@launch }
+        if (songs.isEmpty()) { _messages.tryEmit("This playlist has no playable tracks."); return@launch }
         if (next) controller.playNext(songs) else controller.enqueue(songs)
-        _messages.tryEmit(if (next) "${songs.size} songs will play next." else "Added ${songs.size} songs to the queue.")
+        _messages.tryEmit(if (next) "${songs.size} tracks will play next." else "Added ${songs.size} tracks to the queue.")
     }
 
     /** Plays an ordered list of queue items (e.g. Radio Mix or Inbox edition). */
     fun playOrderedItems(items: List<QueueItem>, shuffle: Boolean = false) {
-        if (items.isEmpty()) { _messages.tryEmit("No owned songs in this playlist yet."); return }
+        if (items.isEmpty()) { _messages.tryEmit("No owned tracks in this playlist yet."); return }
         val start = if (shuffle) random.nextInt(items.size) else 0
         controller.playItems(items, start)
         controller.setShuffle(shuffle)
@@ -205,9 +205,9 @@ class PlayActions(
 
     /** Queues an ordered list of queue items next or at the end of the queue. */
     fun queueOrderedItems(items: List<QueueItem>, next: Boolean) {
-        if (items.isEmpty()) { _messages.tryEmit("No owned songs in this playlist yet."); return }
+        if (items.isEmpty()) { _messages.tryEmit("No owned tracks in this playlist yet."); return }
         if (next) controller.playNext(items) else controller.enqueue(items)
-        _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
+        _messages.tryEmit(if (next) "${items.size} tracks will play next." else "Added ${items.size} tracks to the queue.")
     }
 
     /** Exposes the underlying SongSource for playlist CRUD operations in Library. */
@@ -263,7 +263,7 @@ class PlayActions(
             } catch (e: SongSourceException) { _messages.tryEmit(e.message.orEmpty()) }
             catch (e: OfflineException) { _messages.tryEmit(e.message.orEmpty()) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { _messages.tryEmit("Couldn't save the song.") }
+            catch (e: Exception) { _messages.tryEmit("Couldn't save the track.") }
         }
     }
 
@@ -273,7 +273,7 @@ class PlayActions(
      */
     fun soundsLike(seedId: String, queuedIds: Set<String>) {
         val ask = sonic ?: return
-        if (job?.isActive == true) { _messages.tryEmit("Still loading songs."); return }
+        if (job?.isActive == true) { _messages.tryEmit("Still loading tracks."); return }
         job = scope.launch {
             try {
                 val response = withContext(io) { ask(seedId, SONIC_BATCH) }
@@ -287,11 +287,11 @@ class PlayActions(
                     )
                 }
                 if (items.isEmpty()) {
-                    _messages.tryEmit(if (response.status == "empty") "No sound matches for this song yet." else "Nothing new sounds like this song.")
+                    _messages.tryEmit(if (response.status == "empty") "No sound matches for this track yet." else "Nothing new sounds like this track.")
                     return@launch
                 }
                 controller.enqueue(items)
-                _messages.tryEmit("Added ${items.size} songs that sound like this one.")
+                _messages.tryEmit("Added ${items.size} tracks that sound like this one.")
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { _messages.tryEmit(app.discair.model.sonicFailure(e).message) }
         }
@@ -313,27 +313,27 @@ class PlayActions(
     fun useSonicPath(steps: List<QueueItem>, playNow: Boolean) {
         scope.launch {
             if (playNow) controller.playItems(steps) else controller.enqueue(steps.drop(1))
-            _messages.tryEmit(if (playNow) "Playing a sonic path of ${steps.size} songs." else "Added ${steps.size - 1} songs along the sonic path.")
+            _messages.tryEmit(if (playNow) "Playing a sonic path of ${steps.size} tracks." else "Added ${steps.size - 1} tracks along the sonic path.")
         }
     }
 
     fun queueArtist(artistId: String, next: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
         val cached = preloaded.ifEmpty { artistSongsCache[artistId].orEmpty() }
-        if (cached.isEmpty()) _messages.tryEmit("Loading songs…")
+        if (cached.isEmpty()) _messages.tryEmit("Loading tracks…")
         val items = if (cached.isNotEmpty()) cached.take(MAX_QUEUE).map(::item) else artistItems(artistId)
-        if (items.isEmpty()) { _messages.tryEmit("No songs found for that artist in your library."); return@launch }
+        if (items.isEmpty()) { _messages.tryEmit("No tracks found for that artist in your library."); return@launch }
         if (next) controller.playNext(items) else controller.enqueue(items)
-        _messages.tryEmit(if (next) "${items.size} songs will play next." else "Added ${items.size} songs to the queue.")
+        _messages.tryEmit(if (next) "${items.size} tracks will play next." else "Added ${items.size} tracks to the queue.")
     }
 
     fun playArtist(artistId: String, shuffle: Boolean, preloaded: List<SongRef> = emptyList()) = launch {
         val cached = preloaded.ifEmpty { artistSongsCache[artistId].orEmpty() }
-        if (cached.isEmpty()) _messages.tryEmit("Loading songs…")
+        if (cached.isEmpty()) _messages.tryEmit("Loading tracks…")
         val all = if (cached.isNotEmpty()) cached.take(MAX_QUEUE).map(::item) else artistItems(artistId)
-        if (all.isEmpty()) { _messages.tryEmit("No songs found for that artist in your library."); return@launch }
+        if (all.isEmpty()) { _messages.tryEmit("No tracks found for that artist in your library."); return@launch }
         controller.playItems(all, if (shuffle) random.nextInt(minOf(all.size, MAX_QUEUE)) else 0)
         controller.setShuffle(shuffle)
-        if (all.size > MAX_QUEUE) _messages.tryEmit("Queue is full at $MAX_QUEUE songs.")
+        if (all.size > MAX_QUEUE) _messages.tryEmit("Queue is full at $MAX_QUEUE tracks.")
     }
 
     /** One song from search: the result already carries its year and file details, so no request is needed. */

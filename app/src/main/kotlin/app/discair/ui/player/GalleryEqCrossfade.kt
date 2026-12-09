@@ -95,7 +95,7 @@ internal fun GalleryEqualizer(editor: EqEditor, settings: EqSettings, status: Eq
     GallerySettingsColumn {
         GallerySettingsHead("Equalizer", onBack, eyebrow = "Shapes everything you play here")
         GallerySwitchRow(
-            "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Songs play as they are. Turn it on to use the controls below.",
+            "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Tracks play as they are. Turn it on to use the controls below.",
             on, onChange = editor::setEnabled,
         )
         eqStatusLine(on, status)?.let {
@@ -124,7 +124,7 @@ internal fun GalleryEqualizer(editor: EqEditor, settings: EqSettings, status: Eq
             // The mockup's Headroom row: the name over its state in words; the switch is how it is changed.
             GallerySwitchRow(
                 "Headroom",
-                if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud songs do not distort."
+                if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud tracks do not distort."
                 else "Manual. You set the volume change yourself. A strong boost can distort.",
                 auto, on, editor::setPreGainAuto,
             )
@@ -182,7 +182,7 @@ internal fun GalleryCrossfade(settings: app.discair.player.PlayerSettings, xf: C
     val on = xf.enabled
     val seconds = CrossfadeSettings.sanitizeSeconds(xf.seconds)
     GallerySettingsColumn {
-        GallerySettingsHead("Crossfade", onBack, eyebrow = "Songs blend into each other")
+        GallerySettingsHead("Crossfade", onBack, eyebrow = "Tracks blend into each other")
         GallerySwitchRow("Crossfade", CrossfadeText.switchHelp(on), on) { settings.crossfadeEnabled = it }
         GallerySectionHead("Length")
         Column(Modifier.padding(horizontal = Gutter).alpha(if (on) 1f else 0.5f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,7 +206,7 @@ internal fun GalleryCrossfade(settings: app.discair.player.PlayerSettings, xf: C
         CrossfadeText.qualityLine(rate)?.let {
             Text(it, color = p.textMuted, style = GalleryType.small(), modifier = Modifier.padding(start = Gutter, end = Gutter, top = 12.dp))
         }
-        Text("A change applies at the next song change, never to the song that is playing.", color = p.textMuted, style = GalleryType.small(), modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp))
+        Text("A change applies at the next track change, never to the track that is playing.", color = p.textMuted, style = GalleryType.small(), modifier = Modifier.padding(start = Gutter, end = Gutter, top = 8.dp))
     }
 }
 

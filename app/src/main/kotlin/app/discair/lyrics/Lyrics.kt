@@ -65,7 +65,7 @@ object LyricsParse {
     }
 
     /** Error code 70: caught by the source and turned into [LyricsAnswer.None]. */
-    internal val NoSuchSong = LyricsException(LyricsProblem.Other, "Navidrome has no such song.")
+    internal val NoSuchSong = LyricsException(LyricsProblem.Other, "Navidrome has no such track.")
 
     /** True when the extensions answer lists `songLyrics`. */
     fun supportsLyrics(body: String): Boolean {

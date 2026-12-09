@@ -99,7 +99,7 @@ internal fun SearchResult.toQueueItem(absolute: (String) -> String): app.discair
     )
 }
 
-internal val typeOrder = listOf("artist" to "Artists", "album" to "Albums", "song" to "Songs", "genre" to "Genres")
+internal val typeOrder = listOf("artist" to "Artists", "album" to "Albums", "song" to "Tracks", "genre" to "Genres")
 
 @Composable
 fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
@@ -137,7 +137,7 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
         PageHeading("Search", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), large = true)
         OutlinedTextField(
             value = text, onValueChange = { onText(it.take(200)) }, singleLine = true,
-            label = { Text("Artists, albums, songs, genres") },
+            label = { Text("Artists, albums, tracks, genres") },
             leadingIcon = { Icon(ArtIcons.Search, contentDescription = null) },
             trailingIcon = {
                 if (text.isNotEmpty()) IconButton(onClick = { onText("") }, Modifier.size(Target)) {

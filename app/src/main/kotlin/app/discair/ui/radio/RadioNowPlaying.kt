@@ -268,13 +268,13 @@ internal fun Note(now: RadioNow, proxied: Boolean) {
 
 /** A text button for Download, Downloading, Downloaded, Owned or Try again. The state is words, not colour alone. */
 @Composable
-internal fun DownloadControl(download: RadioDownload, onClick: () -> Unit, modifier: Modifier = Modifier, noun: String = "this song") {
+internal fun DownloadControl(download: RadioDownload, onClick: () -> Unit, modifier: Modifier = Modifier, noun: String = "this track") {
     OutlinedButton(
         onClick = { if (download.enabled) onClick() },
         modifier.heightIn(min = Target).semantics {
             contentDescription = "${download.label}: $noun"
             stateDescription = when (download) {
-                RadioDownload.Waiting -> "Available once the song has been heard for about 30 seconds"
+                RadioDownload.Waiting -> "Available once the track has been heard for about 30 seconds"
                 RadioDownload.Ready -> "Not downloaded"
                 RadioDownload.Working -> "Requesting"
                 RadioDownload.Done -> "Requested. Follow it under Downloads"

@@ -74,7 +74,7 @@ internal fun BentoSearch(
         BentoSearchField(
             value = text,
             onValueChange = { onText(it.take(200)) },
-            placeholder = "Artists, albums, songs, genres",
+            placeholder = "Artists, albums, tracks, genres",
             onClear = { onText("") },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearchKey() }),
@@ -82,7 +82,7 @@ internal fun BentoSearch(
                 .padding(horizontal = Side)
                 .padding(bottom = Gap)
                 .focusRequester(focus)
-                .semantics { contentDescription = "Search artists, albums, songs, genres" },
+                .semantics { contentDescription = "Search artists, albums, tracks, genres" },
         )
         if (text.isBlank()) {
             BentoTile(Modifier.padding(horizontal = Side).fillMaxWidth(), tone = BentoTone.Sky, small = true) {

@@ -158,8 +158,8 @@ object IndexRadioRules {
 
     /** The wide Download bar: its words on the left and a short hint on the right ("ready in ~30 s" while it waits), or null for no hint. */
     fun downloadBar(download: RadioDownload): Pair<String, String?> = when (download) {
-        RadioDownload.Waiting -> "Download this song" to "ready in ~30 s"
-        RadioDownload.Ready -> "Download this song" to null
+        RadioDownload.Waiting -> "Download this track" to "ready in ~30 s"
+        RadioDownload.Ready -> "Download this track" to null
         RadioDownload.Done -> download.label to "see Downloads"
         RadioDownload.Owned -> "In your library" to null
         else -> download.label to null
@@ -277,7 +277,7 @@ private fun LazyListScope.indexHeardItems(plays: Load<List<RadioPlay>>, reload: 
         Load.Loading -> item { IndexMuted("Loading…", Modifier.padding(IndexRules.GUTTER.dp)) }
         is Load.Failed -> item { Inline(plays.failure.message, reload) }
         is Load.Ready -> {
-            if (plays.value.isEmpty()) item { IndexMuted("Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.", Modifier.padding(IndexRules.GUTTER.dp)) }
+            if (plays.value.isEmpty()) item { IndexMuted("Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.", Modifier.padding(IndexRules.GUTTER.dp)) }
             itemsIndexed(plays.value, key = { _, play -> "heard-${play.id}" }) { i, play ->
                 HeardRow(i, play, live.downloadFor(play.id, play.grabbed, play.inLibrary), live.failed[play.id], now, { onDownload(play.id) }, Modifier.animateItem().indexArrive(i + 1, "heard"))
             }
@@ -400,7 +400,7 @@ internal fun IndexRadioNow(
                         .clip(RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp))
                         .border(1.5.dp, if (download.enabled) p.accent else p.textMuted, RoundedCornerShape(IndexRules.BUTTON_RADIUS.dp))
                         .clickable(enabled = download.enabled, role = Role.Button) { live.now?.playId?.let(radio::download) }
-                        .semantics { contentDescription = "${download.label}: this song" }
+                        .semantics { contentDescription = "${download.label}: this track" }
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

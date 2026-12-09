@@ -105,14 +105,14 @@ private fun FlowSearchField(text: String, onText: (String) -> Unit, focus: Focus
     ) {
         Icon(ArtIcons.Search, contentDescription = null, tint = p.textMuted, modifier = Modifier.size(20.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (text.isEmpty()) Text("Artists, albums, songs, genres", color = p.textMuted, maxLines = 1, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp))
+            if (text.isEmpty()) Text("Artists, albums, tracks, genres", color = p.textMuted, maxLines = 1, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp))
             BasicTextField(
                 value = text, onValueChange = { onText(it.take(200)) }, singleLine = true,
                 textStyle = TextStyle(color = p.text, fontSize = 16.sp, fontFamily = MaterialTheme.typography.bodyLarge.fontFamily),
                 cursorBrush = SolidColor(p.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSearchKey() }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search artists, albums, songs, genres" },
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search artists, albums, tracks, genres" },
             )
         }
         if (text.isNotEmpty()) IconButton(onClick = { onText("") }, Modifier.size(Target)) {

@@ -75,7 +75,7 @@ fun HeardScreen(radio: RadioPlayback, onBack: () -> Unit) {
                 Load.Loading -> item { Muted("Loading…") }
                 is Load.Failed -> item { Inline(state.failure.message, plays.reload) }
                 is Load.Ready -> {
-                    if (state.value.isEmpty()) item { Muted("Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.") }
+                    if (state.value.isEmpty()) item { Muted("Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.") }
                     items(state.value, key = { it.id }) { play ->
                         PlayRow(play, live.downloadFor(play.id, play.grabbed, play.inLibrary), onDownload = { radio.download(play.id) }, failure = live.failed[play.id])
                         RowDivider()

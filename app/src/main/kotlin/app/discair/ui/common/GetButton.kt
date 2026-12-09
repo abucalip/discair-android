@@ -156,7 +156,7 @@ fun GetSongButton(
 ) {
     val hub = LocalAcquisitions.current
     GetButton(
-        "song", title, hub.getState(artist, album, title),
+        "track", title, hub.getState(artist, album, title),
         { hub.getTrack(artist, album, title, trackNumber, year) }, modifier,
     )
 }

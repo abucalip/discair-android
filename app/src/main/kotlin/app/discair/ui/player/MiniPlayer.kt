@@ -81,7 +81,7 @@ fun MiniPlayer(state: PlayerUiState, controller: PlayerController, onOpen: () ->
                     )
                 }
                 IconButton(onClick = controller::next, modifier = Modifier.size(Target), enabled = state.queue.items.size > 1) {
-                    Icon(PlayerIcons.Next, contentDescription = "Next song")
+                    Icon(PlayerIcons.Next, contentDescription = "Next track")
                 }
             }
         }

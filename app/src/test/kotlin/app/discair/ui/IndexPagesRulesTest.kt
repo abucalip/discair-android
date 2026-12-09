@@ -51,7 +51,7 @@ class IndexPagesRulesTest {
         )
         assertEquals(listOf(IndexDatum("Artist", "X"), IndexDatum("Genre", "Dream pop")), IndexPagesRules.albumRows("X", null, 0, "Dream pop"))
         assertEquals(
-            listOf(IndexDatum("Artist", "Cocteau Twins"), IndexDatum("Year", "1990"), IndexDatum("Genre", "Dream pop"), IndexDatum("Songs", "10")),
+            listOf(IndexDatum("Artist", "Cocteau Twins"), IndexDatum("Year", "1990"), IndexDatum("Genre", "Dream pop"), IndexDatum("Tracks", "10")),
             IndexPagesRules.missingAlbumGrid("Cocteau Twins", 1990, "Dream pop", 10),
         )
         assertEquals(listOf(IndexDatum("Artist", "Y")), IndexPagesRules.missingAlbumGrid("Y", null, null, 0))

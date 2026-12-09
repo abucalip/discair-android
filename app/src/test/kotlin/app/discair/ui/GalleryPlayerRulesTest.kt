@@ -37,9 +37,9 @@ class GalleryPlayerRulesTest {
     }
 
     @Test fun theNextHeadingCountsSongs() {
-        assertEquals("Next · 5 songs", P.nextHeading(5))
-        assertEquals("Next · 1 song", P.nextHeading(1))
-        assertEquals("Next · 0 songs", P.nextHeading(0))
+        assertEquals("Next · 5 tracks", P.nextHeading(5))
+        assertEquals("Next · 1 track", P.nextHeading(1))
+        assertEquals("Next · 0 tracks", P.nextHeading(0))
     }
 
     @Test fun thePlayingLineSaysWhereTheSongIs() {

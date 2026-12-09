@@ -107,7 +107,7 @@ internal fun BentoEqualizer(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("Equalizer", style = BentoType.tileName(), color = bentoTones().onTone)
                     Text(
-                        if (on) "On. Shaping everything you play here." else "Off. Songs play as they are.",
+                        if (on) "On. Shaping everything you play here." else "Off. Tracks play as they are.",
                         style = BentoType.small(), color = bentoTones().onToneMuted,
                     )
                 }
@@ -290,7 +290,7 @@ internal fun BentoCrossfade(
         // Big stat numeral + length slider tile (bloom per settings.png frame 4)
         BentoTile(Modifier.padding(horizontal = Side).fillMaxWidth().alpha(if (on) 1f else 0.55f), tone = BentoTone.Bloom) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                BentoTileLabel("Fade between songs", tone = BentoTone.Bloom)
+                BentoTileLabel("Fade between tracks", tone = BentoTone.Bloom)
                 Spacer(Modifier.height(4.dp))
                 Text("${seconds} s", style = BentoType.stat(), color = t.onTone)
             }
