@@ -6,6 +6,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.IconButtonDefaults
@@ -93,6 +94,8 @@ fun RadioNowPlayingSheet(
     sleep: SleepTimer,
     onDismiss: () -> Unit,
     onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {},
+    onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val live by radio.state.collectAsState()
     val item = state.current ?: return
@@ -108,7 +111,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isGallery()) {
         app.discair.ui.player.GalleryPlayerFrame(onDismiss) { close ->
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(palette.ink)) {
-                GalleryRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard)
+                GalleryRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
             }
         }
         return
@@ -117,7 +120,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isIndex()) {
         app.discair.ui.player.IndexPlayerFrame(onDismiss) { close ->
             androidx.activity.compose.BackHandler { close() }
-            IndexRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard)
+            IndexRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
         }
         return
     }
@@ -125,7 +128,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isBento()) {
         app.discair.ui.player.BentoPlayerFrame(onDismiss) { close ->
             androidx.activity.compose.BackHandler { close() }
-            BentoRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard)
+            BentoRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
         }
         return
     }
@@ -142,11 +145,11 @@ fun RadioNowPlayingSheet(
             ) {
                 // Soft Brut draws its own live-radio sheet (mockup soft-brut/radio, frame 2): CoverStackRadio.kt.
                 if (app.discair.ui.common.isCoverStack()) {
-                    CoverStackRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard)
+                    CoverStackRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
                     return@Column
                 }
                 if (flow) {
-                    FlowRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard)
+                    FlowRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
                     return@Column
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -164,7 +167,10 @@ fun RadioNowPlayingSheet(
                             .then(if (palette.brutal) Modifier.brutalShadow(shape) else Modifier)
                             .clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
                             .then(if (palette.brutal) Modifier.border(app.discair.ui.theme.brutalOutline(), shape) else Modifier),
-                    ) { Cover(artwork, Modifier.fillMaxSize(), onColor = { tint = it }) }
+                    ) {
+                        Cover(artwork, Modifier.fillMaxSize(), onColor = { tint = it })
+                        RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd))
+                    }
                     Spacer(Modifier.height(16.dp))
                     Text(
                         item.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
@@ -280,5 +286,74 @@ internal fun DownloadControl(download: RadioDownload, onClick: () -> Unit, modif
     ) {
         if (download == RadioDownload.Done || download == RadioDownload.Owned) Icon(ArtIcons.Check, contentDescription = null, Modifier.size(18.dp).padding(end = 0.dp))
         Text(download.label)
+    }
+}
+
+/**
+ * Artist and album quick-jump icon buttons next to the station logo circle over the Now Playing radio artwork.
+ * When a live song has a parsed artist, both icons appear; the album button opens the album page when the server
+ * reported an album (from metadata feed, owned library, or MusicBrainz), falling back to the artist page otherwise.
+ */
+@Composable
+internal fun RadioArtworkBadges(
+    live: app.discair.player.RadioLive,
+    item: app.discair.player.QueueItem,
+    onOpenArtist: (String) -> Unit,
+    onOpenAlbum: (String, String) -> Unit,
+    modifier: Modifier = Modifier,
+    badgeSize: androidx.compose.ui.unit.Dp = 44.dp,
+) {
+    val now = live.now
+    val artist = now?.takeIf { it.state == app.discair.model.RadioNowState.Ok }?.artist?.takeIf { it.isNotBlank() }
+    val album = now?.takeIf { it.state == app.discair.model.RadioNowState.Ok }?.album?.takeIf { it.isNotBlank() }
+    val showLogo = live.logoUrl.isNotBlank() && item.coverUrl != live.logoUrl
+    if (artist == null && !showLogo) return
+    val p = app.discair.ui.theme.LocalPalette.current
+    val circle = androidx.compose.foundation.shape.CircleShape
+    val iconSize = if (badgeSize >= 44.dp) 20.dp else 18.dp
+    Row(
+        modifier.padding(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (artist != null) {
+            Box(
+                Modifier
+                    .size(badgeSize)
+                    .clip(circle)
+                    .background(p.surface.copy(alpha = 0.88f))
+                    .border(1.5.dp, p.text.copy(alpha = 0.85f), circle)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpenArtist(artist) }
+                    .semantics { contentDescription = "Open artist $artist" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(ArtIcons.Artist, contentDescription = null, tint = p.text, modifier = Modifier.size(iconSize))
+            }
+            Box(
+                Modifier
+                    .size(badgeSize)
+                    .clip(circle)
+                    .background(p.surface.copy(alpha = 0.88f))
+                    .border(1.5.dp, p.text.copy(alpha = 0.85f), circle)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                        if (album != null) onOpenAlbum(artist, album) else onOpenArtist(artist)
+                    }
+                    .semantics { contentDescription = if (album != null) "Open album $album" else "Open artist $artist" },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(ArtIcons.Album, contentDescription = null, tint = p.text, modifier = Modifier.size(iconSize))
+            }
+        }
+        if (showLogo) {
+            Box(
+                Modifier
+                    .size(badgeSize)
+                    .clip(circle)
+                    .background(p.surface)
+                    .border(2.dp, p.text, circle),
+            ) {
+                Cover(live.logoUrl, Modifier.fillMaxSize().clip(circle), rect = true)
+            }
+        }
     }
 }

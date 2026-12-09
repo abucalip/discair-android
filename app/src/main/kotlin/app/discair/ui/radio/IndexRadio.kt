@@ -335,6 +335,7 @@ internal fun IndexHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, reload
 internal fun IndexRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
     artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
     val (headline, under) = CoverStackRadioRules.headline(item.title, live.now, item.artist)
@@ -349,11 +350,7 @@ internal fun IndexRadioNow(
                 Text(GalleryHomeRules.initials(item.title), color = p.text, style = IndexType.display().copy(fontSize = IndexRadioRules.PLATE_INITIALS_SP.sp, lineHeight = IndexRadioRules.PLATE_INITIALS_SP.sp), maxLines = 1)
                 if (artwork != null) Cover(artwork, Modifier.fillMaxSize(), rect = true)
                 IndexTag(CoverStackRadioRules.airTag(state.isPlaying), Modifier.align(Alignment.TopStart).padding(12.dp), accent = state.isPlaying)
-                if (live.logoUrl.isNotBlank() && item.coverUrl != live.logoUrl) {
-                    Box(Modifier.align(Alignment.BottomEnd).padding(12.dp).size(48.dp).clip(CircleShape).background(p.surface).border(2.dp, p.text, CircleShape)) {
-                        Cover(live.logoUrl, Modifier.fillMaxSize().clip(CircleShape), rect = true)
-                    }
-                }
+                RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd), badgeSize = 48.dp)
             }
             Column(Modifier.fillMaxWidth().padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 16.dp)) {
                 IndexLabel(IndexRadioRules.airLine(item.title, state.isPlaying), color = p.accent)

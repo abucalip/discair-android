@@ -40,6 +40,10 @@ object ArtIcons {
     val Lib = stroked("lib",
             "M5 4v16M9.500 4v16M14 5l4.500 14.500",
         )
+    val Artist = stroked("artist",
+            "M8.5,8a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0",
+            "M4.5 19.5c0-3.5 3.4-5.5 7.5-5.5s7.5 2 7.5 5.5",
+        )
     val Search = stroked("search",
             "M4.5,11a6.5,6.5 0 1,0 13,0a6.5,6.5 0 1,0 -13,0",
             "M16 16l4.500 4.500",

@@ -291,6 +291,7 @@ private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit, s
 internal fun GalleryRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
     artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
     val (headline, under) = CoverStackRadioRules.headline(item.title, live.now, item.artist)
@@ -303,7 +304,12 @@ internal fun GalleryRadioNow(
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             BoxWithConstraints(Modifier.fillMaxWidth().gallerySpot(p).padding(top = 14.dp), contentAlignment = Alignment.TopCenter) {
                 val side = minOf(maxWidth - 40.dp, GalleryRadioRules.LIVE_PRINT.dp)
-                GalleryPrint(side, Modifier.width(side), player = true) { StationLogo(null, item.title, artwork, 72f) }
+                GalleryPrint(side, Modifier.width(side), player = true) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                        StationLogo(null, item.title, artwork, 72f)
+                        RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd))
+                    }
+                }
             }
             Column(Modifier.fillMaxWidth().padding(start = GalleryRules.GUTTER.dp, end = GalleryRules.GUTTER.dp, top = 24.dp)) {
                 Text(GalleryRadioRules.airLine(state.isPlaying, item.title).uppercase(), style = GalleryType.catalogue, color = p.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
