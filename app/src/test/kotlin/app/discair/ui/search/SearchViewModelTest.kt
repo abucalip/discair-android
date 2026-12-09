@@ -23,6 +23,7 @@ import app.discair.model.parseSearchEvent
 import app.discair.ui.common.IndexListsRules
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -46,7 +47,7 @@ class SearchViewModelTest {
     private class FakeSearchRepo : LibraryRepository {
         data class Call(val query: String, val scope: String)
         val calls = mutableListOf<Call>()
-        var streamHandler: (String, String, (SearchEvent) -> Unit) -> Unit = { _, _, _ -> }
+        var streamHandler: suspend (String, String, (SearchEvent) -> Unit) -> Unit = { _, _, _ -> }
 
         override fun absolute(path: String) = path
         override fun artists(query: String, sort: ArtistSort, descending: Boolean?, cursor: String?) = Page<LibraryArtist>()
@@ -129,6 +130,66 @@ class SearchViewModelTest {
         scheduler.scheduler.runCurrent()
         assertEquals(1, repo.calls.size)
         assertTrue(vm.state.value.done)
+    }
+
+    @Test fun aNewQueryClearsThePreviousRowsBeforeDebounce() {
+        val dispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(dispatcher)
+        val scheduler = dispatcher.scheduler
+        val repo = FakeSearchRepo()
+        val hit = SearchResult(type = "artist", owned = true, id = "a1", key = "air", name = "Air")
+        repo.streamHandler = { _, _, emit ->
+            emit(SearchEvent.Result(hit))
+            emit(SearchEvent.Done(partial = false))
+        }
+        val vm = SearchViewModel(repo, io = dispatcher)
+        vm.submitNow("air")
+        scheduler.runCurrent()
+        assertEquals(listOf(hit), vm.state.value.results)
+
+        vm.onQueryChange("radiohead")
+        assertEquals("radiohead", vm.state.value.query)
+        assertTrue(vm.state.value.results.isEmpty())
+        assertEquals("Searching…", vm.state.value.status)
+        scheduler.advanceTimeBy(399)
+        scheduler.runCurrent()
+        assertEquals(1, repo.calls.size)
+        vm.onQueryChange("")
+        scheduler.runCurrent()
+    }
+
+    @Test fun bufferedResultsFlushWhileTheStreamIsIdle() {
+        val dispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(dispatcher)
+        val scheduler = dispatcher.scheduler
+        val repo = FakeSearchRepo()
+        val first = SearchResult(type = "artist", owned = true, id = "a1", key = "air", name = "Air")
+        val second = first.copy(type = "album", id = "b1", key = "air/moon safari", name = "Moon Safari")
+        repo.streamHandler = { _, _, emit ->
+            emit(SearchEvent.Result(first))
+            emit(SearchEvent.Result(second))
+            awaitCancellation()
+        }
+        val vm = SearchViewModel(repo, io = dispatcher)
+        vm.submitNow("air")
+        scheduler.runCurrent()
+        assertEquals(listOf(first), vm.state.value.results)
+
+        scheduler.advanceTimeBy(60)
+        scheduler.runCurrent()
+        assertEquals(listOf(first, second), vm.state.value.results)
+        assertTrue(vm.state.value.running)
+        vm.onQueryChange("")
+        scheduler.runCurrent()
+        assertTrue(vm.state.value.results.isEmpty())
+    }
+
+    @Test fun anEmptyPartialSearchReportsIncompleteResults() {
+        val repo = FakeSearchRepo()
+        repo.streamHandler = { _, _, emit -> emit(SearchEvent.Done(partial = true)) }
+        val vm = SearchViewModel(repo, io = main, debounceMs = 0)
+        vm.onQueryChange("radiohead")
+        assertEquals("Some sources did not answer, so this may be incomplete.", vm.state.value.status)
     }
 
     @Test fun capabilitiesBuildingIndexSetsIndexNoticeAndDoesNotCache() {

@@ -62,7 +62,22 @@ data class SearchState(
     val sourceProblem: Boolean = false,
     val indexNotice: String? = null,
     val error: String? = null,
-)
+    val query: String = "",
+) {
+    val status: String?
+        get() = when {
+            error != null -> error
+            query.isEmpty() -> null
+            indexNotice != null && results.isEmpty() -> indexNotice
+            running && results.isEmpty() -> "Searching…"
+            running -> "Still searching…"
+            indexNotice != null -> indexNotice
+            sourceProblem || partial -> "Some sources did not answer, so this may be incomplete."
+            done && results.isEmpty() -> "No matches."
+            !done -> "Searching…"
+            else -> null
+        }
+}
 
 internal fun SearchResult.toQueueItem(absolute: (String) -> String): app.discair.player.QueueItem? {
     if (type != "song" || !owned || id.isBlank()) return null
@@ -93,24 +108,16 @@ fun SearchScreen(open: Opener, text: String, onText: (String) -> Unit) {
         key = "search-${System.identityHashCode(repo)}",
         factory = SearchViewModelFactory(repo),
     )
-    val state by vm.state.collectAsState()
+    val observed by vm.state.collectAsState()
+    val query = normalizeSearchQuery(text)
+    val state = observed.takeIf { it.query == query } ?: SearchState(query = query)
     val focus = remember { FocusRequester() }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
 
     LaunchedEffect(vm, text) { vm.onQueryChange(text) }
     LaunchedEffect(Unit) { if (text.isEmpty()) focus.requestFocus() }
 
-    val status = when {
-        state.error != null -> state.error
-        text.isBlank() -> null
-        state.indexNotice != null && state.results.isEmpty() -> state.indexNotice
-        state.running && state.results.isEmpty() -> "Searching…"
-        state.running -> "Still searching…"
-        state.done && state.results.isEmpty() -> "No matches."
-        state.indexNotice != null -> state.indexNotice
-        state.sourceProblem || state.partial -> "Some sources did not answer, so this may be incomplete."
-        else -> null
-    }
+    val status = state.status
     val onSearchKey: () -> Unit = {
         keyboard?.hide()
         vm.submitNow(text)
