@@ -1,5 +1,6 @@
 package app.discair.ui
 
+import app.discair.model.RadioDownload
 import app.discair.model.RadioPlay
 import app.discair.model.RadioStation
 import app.discair.ui.player.CoverStackPlayerRules
@@ -75,11 +76,13 @@ class IndexPlayerRadioRulesTest {
         assertEquals("1 min", IndexRadioRules.sleepWord(1L))
     }
 
-    @Test fun theDownloadBarHintsTheWaitAndTheOutcome() {
-        assertEquals("Download this track" to "ready in ~30 s", IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Waiting))
-        assertEquals("Download this track" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Ready))
-        assertEquals("In your library" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Owned))
-        assertEquals("Try again" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Failed))
+    @Test fun theDownloadIconAnnouncesEachState() {
+        assertEquals("Download this track after about 30 seconds", IndexRadioRules.downloadDescription(RadioDownload.Waiting))
+        assertEquals("Download this track", IndexRadioRules.downloadDescription(RadioDownload.Ready))
+        assertEquals("Downloading this track", IndexRadioRules.downloadDescription(RadioDownload.Working))
+        assertEquals("Track requested. See Downloads", IndexRadioRules.downloadDescription(RadioDownload.Done))
+        assertEquals("Track already in your library", IndexRadioRules.downloadDescription(RadioDownload.Owned))
+        assertEquals("Retry downloading this track", IndexRadioRules.downloadDescription(RadioDownload.Failed))
     }
 
     @Test fun aStationWasLastHeardAtItsLatestPlayOrSong() {
