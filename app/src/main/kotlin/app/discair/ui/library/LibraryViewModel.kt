@@ -81,11 +81,15 @@ class LibraryViewModel(
     }
 
     fun search(text: String) {
+        val previous = _state.value
         _state.update { s ->
             val updated = s.copy(query = text)
             if (s.tab == LibraryTab.Playlists) updated.withFilteredPlaylists() else updated
         }
-        if (_state.value.tab != LibraryTab.Playlists) reload(debounce = true)
+        if (previous.tab != LibraryTab.Playlists) {
+            if (text.trim() == previous.query.trim()) return
+            reload(debounce = text.isNotBlank())
+        }
     }
 
     fun sortArtists(sort: ArtistSort) { _state.update { it.copy(artistSort = sort, descending = null) }; reload() }
@@ -235,9 +239,12 @@ class LibraryViewModel(
 
     private fun reload(debounce: Boolean = false) {
         job?.cancel()
-        _state.update { it.copy(loading = true, failure = null, nextCursor = null) }
+        if (!debounce) {
+            _state.update { it.copy(loading = true, failure = null, nextCursor = null) }
+        }
         job = viewModelScope.launch {
-            if (debounce) delay(searchDelayMs)
+            if (debounce && searchDelayMs > 0L) delay(searchDelayMs)
+            _state.update { it.copy(loading = true, failure = null, nextCursor = null) }
             fetch(_state.value, null, append = false)
         }
     }

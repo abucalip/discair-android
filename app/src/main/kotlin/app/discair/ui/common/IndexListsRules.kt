@@ -109,8 +109,11 @@ object IndexListsRules {
         ).filter { it.second.isNotEmpty() }
     }
 
-    /** A search row's key: its kind, its id (else its name) and whether it is owned, so one row never appears twice in a list. */
-    fun searchKey(r: SearchResult): String = "${r.type}:${r.id.ifEmpty { r.name }}:${r.owned}"
+    /** A search row's key: its kind, its id (else its normalized key or artist|name) and whether it is owned, so one row never appears twice in a list. */
+    fun searchKey(r: SearchResult): String {
+        val identity = r.id.ifEmpty { r.key.ifEmpty { "${r.artist.orEmpty()}|${r.name}" } }
+        return "${r.type}:$identity:${r.owned}"
+    }
 
     /** "3:51" from seconds; null when unknown. */
     fun duration(seconds: Int?): String? = seconds?.takeIf { it > 0 }?.let { "%d:%02d".format(it / 60, it % 60) }

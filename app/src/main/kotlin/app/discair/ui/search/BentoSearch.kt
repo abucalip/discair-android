@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -98,7 +99,7 @@ internal fun BentoSearch(
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        val groups = IndexListsRules.searchGroups(state.results)
+        val groups = remember(state.results) { IndexListsRules.searchGroups(state.results) }
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Side, end = Side, top = 4.dp, bottom = 24.dp + LocalBottomClearance.current),

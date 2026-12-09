@@ -144,4 +144,33 @@ class LibraryViewModelTest {
         assertNull(vm.state.value.failure)
         assertEquals(1, vm.state.value.artists.size)
     }
+
+    @Test fun searchSkipsRedundantWhitespaceAndClearsImmediatelyWithoutLoadingFlicker() {
+        val repo = FakeRepo()
+        val scheduler = StandardTestDispatcher()
+        Dispatchers.setMain(scheduler)
+        val vm = LibraryViewModel(repo, scheduler, searchDelayMs = 300L)
+        scheduler.scheduler.runCurrent()
+        assertEquals(1, repo.calls.size)
+        assertEquals(false, vm.state.value.loading)
+
+        vm.search("air")
+        // Debouncing must not immediately flash loading = true before the delay elapses.
+        assertEquals(false, vm.state.value.loading)
+        scheduler.scheduler.advanceTimeBy(300L)
+        scheduler.scheduler.runCurrent()
+        assertEquals(2, repo.calls.size)
+
+        // Trailing whitespace with the same trimmed query does not re-fetch.
+        vm.search("air ")
+        scheduler.scheduler.advanceTimeBy(300L)
+        scheduler.scheduler.runCurrent()
+        assertEquals(2, repo.calls.size)
+
+        // Clearing the query reloads immediately without waiting for the debounce delay.
+        vm.search("")
+        scheduler.scheduler.runCurrent()
+        assertEquals(3, repo.calls.size)
+        assertEquals("", repo.calls.last().query)
+    }
 }

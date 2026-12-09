@@ -392,6 +392,9 @@ interface LibraryRepository : AcquisitionApi {
     /** Streams a search to [onEvent] until it ends or the caller cancels. */
     suspend fun search(query: String, onEvent: (SearchEvent) -> Unit)
 
+    /** Streams a search with an explicit scope (`owned` or `all`). Defaults to [search] for test doubles. */
+    suspend fun search(query: String, scope: String, onEvent: (SearchEvent) -> Unit) = search(query, onEvent)
+
     /** Cover for an album the library does not own; null when no source has one. */
     fun albumImage(artist: String, album: String, rgid: String? = null): String?
 
@@ -898,7 +901,10 @@ class LibrarianRepository(
     }
 
     override suspend fun search(query: String, onEvent: (SearchEvent) -> Unit) =
-        client.search(query) { name, data ->
+        search(query, scope = "all", onEvent = onEvent)
+
+    override suspend fun search(query: String, scope: String, onEvent: (SearchEvent) -> Unit) =
+        client.search(query, scope = scope) { name, data ->
             parseSearchEvent(name, data)?.let(onEvent)
         }
 

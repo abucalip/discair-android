@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -89,8 +90,9 @@ internal fun IndexSearch(
 /** The groups in the mockup's order, each a section head with its count and rows in the server's order. */
 @Composable
 private fun Results(results: List<SearchResult>, open: Opener) {
+    val groups = remember(results) { IndexListsRules.searchGroups(results) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        for ((group, rows) in IndexListsRules.searchGroups(results)) {
+        for ((group, rows) in groups) {
             item(key = "h-${group.name}") { IndexSectionHead(group.title(rows.size), meta = rows.size.toString(), modifier = Modifier.padding(top = 0.dp)) }
             items(rows, key = { "${group.name}-" + IndexListsRules.searchKey(it) }) { ResultRow(it, open, Modifier.animateItem().padding(horizontal = Gutter)) }
         }
