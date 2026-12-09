@@ -60,7 +60,7 @@ object GalleryDownloadsRules {
         val pct = p.percent?.let { "${it.toInt()}%" }
         val total = p.totalTracks
         val left = p.remainingTracks
-        val songs = if (total != null && left != null) "${total - left} of $total song${if (total == 1) "" else "s"}" else null
+        val songs = if (total != null && left != null) "${total - left} of $total track${if (total == 1) "" else "s"}" else null
         return listOfNotNull(pct, songs).joinToString(" · ").ifEmpty { null }
     }
 

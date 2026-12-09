@@ -58,7 +58,7 @@ class CoverStackRadioDownloadsStatsRulesTest {
     }
 
     @Test fun getButtonSaysGetThisSongOnlyWhenItCanBeAskedFor() {
-        assertEquals("Get this song", CoverStackRadioRules.getLabel(RadioDownload.Ready))
+        assertEquals("Get this track", CoverStackRadioRules.getLabel(RadioDownload.Ready))
         assertEquals("Try again", CoverStackRadioRules.getLabel(RadioDownload.Failed))
         assertEquals("Owned", CoverStackRadioRules.getLabel(RadioDownload.Owned))
         assertEquals("On air", CoverStackRadioRules.airTag(true))
@@ -69,7 +69,7 @@ class CoverStackRadioDownloadsStatsRulesTest {
         assertEquals("Downloading · 64% · 7 of 9 files", CoverStackDownloadsRules.stateLine("Downloading", "64% · 7 of 9 files", null))
         assertEquals("Imported · arrived 18:02", CoverStackDownloadsRules.stateLine("Imported", null, "18:02"))
         assertEquals("Slowdive · 1995", CoverStackDownloadsRules.subLine("Slowdive", false, "Pygmalion", 1995, "Not reported"))
-        assertEquals("Slowdive · Song on Pygmalion · FLAC", CoverStackDownloadsRules.subLine("Slowdive", true, "Pygmalion", null, "FLAC"))
+        assertEquals("Slowdive · Track on Pygmalion · FLAC", CoverStackDownloadsRules.subLine("Slowdive", true, "Pygmalion", null, "FLAC"))
     }
 
     @Test fun statsRangesUseTheMockupWords() {

@@ -411,7 +411,7 @@ internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, 
         }
     }
     Text(
-        "Original plays the file as it is and keeps songs gapless. A lower rate converts on the server and saves data, but the converted stream can leave a short gap between songs. It applies to songs you start after changing it.",
+        "Original plays the file as it is and keeps tracks gapless. A lower rate converts on the server and saves data, but the converted stream can leave a short gap between tracks. It applies to tracks you start after changing it.",
         modifier = helpPadding, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     app.discair.ui.settings.SettingsRow(
@@ -421,7 +421,7 @@ internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, 
         trailing = { app.discair.ui.common.DiscairSwitch(checked = scrobble) },
     )
     Text(
-        if (scrobble) "Songs you play here are added to your listening history, which also shapes your recommendations."
+        if (scrobble) "Tracks you play here are added to your listening history, which also shapes your recommendations."
         else "Plays are not sent, so they will not change your history or recommendations.",
         modifier = helpPadding, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -433,9 +433,9 @@ internal fun PlaybackSettings(container: AppContainer, onEqualizer: () -> Unit, 
     if (flow) app.discair.ui.common.FlowDivider()
     Row(Modifier.fillMaxWidth().heightIn(min = Target).then(if (flow) Modifier.padding(vertical = 12.dp) else Modifier), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text("Downloaded songs", style = MaterialTheme.typography.titleMedium)
+            Text("Downloaded tracks", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (savedCount == 0) "None. Use a song's menu and choose Download to device to play it without a connection."
+                if (savedCount == 0) "None. Use a track's menu and choose Download to device to play it without a connection."
                 else "$savedCount on this device, ${"%.1f".format(offline.savedBytes() / 1_048_576.0)} MB.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

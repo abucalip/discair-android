@@ -49,7 +49,7 @@ fun LyricsPanel(state: LyricsUiState, currentLine: Int, songId: String, onTryAga
     Column(modifier.fillMaxWidth()) {
         when (state) {
             LyricsUiState.Idle, is LyricsUiState.Loading -> Message("Loading lyrics…", progress = true)
-            is LyricsUiState.None -> Message("No lyrics for this song.")
+            is LyricsUiState.None -> Message("No lyrics for this track.")
             is LyricsUiState.Unsupported -> Message("Your Navidrome doesn't provide lyrics.")
             is LyricsUiState.Failed -> {
                 Message(lyricsFailureText(state.problem))

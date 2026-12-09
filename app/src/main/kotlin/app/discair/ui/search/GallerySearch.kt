@@ -98,12 +98,12 @@ private fun Field(text: String, onText: (String) -> Unit, focus: FocusRequester,
     ) {
         Icon(GalleryIcons.Search, null, tint = p.control, modifier = Modifier.size(GalleryRules.ICON.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (text.isEmpty()) Text("Artists, albums, songs, genres", color = p.textMuted, maxLines = 1, style = GalleryType.searchField)
+            if (text.isEmpty()) Text("Artists, albums, tracks, genres", color = p.textMuted, maxLines = 1, style = GalleryType.searchField)
             BasicTextField(
                 value = text, onValueChange = { onText(it.take(200)) }, singleLine = true, textStyle = GalleryType.searchField.copy(color = p.text),
                 cursorBrush = SolidColor(p.control),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSearchKey() }),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search artists, albums, songs, genres" },
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = "Search artists, albums, tracks, genres" },
             )
         }
         if (text.isNotEmpty()) GalleryIconButton(GalleryIcons.Close, "Clear search", { onText("") }, Modifier.size(40.dp), size = 20.dp)

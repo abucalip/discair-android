@@ -77,21 +77,21 @@ class PlayActionsTest {
         assertEquals(listOf("a1", "b1", "b2", "a2", "a3"), r.controller.state.value.queue.items.map { it.songId })
         r.actions.queueAlbum("al2", next = false); advanceUntilIdle()
         assertEquals(7, r.controller.state.value.queue.items.size)
-        assertEquals(listOf("2 songs will play next.", "Added 2 songs to the queue."), r.messages)
+        assertEquals(listOf("2 tracks will play next.", "Added 2 tracks to the queue."), r.messages)
     }
 
     @Test fun playArtistGathersEveryAlbumInOrder() = runTest {
         val r = rig(FakeSource(mapOf("al1" to album1, "al2" to album2), mapOf("ar1" to listOf("al1", "al2"))))
         r.actions.playArtist("ar1", shuffle = false); advanceUntilIdle()
         assertEquals(5, r.controller.state.value.queue.items.size); assertEquals(0, r.controller.state.value.queue.index)
-        assertEquals("Loading songs…", r.messages.first())
+        assertEquals("Loading tracks…", r.messages.first())
     }
 
     @Test fun anArtistWithNoSongsSaysSo() = runTest {
         val r = rig(FakeSource())
         r.actions.playArtist("ar1", shuffle = true); advanceUntilIdle()
         assertFalse(r.controller.state.value.visible)
-        assertTrue(r.messages.last().contains("No songs found"))
+        assertTrue(r.messages.last().contains("No tracks found"))
     }
 
     @Test fun failuresAreSpokenAndLeavePlaybackAlone() = runTest {
@@ -109,7 +109,7 @@ class PlayActionsTest {
         val r = rig(source)
         r.actions.playAlbum("al1"); r.actions.playAlbum("al1"); advanceUntilIdle()
         assertEquals(1, source.requests.size)
-        assertEquals("Still loading songs.", r.messages.single())
+        assertEquals("Still loading tracks.", r.messages.single())
     }
 
     @Test fun aSearchSongPlaysWithTheDetailsItCameWith() = runTest {
@@ -154,7 +154,7 @@ class PlayActionsTest {
         assertEquals(listOf("a1", "a1", "a2", "a3", "b1", "b2", "a2", "a3"), r.controller.state.value.queue.items.map { it.songId })
         r.actions.queueArtist("ar1", next = false); advanceUntilIdle()
         assertEquals(13, r.controller.state.value.queue.items.size)
-        assertTrue(r.messages.contains("Added 5 songs to the queue."))
+        assertTrue(r.messages.contains("Added 5 tracks to the queue."))
     }
 
     private fun sonicRig(scope: TestScope, answer: (String, Int) -> app.discair.model.SonicResponse): Rig {
@@ -175,14 +175,14 @@ class PlayActionsTest {
         r.actions.soundsLike("seed", setOf("q1")); advanceUntilIdle()
         assertEquals(listOf("n2", "n1"), r.controller.state.value.queue.items.map { it.songId })
         assertEquals("https://lib/api/owned/artwork/albn2", r.controller.state.value.queue.items[0].coverUrl)
-        assertEquals(listOf("Added 2 songs that sound like this one."), r.messages)
+        assertEquals(listOf("Added 2 tracks that sound like this one."), r.messages)
     }
 
     @Test fun soundsLikeSaysSoWhenTheSongHasNoAnalysisData() = runTest {
         val r = sonicRig(this) { _, _ -> app.discair.model.SonicResponse("empty", emptyList()) }
         r.actions.soundsLike("seed", emptySet()); advanceUntilIdle()
         assertTrue(r.controller.state.value.queue.isEmpty)
-        assertEquals(listOf("No sound matches for this song yet."), r.messages)
+        assertEquals(listOf("No sound matches for this track yet."), r.messages)
     }
 
     @Test fun soundsLikeReportsAServerFailureInWordsAndLeavesTheQueueAlone() = runTest {
@@ -212,7 +212,7 @@ class PlayActionsTest {
         val steps = r.actions.sonicPathItems("a", "z")
         r.actions.useSonicPath(steps, playNow = false); advanceUntilIdle()
         assertEquals(listOf("m", "z"), r.controller.state.value.queue.items.map { it.songId })
-        assertEquals(listOf("Added 2 songs along the sonic path."), r.messages)
+        assertEquals(listOf("Added 2 tracks along the sonic path."), r.messages)
     }
 
     @Test fun playingASonicPathReplacesTheQueueWithAllSteps() = runTest {

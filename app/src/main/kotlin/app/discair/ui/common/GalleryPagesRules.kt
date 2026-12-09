@@ -18,13 +18,13 @@ object GalleryPagesRules {
     const val ALBUMS_SHOWN = 6
     const val MISSING_SHOWN = 10
 
-    const val NOT_OWNED = "Not in your library. Get it and its songs are listed here."
+    const val NOT_OWNED = "Not in your library. Get it and its tracks are listed here."
 
     /** "1991 · 6 songs · 43 min · FLAC": year, song count, length and quality, each only when known. */
     fun albumEyebrow(year: Int?, songs: Int, seconds: Int, quality: String?): String =
         listOfNotNull(
             year?.toString(),
-            if (songs > 0) (if (songs == 1) "1 song" else "$songs songs") else null,
+            if (songs > 0) (if (songs == 1) "1 track" else "$songs tracks") else null,
             length(seconds),
             quality?.trim()?.ifEmpty { null },
         ).joinToString(" · ")
@@ -83,7 +83,7 @@ object GalleryPagesRules {
     /** What the note under the actions says: nothing when every song is in the library, else which are missing. */
     fun note(owned: Boolean, missingSongs: Int): String? = when {
         !owned -> NOT_OWNED
-        missingSongs > 0 -> plural(missingSongs, "song") + (if (missingSongs == 1) " is" else " are") + " not in your library."
+        missingSongs > 0 -> plural(missingSongs, "track") + (if (missingSongs == 1) " is" else " are") + " not in your library."
         else -> null
     }
 }

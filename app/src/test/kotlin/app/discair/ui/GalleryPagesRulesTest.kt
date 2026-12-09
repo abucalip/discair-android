@@ -8,9 +8,9 @@ import org.junit.Test
 /** Step G3 of docs/archive/completed/GALLERY_THEME.md: the words behind Gallery's Album, Artist and Genre pages. */
 class GalleryPagesRulesTest {
     @Test fun theAlbumCatalogueLineKeepsOnlyWhatIsKnown() {
-        assertEquals("1991 · 6 songs · 43 min · FLAC", R.albumEyebrow(1991, 6, 43 * 60, "FLAC"))
+        assertEquals("1991 · 6 tracks · 43 min · FLAC", R.albumEyebrow(1991, 6, 43 * 60, "FLAC"))
         assertEquals("1994", R.albumEyebrow(1994, 0, 0, null))
-        assertEquals("1 song · 4 min", R.albumEyebrow(null, 1, 240, " "))
+        assertEquals("1 track · 4 min", R.albumEyebrow(null, 1, 240, " "))
         assertEquals("", R.albumEyebrow(null, 0, 0, null))
     }
 
@@ -65,9 +65,9 @@ class GalleryPagesRulesTest {
     }
 
     @Test fun theNoteSaysWhyThereIsAGetButton() {
-        assertEquals("Not in your library. Get it and its songs are listed here.", R.note(false, 0))
-        assertEquals("1 song is not in your library.", R.note(true, 1))
-        assertEquals("3 songs are not in your library.", R.note(true, 3))
+        assertEquals("Not in your library. Get it and its tracks are listed here.", R.note(false, 0))
+        assertEquals("1 track is not in your library.", R.note(true, 1))
+        assertEquals("3 tracks are not in your library.", R.note(true, 3))
         assertNull(R.note(true, 0))
     }
 

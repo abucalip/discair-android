@@ -97,7 +97,7 @@ fun EqualizerScreen(container: AppContainer, onBack: (() -> Unit)?) {
                 Text("Equalizer", style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (on) "On. The curve below shapes everything you play here."
-                    else "Off. Songs play as they are. Turn it on to use the controls below.",
+                    else "Off. Tracks play as they are. Turn it on to use the controls below.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -133,7 +133,7 @@ fun EqualizerScreen(container: AppContainer, onBack: (() -> Unit)?) {
             Column(Modifier.weight(1f).padding(end = 16.dp)) {
                 Text("Automatic", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (auto) "On. The volume is lowered by ${formatDb(-settings.config.effectivePreGainDb()).removePrefix("+")} when you boost a band, so loud songs do not distort."
+                    if (auto) "On. The volume is lowered by ${formatDb(-settings.config.effectivePreGainDb()).removePrefix("+")} when you boost a band, so loud tracks do not distort."
                     else "Off. You set the volume change yourself. A strong boost can distort.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

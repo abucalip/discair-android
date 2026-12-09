@@ -137,8 +137,8 @@ object CoverStackRadioRules {
     /** The tag over the title. */
     fun airTag(playing: Boolean): String = if (playing) "On air" else "Paused"
 
-    /** The wide button's words: "Get this song" while it can be asked for, the control's own words otherwise. */
-    fun getLabel(download: RadioDownload): String = if (download == RadioDownload.Ready) "Get this song" else download.label
+    /** The wide button's words: "Get this track" while it can be asked for, the control's own words otherwise. */
+    fun getLabel(download: RadioDownload): String = if (download == RadioDownload.Ready) "Get this track" else download.label
 }
 
 // ----- 1. stations ------------------------------------------------------------------------------------------------
@@ -217,7 +217,7 @@ internal fun CoverStackHeard(
             item {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
                     CoverStackTitle("Heard on radio", maxLines = 2)
-                    Text("Songs the stations played while you listened", color = p.textMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+                    Text("Tracks the stations played while you listened", color = p.textMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
                 }
             }
             live.message?.let { text ->
@@ -227,7 +227,7 @@ internal fun CoverStackHeard(
                 Load.Loading -> item { Muted("Loading…") }
                 is Load.Failed -> item { Inline(plays.failure.message, reload) }
                 is Load.Ready -> {
-                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A song is logged once you have listened to it for about 30 seconds.") }
+                    if (plays.value.isEmpty()) item { Muted("Nothing heard yet. A track is logged once you have listened to it for about 30 seconds.") }
                     itemsIndexed(plays.value, key = { _, play -> play.id }) { i, play ->
                         Column(Modifier.animateItem()) {
                             HeardRow(play, live.downloadFor(play.id, play.grabbed, play.inLibrary), live.failed[play.id]) { onDownload(play.id) }
@@ -339,7 +339,7 @@ internal fun CoverStackRadioNow(
             }
             if (live.proxied) {
                 val download = live.download
-                WideButton(CoverStackRadioRules.getLabel(download), download.enabled, "${download.label}: this song") { live.now?.playId?.let(radio::download) }
+                WideButton(CoverStackRadioRules.getLabel(download), download.enabled, "${download.label}: this track") { live.now?.playId?.let(radio::download) }
             }
             live.message?.let {
                 Text(it, Modifier.fillMaxWidth().padding(top = 10.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = p.textMuted, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall)

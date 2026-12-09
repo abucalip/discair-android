@@ -82,13 +82,13 @@ object IndexDownloadsRules {
         val speed = p.speedBytesPerSecond?.let { formatSpeed(it) }
         val total = p.totalTracks
         val left = p.remainingTracks
-        val songs = if (total != null && left != null) "${total - left} of $total song${if (total == 1) "" else "s"}" else null
+        val songs = if (total != null && left != null) "${total - left} of $total track${if (total == 1) "" else "s"}" else null
         return listOfNotNull(speed, songs).joinToString(" · ").ifEmpty { null }
     }
 
     /** "Bark Psychosis · Lossless": the mono line under the title. */
     fun meta(job: AcquisitionJob): String =
-        listOfNotNull(job.artistName, if (job.isSong) "Song on ${job.albumName}" else null, job.qualityProfile.takeIf { it != "Not reported" }).joinToString(" · ")
+        listOfNotNull(job.artistName, if (job.isSong) "Track on ${job.albumName}" else null, job.qualityProfile.takeIf { it != "Not reported" }).joinToString(" · ")
 
     /** The tracker's four names in mono under its segments (mockup). */
     val stageNames = listOf("Found", "Loading", "Import", "Done")

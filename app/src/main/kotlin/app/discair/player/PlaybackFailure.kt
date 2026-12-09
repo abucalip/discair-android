@@ -13,7 +13,7 @@ sealed interface PlaybackFailure {
     val message: String
 
     /** The song is gone or refused. Mark it unavailable and move on; never retry in a loop. */
-    data class Unavailable(override val message: String = "This song is not available on the server.") : PlaybackFailure
+    data class Unavailable(override val message: String = "This track is not available on the server.") : PlaybackFailure
 
     /** The stored login was rejected. Stop and say "Sign in again" once. */
     data class SignInAgain(override val message: String = "Sign in again.") : PlaybackFailure

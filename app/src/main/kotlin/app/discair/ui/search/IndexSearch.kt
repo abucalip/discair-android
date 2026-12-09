@@ -69,12 +69,12 @@ internal fun IndexSearch(
         // The shared field draws Index's square outline (BrutalComponents' Index branch).
         OutlinedTextField(
             value = text, onValueChange = { onText(it.take(200)) }, singleLine = true,
-            placeholder = { Text("Artists, albums, songs, genres", color = p.textMuted, style = IndexType.field(), maxLines = 1) },
+            placeholder = { Text("Artists, albums, tracks, genres", color = p.textMuted, style = IndexType.field(), maxLines = 1) },
             leadingIcon = { Icon(IndexIcons.Search, null, tint = p.text, modifier = Modifier.size(IndexRules.ICON.dp)) },
             trailingIcon = { if (text.isNotEmpty()) IndexIconButton(IndexIcons.Close, "Clear search", { onText("") }) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { onSearchKey() }),
             modifier = Modifier.fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp).focusRequester(focus)
-                .semantics { contentDescription = "Search artists, albums, songs, genres" },
+                .semantics { contentDescription = "Search artists, albums, tracks, genres" },
         )
         if (text.isBlank()) IndexMuted("In your library first, then everything else.", Modifier.padding(horizontal = Gutter, vertical = 10.dp))
         status?.let {

@@ -91,8 +91,8 @@ class EqEditorTest {
         assertEquals("Equalizer: Flat", eqSummary(EqSettings(EqConfig(enabled = true), "nonsense")))
         assertNull(eqStatusLine(true, EqRuntimeStatus()))
         assertNull(eqStatusLine(false, EqRuntimeStatus(appliesToThisSong = false)))
-        assertEquals("Not applied to this song.", eqStatusLine(true, EqRuntimeStatus(appliesToThisSong = false)))
-        assertEquals("Equalizer unavailable for this song.", eqStatusLine(true, EqRuntimeStatus(faulted = true, appliesToThisSong = false)))
+        assertEquals("Not applied to this track.", eqStatusLine(true, EqRuntimeStatus(appliesToThisSong = false)))
+        assertEquals("Equalizer unavailable for this track.", eqStatusLine(true, EqRuntimeStatus(faulted = true, appliesToThisSong = false)))
     }
 
     @Test fun theCustomCurveSurvivesTheStoreAndHostileCustomValuesAreClamped() {

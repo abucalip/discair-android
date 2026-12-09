@@ -60,7 +60,7 @@ object CoverStackDownloadsRules {
 
     /** "Slowdive · 1995": the artist, "Song on Album" for a song, the year, then the quality when the server reported one. */
     fun subLine(artist: String, song: Boolean, album: String, year: Int?, quality: String?): String =
-        listOfNotNull(artist, if (song) "Song on $album" else null, year?.toString(), quality?.takeIf { it != "Not reported" }).joinToString(" · ")
+        listOfNotNull(artist, if (song) "Track on $album" else null, year?.toString(), quality?.takeIf { it != "Not reported" }).joinToString(" · ")
 }
 
 /** One download as an outlined card: cover, title, line and state, the four-step tracker, then the action row. */

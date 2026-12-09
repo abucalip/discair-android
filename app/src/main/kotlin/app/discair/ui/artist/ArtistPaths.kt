@@ -259,7 +259,7 @@ internal fun PathThumb(kind: PathKind, stop: PathStop, size: Int, cover: Int = 0
 }
 
 internal fun kindDescription(kind: PathKind, artist: String, startType: String) = when (kind) {
-    PathKind.FollowTheMusician -> "Songs, not in your library, by musicians who also played with $artist."
+    PathKind.FollowTheMusician -> "Tracks, not in your library, by musicians who also played with $artist."
     PathKind.SidemanToLeader -> when (startType) {
         "group" -> "Artists whose records $artist appeared on as guests."
         "person" -> "Artists whose records $artist played on as a sideman."

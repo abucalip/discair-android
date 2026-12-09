@@ -37,7 +37,7 @@ class CrossfadeTextTest {
 
     @Test fun everyStateHasWordsAndMentionsWhatItDoesNotDo() {
         assertTrue(CrossfadeText.switchHelp(true).startsWith("On."))
-        assertTrue(CrossfadeText.switchHelp(true).contains("Skipping a song yourself is not faded"))
+        assertTrue(CrossfadeText.switchHelp(true).contains("Skipping a track yourself is not faded"))
         assertTrue(CrossfadeText.switchHelp(false).startsWith("Off."))
         assertTrue(CrossfadeText.keepAlbumsHelp(true).startsWith("On."))
         assertTrue(CrossfadeText.keepAlbumsHelp(false).startsWith("Off."))

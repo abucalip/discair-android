@@ -142,11 +142,11 @@ private fun FlowTransport(state: PlayerUiState, controller: PlayerController) {
         FlowTransportButton("Shuffle", { controller.setShuffle(!shuffle) }, state = if (shuffle) "On" else "Off") {
             Icon(ArtIcons.Shuffle, null, tint = if (shuffle) p.accentText else p.textMuted, modifier = Modifier.size(FlowPlayerRules.FLAT_GLYPH.dp))
         }
-        FlowTransportButton("Previous song", controller::previous) { Icon(ArtIcons.Previous, null, tint = it, modifier = Modifier.size(FlowPlayerRules.SIDE_GLYPH.dp)) }
+        FlowTransportButton("Previous track", controller::previous) { Icon(ArtIcons.Previous, null, tint = it, modifier = Modifier.size(FlowPlayerRules.SIDE_GLYPH.dp)) }
         FlowTransportButton(if (state.isPlaying) "Pause" else "Play", controller::playPause, size = FlowPlayerRules.PLAY_BUTTON, main = true) {
             Icon(if (state.isPlaying) ArtIcons.Pause else ArtIcons.Play, null, tint = it, modifier = Modifier.size(FlowPlayerRules.PLAY_GLYPH.dp))
         }
-        FlowTransportButton("Next song", controller::next, enabled = state.queue.items.size > 1) { Icon(ArtIcons.Next, null, tint = it, modifier = Modifier.size(FlowPlayerRules.SIDE_GLYPH.dp)) }
+        FlowTransportButton("Next track", controller::next, enabled = state.queue.items.size > 1) { Icon(ArtIcons.Next, null, tint = it, modifier = Modifier.size(FlowPlayerRules.SIDE_GLYPH.dp)) }
         FlowTransportButton(
             "Repeat", controller::cycleRepeat,
             state = when (repeat) { RepeatMode.Off -> "Off"; RepeatMode.All -> "Repeat all"; RepeatMode.One -> "Repeat one" },

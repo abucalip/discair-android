@@ -76,7 +76,7 @@ fun SonicPathSheet(start: QueueItem, target: QueueItem, onDismiss: () -> Unit) {
                         OutlinedButton(onClick = { attempt++ }, Modifier.heightIn(min = Target).padding(top = 16.dp)) { Text("Try again") }
                     }
                     is Load.Ready -> if (s.value.size < 2) {
-                        Text("No sonic path between these songs yet.", style = MaterialTheme.typography.bodyLarge)
+                        Text("No sonic path between these tracks yet.", style = MaterialTheme.typography.bodyLarge)
                     } else LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(s.value) { index, step ->
                             Row(verticalAlignment = Alignment.CenterVertically) {

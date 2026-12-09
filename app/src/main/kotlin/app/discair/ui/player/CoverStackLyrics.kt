@@ -58,7 +58,7 @@ fun CoverStackLyricsPanel(state: LyricsUiState, currentLine: Int, songId: String
     Column(modifier.fillMaxWidth()) {
         when (state) {
             LyricsUiState.Idle, is LyricsUiState.Loading -> Message("Loading lyrics…", quiet, progress = true)
-            is LyricsUiState.None -> Message("No lyrics for this song.", quiet)
+            is LyricsUiState.None -> Message("No lyrics for this track.", quiet)
             is LyricsUiState.Unsupported -> Message("Your Navidrome doesn't provide lyrics.", quiet)
             is LyricsUiState.Failed -> {
                 Message(lyricsFailureText(state.problem), quiet)

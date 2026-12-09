@@ -372,7 +372,7 @@ internal fun LibraryPlaylistsContent(
                     )
                     if (queueIds.isNotEmpty()) {
                         Text(
-                            "You can create an empty playlist or save the ${plural(queueIds.size, "song", "songs")} currently in your queue.",
+                            "You can create an empty playlist or save the ${plural(queueIds.size, "track", "tracks")} currently in your queue.",
                             style = MaterialTheme.typography.bodySmall,
                             color = style.mutedText,
                         )
@@ -432,9 +432,9 @@ internal fun LibraryPlaylistsContent(
             text = {
                 Text(
                     if (target.source == PlaylistSource.RadioMix)
-                        "This removes the saved radio mix. The songs in your library will not be deleted."
+                        "This removes the saved radio mix. The tracks in your library will not be deleted."
                     else
-                        "This removes the playlist from Navidrome. The songs in your library will not be deleted.",
+                        "This removes the playlist from Navidrome. The tracks in your library will not be deleted.",
                 )
             },
             confirmButton = {
@@ -705,7 +705,7 @@ private fun PlaylistMosaicArt(
 }
 
 private fun playlistMetaLine(item: LibraryPlaylistItem): String {
-    val songs = plural(item.trackCount, "song", "songs")
+    val songs = plural(item.trackCount, "track", "tracks")
     val dur = formatPlaylistDuration(item.durationSec)
     return when {
         item.missingCount != null && item.missingCount > 0 -> "$songs · ${item.missingCount} missing"

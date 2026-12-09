@@ -91,7 +91,7 @@ fun QueuePanel(state: PlayerUiState, controller: PlayerController, modifier: Mod
     pathTo?.let { target -> state.current?.let { SonicPathSheet(it, target) { pathTo = null } } }
     Column(modifier.fillMaxWidth()) {
         Text(
-            "Queue · ${items.size} ${if (items.size == 1) "song" else "songs"}",
+            "Queue · ${items.size} ${if (items.size == 1) "track" else "tracks"}",
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(vertical = 8.dp).semantics { heading() },
         )
@@ -103,7 +103,7 @@ fun QueuePanel(state: PlayerUiState, controller: PlayerController, modifier: Mod
             OutlinedButton(
                 onClick = { play.soundsLike(playing.songId, queuedIds) },
                 Modifier.heightIn(min = Target).padding(bottom = 8.dp),
-            ) { Text("Add songs that sound like this") }
+            ) { Text("Add tracks that sound like this") }
         }
         // The playing album's Track images (docs/archive/completed/artwork.md, idea 6): a card each, shown only when the album has some.
         TrackImageCards(trackImages(rememberAlbumArtIndex(playing)), Modifier.padding(bottom = 8.dp))
@@ -121,7 +121,7 @@ fun QueuePanel(state: PlayerUiState, controller: PlayerController, modifier: Mod
                 var menu by remember { mutableStateOf(false) }
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .clickable(onClickLabel = "Play this song", role = Role.Button) { if (!unavailable) controller.skipTo(index) },
+                        .clickable(onClickLabel = "Play this track", role = Role.Button) { if (!unavailable) controller.skipTo(index) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // The song's place in the queue.
@@ -150,8 +150,8 @@ fun QueuePanel(state: PlayerUiState, controller: PlayerController, modifier: Mod
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Move up") }, enabled = index > 0, onClick = { menu = false; controller.move(index, index - 1) })
                             DropdownMenuItem(text = { Text("Move down") }, enabled = index < items.lastIndex, onClick = { menu = false; controller.move(index, index + 1) })
-                            if (sonic) DropdownMenuItem(text = { Text("Add songs that sound like this") }, onClick = { menu = false; play.soundsLike(item.songId, queuedIds) })
-                            if (sonic && state.current != null && !current) DropdownMenuItem(text = { Text("Sonic path from playing song to this one") }, onClick = { menu = false; pathTo = item })
+                            if (sonic) DropdownMenuItem(text = { Text("Add tracks that sound like this") }, onClick = { menu = false; play.soundsLike(item.songId, queuedIds) })
+                            if (sonic && state.current != null && !current) DropdownMenuItem(text = { Text("Sonic path from playing track to this one") }, onClick = { menu = false; pathTo = item })
                             DropdownMenuItem(text = { Text("Remove from queue") }, onClick = { menu = false; controller.remove(index) })
                         }
                     }

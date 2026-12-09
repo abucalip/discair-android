@@ -470,7 +470,7 @@ internal fun Summary(songs: Int, seconds: Int, inLibrary: Int) {
         minutes > 0 -> plural(minutes, "minute")
         else -> null
     }
-    val parts = listOfNotNull(plural(songs, "song"), length).joinToString(", ")
+    val parts = listOfNotNull(plural(songs, "track"), length).joinToString(", ")
     Text(
         parts + if (inLibrary > 0) " · $inLibrary in your library" else "",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

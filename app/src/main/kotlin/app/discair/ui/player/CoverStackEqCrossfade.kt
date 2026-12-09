@@ -129,7 +129,7 @@ internal fun CoverStackEqualizer(editor: EqEditor, settings: EqSettings, status:
     Page(onBack, "Equalizer") {
         CsGroup {
             CsSwitchRow(
-                "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Songs play as they are. Turn it on to use the controls below.",
+                "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Tracks play as they are. Turn it on to use the controls below.",
                 on, onChange = editor::setEnabled,
             )
         }
@@ -162,7 +162,7 @@ internal fun CoverStackEqualizer(editor: EqEditor, settings: EqSettings, status:
         CsGroup(Modifier.padding(top = 8.dp)) {
             CsSwitchRow(
                 "Automatic",
-                if (auto) "On. The volume is lowered by ${formatDb(-settings.config.effectivePreGainDb()).removePrefix("+")} when you boost a band, so loud songs do not distort."
+                if (auto) "On. The volume is lowered by ${formatDb(-settings.config.effectivePreGainDb()).removePrefix("+")} when you boost a band, so loud tracks do not distort."
                 else "Off. You set the volume change yourself. A strong boost can distort.",
                 auto, on, editor::setPreGainAuto,
             )
@@ -246,7 +246,7 @@ internal fun CoverStackCrossfade(settings: app.discair.player.PlayerSettings, xf
         CrossfadeText.qualityLine(rate)?.let {
             Text(it, color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
         }
-        Text("A change applies at the next song change, never to the song that is playing.", color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+        Text("A change applies at the next track change, never to the track that is playing.", color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
     }
 }
 

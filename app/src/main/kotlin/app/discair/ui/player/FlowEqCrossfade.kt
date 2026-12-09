@@ -88,7 +88,7 @@ internal fun FlowEqualizer(editor: EqEditor, settings: EqSettings, status: EqRun
         FlowSettingsHead("Equalizer", onBack)
         FlowGroup {
             FlowSwitchRow(
-                "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Songs play as they are. Turn it on to use the controls below.",
+                "Equalizer", if (on) "On. The curve below shapes everything you play here." else "Off. Tracks play as they are. Turn it on to use the controls below.",
                 on, onChange = editor::setEnabled,
             )
         }
@@ -125,7 +125,7 @@ internal fun FlowEqualizer(editor: EqEditor, settings: EqSettings, status: EqRun
             // The mockup's Headroom card: the name over its state in words; the switch is how it is changed.
             FlowSwitchRow(
                 "Headroom",
-                if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud songs do not distort."
+                if (auto) "Automatic · ${formatDb(settings.config.effectivePreGainDb())}. The volume is lowered when you boost a band, so loud tracks do not distort."
                 else "Manual. You set the volume change yourself. A strong boost can distort.",
                 auto, on, editor::setPreGainAuto,
             )
@@ -212,7 +212,7 @@ internal fun FlowCrossfade(settings: app.discair.player.PlayerSettings, xf: Cros
         CrossfadeText.qualityLine(rate)?.let {
             Text(it, color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = SideGutter, end = SideGutter, top = 12.dp))
         }
-        Text("A change applies at the next song change, never to the song that is playing.", color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = SideGutter, end = SideGutter, top = 8.dp))
+        Text("A change applies at the next track change, never to the track that is playing.", color = p.textMuted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = SideGutter, end = SideGutter, top = 8.dp))
     }
 }
 

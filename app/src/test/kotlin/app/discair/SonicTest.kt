@@ -52,7 +52,7 @@ class SonicTest {
 
     @Test fun eachStatusHasItsOwnWords() {
         fun words(code: Int) = sonicFailure(ConnectionException(ConnectionFailure.Server(code, "raw"))).message
-        assertEquals("The server doesn't know this song.", words(404))
+        assertEquals("The server doesn't know this track.", words(404))
         assertEquals("Sound matching isn't available right now. Try again later.", words(502))
         assertEquals("Sounds-like needs the server. It is not saved on this phone.", sonicFailure(CacheMiss()).message)
     }

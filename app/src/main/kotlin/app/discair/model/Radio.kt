@@ -136,9 +136,9 @@ fun parseRadioFavourite(body: String): Boolean? = parseObject(body)?.flag("favou
 
 /** The words for a live strip (contract section 6). Every state has text, never colour alone. */
 fun radioNowText(now: RadioNow, proxied: Boolean): String = when (now.state) {
-    RadioNowState.Ok -> now.songLine ?: "Song title not available yet."
-    RadioNowState.Unparsed -> (now.rawTitle ?: "On air") + " (could not be matched to an artist and song)"
-    RadioNowState.NoMetadata -> "This station sends no song titles."
+    RadioNowState.Ok -> now.songLine ?: "Track title not available yet."
+    RadioNowState.Unparsed -> (now.rawTitle ?: "On air") + " (could not be matched to an artist and track)"
+    RadioNowState.NoMetadata -> "This station sends no track titles."
     RadioNowState.NotProxied -> "Live titles need the relay switched on for this station."
     RadioNowState.Unavailable -> "Station unreachable."
     RadioNowState.Idle -> if (proxied) "Tune in to see what is on." else "Live titles need the relay switched on for this station."
@@ -190,9 +190,9 @@ fun parseRadioGet(body: String): RadioGetResult {
     val status = o.text("status")
     val ok = (o.flag("ok") ?: false) && status != "no_matches"
     val message = o.text("message")?.takeIf { it.isNotBlank() } ?: when {
-        status == "no_matches" -> "No source had this song."
+        status == "no_matches" -> "No source had this track."
         ok -> "Requested. Follow it under Downloads."
-        else -> "The song could not be requested."
+        else -> "The track could not be requested."
     }
     return RadioGetResult(ok, message)
 }

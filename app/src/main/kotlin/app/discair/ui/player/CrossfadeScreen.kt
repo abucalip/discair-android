@@ -133,7 +133,7 @@ fun CrossfadeScreen(container: AppContainer, onBack: (() -> Unit)?) {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
         Text(
-            "A change applies at the next song change, never to the song that is playing.",
+            "A change applies at the next track change, never to the track that is playing.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.size(24.dp))

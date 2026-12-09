@@ -77,7 +77,7 @@ internal fun CoverStackSearch(
         CoverStackTitle("Search", Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp), maxLines = 1)
         OutlinedTextField(
             value = text, onValueChange = { onText(it.take(200)) }, singleLine = true,
-            placeholder = { Text("Artists, albums, songs, genres", color = p.textMuted) },
+            placeholder = { Text("Artists, albums, tracks, genres", color = p.textMuted) },
             leadingIcon = { Icon(ArtIcons.Search, contentDescription = null, tint = p.text) },
             trailingIcon = {
                 if (text.isNotEmpty()) IconButton(onClick = { onText("") }, Modifier.size(Target)) {

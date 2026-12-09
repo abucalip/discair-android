@@ -347,7 +347,7 @@ class PlayerController(
     }
 
     private fun apply(queue: QueueState, capped: Boolean) {
-        _state.update { it.copy(queue = queue, status = if (capped) "Queue is full at $MAX_QUEUE songs." else it.status) }
+        _state.update { it.copy(queue = queue, status = if (capped) "Queue is full at $MAX_QUEUE tracks." else it.status) }
         persist()
         syncRemote()
     }
@@ -360,7 +360,7 @@ class PlayerController(
     }
 
     private fun notifyCap(capped: Boolean) {
-        if (capped) _state.update { it.copy(status = "Queue is full at $MAX_QUEUE songs.") }
+        if (capped) _state.update { it.copy(status = "Queue is full at $MAX_QUEUE tracks.") }
     }
 
     private fun persist() {

@@ -102,7 +102,7 @@ class IndexListsRulesTest {
     @Test fun searchMetaLines() {
         assertEquals("Album · 2020", IndexListsRules.searchMeta(SearchResult(type = "album", owned = true, artist = "Khruangbin", year = 2020)))
         assertEquals("Album · Khruangbin · 2024", IndexListsRules.searchMeta(SearchResult(type = "album", owned = false, artist = "Khruangbin", year = 2024)))
-        assertEquals("Song · Mordechai · 3:51", IndexListsRules.searchMeta(SearchResult(type = "song", album = "Mordechai", duration = 231)))
+        assertEquals("Track · Mordechai · 3:51", IndexListsRules.searchMeta(SearchResult(type = "song", album = "Mordechai", duration = 231)))
         assertEquals("3 albums", IndexListsRules.searchMeta(SearchResult(type = "artist", albumCount = 3)))
         assertEquals("Genre", IndexListsRules.searchMeta(SearchResult(type = "genre")))
         assertNull(IndexListsRules.duration(0))

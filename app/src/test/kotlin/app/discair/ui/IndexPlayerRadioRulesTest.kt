@@ -76,8 +76,8 @@ class IndexPlayerRadioRulesTest {
     }
 
     @Test fun theDownloadBarHintsTheWaitAndTheOutcome() {
-        assertEquals("Download this song" to "ready in ~30 s", IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Waiting))
-        assertEquals("Download this song" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Ready))
+        assertEquals("Download this track" to "ready in ~30 s", IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Waiting))
+        assertEquals("Download this track" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Ready))
         assertEquals("In your library" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Owned))
         assertEquals("Try again" to null, IndexRadioRules.downloadBar(app.discair.model.RadioDownload.Failed))
     }

@@ -213,7 +213,7 @@ private fun Sleeve(d: CoverStackAlbumData) {
 private fun MetaLine(d: CoverStackAlbumData, open: Opener) {
     val p = LocalPalette.current
     val small = MaterialTheme.typography.bodySmall
-    val songs = if (d.tracks.isNotEmpty()) "${d.tracks.size} ${if (d.tracks.size == 1) "song" else "songs"}" else null
+    val songs = if (d.tracks.isNotEmpty()) "${d.tracks.size} ${if (d.tracks.size == 1) "track" else "tracks"}" else null
     val before = listOfNotNull(d.year?.toString()).joinToString(" · ")
     val after = listOfNotNull(songs, d.info?.quality?.takeIf { it.isNotBlank() }).joinToString(" · ")
     Row(verticalAlignment = Alignment.CenterVertically) {

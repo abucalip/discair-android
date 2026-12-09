@@ -52,8 +52,8 @@ internal fun scrobblingText(s: RadioScrobbling?, failed: String?): String = when
     failed != null -> failed
     s == null -> "Checking the server."
     !s.configured && !s.enabled -> "Off. ListenBrainz is not set up on the server, so this cannot be switched on yet."
-    s.enabled -> "On. The server sends each radio song to ListenBrainz once you have heard it for 30 seconds."
-    else -> "Off. Radio songs are not sent to ListenBrainz."
+    s.enabled -> "On. The server sends each radio track to ListenBrainz once you have heard it for 30 seconds."
+    else -> "Off. Radio tracks are not sent to ListenBrainz."
 }
 
 /** Reads at most [RADIO_LOGO_MAX_BYTES] + 1 bytes, so an oversized picture is refused without loading all of it. Null when unreadable. */
@@ -136,7 +136,7 @@ fun RadioSettings(divider: Boolean = true) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                Text("Scrobble radio songs", style = MaterialTheme.typography.titleMedium)
+                Text("Scrobble radio tracks", style = MaterialTheme.typography.titleMedium)
                 Text(scrobblingText(current, scrobblingProblem), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall, color = if (scrobblingProblem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (current != null) DiscairSwitch(checked = current.enabled, enabled = current.configured || current.enabled)

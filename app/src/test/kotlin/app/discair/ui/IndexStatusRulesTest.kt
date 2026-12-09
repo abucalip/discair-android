@@ -98,7 +98,7 @@ class IndexStatusRulesTest {
 
     @Test fun theProgressLineNamesTheSpeedAndTheSongs() {
         assertEquals(
-            "2.1 MB/s · 4 of 7 songs",
+            "2.1 MB/s · 4 of 7 tracks",
             IndexDownloadsRules.progress(job("downloading", mapOf("speed_bytes_per_second" to 2.1 * 1024 * 1024, "total_tracks" to 7.0, "remaining_tracks" to 3.0))),
         )
         assertNull(IndexDownloadsRules.progress(job("downloading", mapOf("percent" to 10.0))))

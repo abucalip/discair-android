@@ -464,7 +464,7 @@ private fun TrackRow(track: InboxTrack, action: InboxAction?, job: AcquisitionJo
                 }
             } else if (downloadsEnabled) {
                 val getState = inboxSongButtonState(status, message, action == InboxAction.Pending, canDownload, retry)
-                if (getState != null) GetButton("song", track.displayTitle, getState, onDownload)
+                if (getState != null) GetButton("track", track.displayTitle, getState, onDownload)
             }
         }
         if (track.matchState != "owned" && message != null) {

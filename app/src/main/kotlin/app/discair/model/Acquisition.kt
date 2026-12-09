@@ -142,7 +142,7 @@ data class AcquisitionJob(
     val isSong get() = text("kind") == "track"
 
     /** A song's row is named after the song and shows the album it belongs to. */
-    val title get() = if (isSong) text("track_title") ?: album.ifBlank { "Unknown song" } else album.ifBlank { "Unknown album" }
+    val title get() = if (isSong) text("track_title") ?: album.ifBlank { "Unknown track" } else album.ifBlank { "Unknown album" }
     val albumName get() = (if (isSong) text("album_name") else album) ?: "Unknown album"
     val artistName get() = artist.ifBlank { "Unknown artist" }
     val trackNumber get() = number("track_number")?.toInt()?.takeIf { it > 0 }
