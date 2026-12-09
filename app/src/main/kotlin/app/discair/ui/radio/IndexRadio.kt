@@ -3,6 +3,7 @@ package app.discair.ui.radio
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
@@ -40,9 +41,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -113,6 +116,14 @@ object IndexRadioRules {
 
     /** The live page's plate initials size (Inter Tight 120); the plate itself is square. */
     const val PLATE_INITIALS_SP = 120
+
+    fun adjacentStation(stations: List<RadioStation>, stationId: String?, next: Boolean): RadioStation? {
+        if (stations.size < 2) return null
+        val current = stations.indexOfFirst { it.id == stationId }
+        if (current == -1) return null
+        val step = if (next) 1 else -1
+        return stations[Math.floorMod(current + step, stations.size)]
+    }
 
     /** "01": a row's number. */
     fun number(index: Int): String = "%02d".format(index + 1)
@@ -338,19 +349,52 @@ internal fun IndexRadioNow(
     onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
+    val repo = LocalRepository.current
+    val stationLoad = rememberLoad("radio_stations") { repo.radioStations() }
+    val stations = (stationLoad.state as? Load.Ready)?.value.orEmpty()
+    val previous = IndexRadioRules.adjacentStation(stations, live.stationId, next = false)
+    val next = IndexRadioRules.adjacentStation(stations, live.stationId, next = true)
     val (headline, under) = CoverStackRadioRules.headline(item.title, live.now, item.artist)
     Column(Modifier.fillMaxSize().background(p.surface).navigationBarsPadding()) {
         IndexPlayerBar("Live radio", "Close now playing", onDismiss, listOf("Heard on radio" to onOpenHeard))
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             // Cover first: a square plate filled edge to edge by the song's cover (or the logo), with the station logo badge once a song cover shows.
             Box(
-                Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp).fillMaxWidth().widthIn(max = 480.dp).aspectRatio(1f).background(p.raised),
+                Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp).fillMaxWidth().widthIn(max = 480.dp).aspectRatio(1f).background(p.raised)
+                    .then(
+                        if (previous != null && next != null) Modifier.pointerInput(previous, next, radio) {
+                            var travel = 0f
+                            val threshold = 32.dp.toPx()
+                            detectHorizontalDragGestures(
+                                onDragStart = { travel = 0f },
+                                onHorizontalDrag = { _, delta -> travel += delta },
+                                onDragEnd = {
+                                    when {
+                                        travel <= -threshold -> radio.play(next)
+                                        travel >= threshold -> radio.play(previous)
+                                    }
+                                },
+                            )
+                        } else Modifier,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(GalleryHomeRules.initials(item.title), color = p.text, style = IndexType.display().copy(fontSize = IndexRadioRules.PLATE_INITIALS_SP.sp, lineHeight = IndexRadioRules.PLATE_INITIALS_SP.sp), maxLines = 1)
                 if (artwork != null) Cover(artwork, Modifier.fillMaxSize(), rect = true)
                 IndexTag(CoverStackRadioRules.airTag(state.isPlaying), Modifier.align(Alignment.TopStart).padding(12.dp), accent = state.isPlaying)
                 RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd), badgeSize = 48.dp)
+                if (previous != null) {
+                    StationChevron(
+                        IndexIcons.Back, "Previous station: ${previous.name}", { radio.play(previous) },
+                        Modifier.align(AbsoluteAlignment.CenterLeft).padding(horizontal = 8.dp),
+                    )
+                }
+                if (next != null) {
+                    StationChevron(
+                        IndexIcons.Chevron, "Next station: ${next.name}", { radio.play(next) },
+                        Modifier.align(AbsoluteAlignment.CenterRight).padding(horizontal = 8.dp),
+                    )
+                }
             }
             Column(Modifier.fillMaxWidth().padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 16.dp)) {
                 IndexLabel(IndexRadioRules.airLine(item.title, state.isPlaying), color = p.accent)
@@ -406,6 +450,19 @@ internal fun IndexRadioNow(
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun StationChevron(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier) {
+    val p = LocalPalette.current
+    Box(
+        modifier.size(IndexRules.TOUCH_MIN.dp).clip(CircleShape).background(p.surface.copy(alpha = 0.88f))
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = p.text, modifier = Modifier.size(IndexRules.ICON.dp))
     }
 }
 
