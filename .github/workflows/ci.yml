@@ -27,7 +27,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Run focused Librarian API tests
-        run: ./gradlew testDebugUnitTest --tests 'app.discair.net.LibrarianApiTest' --tests 'app.discair.DtoFixtureTest' --tests 'app.discair.LibraryViewModelTest' --tests 'app.discair.ui.search.SearchViewModelTest' --tests 'app.discair.data.DetailTwoStageTest' --tests 'app.discair.player.PlayActionsTest' --tests 'app.discair.player.SongSourceTest' --tests 'app.discair.ui.library.LibraryPlaylistsTest' --tests 'app.discair.ui.library.PlaylistDetailAndMixTitleTest' --stacktrace
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.net.LibrarianApiTest' --tests 'app.discair.DtoFixtureTest' --tests 'app.discair.LibraryViewModelTest' --tests 'app.discair.data.DetailTwoStageTest' --tests 'app.discair.player.PlayActionsTest' --tests 'app.discair.player.SongSourceTest' --tests 'app.discair.ui.library.LibraryPlaylistsTest' --tests 'app.discair.ui.library.PlaylistDetailAndMixTitleTest' --stacktrace
+
+      - name: Run focused search tests
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.ui.search.SearchViewModelTest' --stacktrace
 
       - name: Run focused artist identity tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --tests 'app.discair.model.WorkPageTest' --stacktrace

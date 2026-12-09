@@ -12,14 +12,13 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Holds global search state across navigation and configuration changes, batches streamed SSE
@@ -30,7 +29,6 @@ class SearchViewModel(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val debounceMs: Long = 400L,
     private val batchWindowMs: Long = 60L,
-    private val clockMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) : ViewModel() {
     private val _state = MutableStateFlow(SearchState())
     val state: StateFlow<SearchState> = _state.asStateFlow()
@@ -47,7 +45,7 @@ class SearchViewModel(
     fun submitNow(raw: String) = start(raw, immediate = true)
 
     private fun start(raw: String, immediate: Boolean) {
-        val query = raw.trim().take(200)
+        val query = normalizeSearchQuery(raw)
         if (query.isEmpty()) {
             job?.cancel()
             job = null
@@ -74,82 +72,101 @@ class SearchViewModel(
 
         job?.cancel()
         activeQuery = query
+        _state.value = SearchState(query = query)
         job = viewModelScope.launch {
             if (!immediate && debounceMs > 0L) {
                 delay(debounceMs)
             }
-            val initial = SearchState(running = true)
+            val initial = SearchState(query = query, running = true)
             _state.value = initial
             val collected = ArrayList<SearchResult>()
             var current = initial
-            var lastFlushMs = clockMs()
+            var flushJob: Job? = null
             var sawOwned = false
             var sawUnowned = false
             var sawTerminal = false
-            var dirty = false
+
+            fun flush() {
+                flushJob?.cancel()
+                flushJob = null
+                current = current.copy(results = collected.toList())
+                _state.value = current
+            }
 
             try {
-                withContext(io) {
-                    val context = currentCoroutineContext()
-                    repo.search(query, scope) { event ->
-                        context.ensureActive()
-                        when (event) {
-                            is SearchEvent.Capabilities -> {
-                                if (!event.ownedIndexAvailable) {
-                                    val notice = if (event.ownedIndexState == "building") {
-                                        "Library index is building…"
-                                    } else {
-                                        "Library index is unavailable."
-                                    }
-                                    current = current.copy(indexNotice = notice)
-                                    _state.value = current
-                                }
-                            }
-                            is SearchEvent.Result -> {
-                                collected += event.result
-                                val firstInBucket = if (event.result.owned) {
-                                    !sawOwned.also { sawOwned = true }
-                                } else {
-                                    !sawUnowned.also { sawUnowned = true }
-                                }
-                                val now = clockMs()
-                                if (firstInBucket || batchWindowMs <= 0L || now - lastFlushMs >= batchWindowMs) {
-                                    lastFlushMs = now
-                                    dirty = false
-                                    current = current.copy(results = collected.toList())
-                                    _state.value = current
-                                } else {
-                                    dirty = true
-                                }
-                            }
-                            is SearchEvent.Source -> {
-                                if (event.source.state in PROBLEM_STATES && !current.sourceProblem) {
-                                    current = current.copy(sourceProblem = true)
-                                    _state.value = current
-                                }
-                            }
-                            is SearchEvent.Done -> {
-                                sawTerminal = true
-                                dirty = false
-                                current = current.copy(
-                                    results = collected.toList(),
-                                    running = false,
-                                    done = true,
-                                    partial = event.partial,
-                                )
-                                _state.value = current
-                            }
-                            is SearchEvent.Error -> {
-                                sawTerminal = true
-                                dirty = false
-                                current = current.copy(
-                                    results = collected.toList(),
-                                    running = false,
-                                    error = event.message,
-                                )
-                                _state.value = current
-                            }
+                coroutineScope {
+                    val events = Channel<SearchEvent>(Channel.UNLIMITED)
+                    val reader = launch(io) {
+                        try {
+                            repo.search(query, scope) { events.trySend(it) }
+                            events.close()
+                        } catch (error: Exception) {
+                            events.close(error)
                         }
+                    }
+                    try {
+                        for (event in events) {
+                            when (event) {
+                                is SearchEvent.Capabilities -> {
+                                    if (!event.ownedIndexAvailable) {
+                                        val notice = if (event.ownedIndexState == "building") {
+                                            "Library index is building…"
+                                        } else {
+                                            "Library index is unavailable."
+                                        }
+                                        current = current.copy(indexNotice = notice)
+                                        _state.value = current
+                                    }
+                                }
+                                is SearchEvent.Result -> {
+                                    collected += event.result
+                                    val firstInBucket = if (event.result.owned) {
+                                        !sawOwned.also { sawOwned = true }
+                                    } else {
+                                        !sawUnowned.also { sawUnowned = true }
+                                    }
+                                    if (firstInBucket || batchWindowMs <= 0L) {
+                                        flush()
+                                    } else if (flushJob == null) {
+                                        flushJob = launch {
+                                            delay(batchWindowMs)
+                                            flushJob = null
+                                            flush()
+                                        }
+                                    }
+                                }
+                                is SearchEvent.Source -> {
+                                    if (event.source.state in PROBLEM_STATES && !current.sourceProblem) {
+                                        current = current.copy(sourceProblem = true)
+                                        _state.value = current
+                                    }
+                                }
+                                is SearchEvent.Done -> {
+                                    sawTerminal = true
+                                    current = current.copy(
+                                        results = collected.toList(),
+                                        running = false,
+                                        done = true,
+                                        partial = event.partial,
+                                    )
+                                    _state.value = current
+                                }
+                                is SearchEvent.Error -> {
+                                    sawTerminal = true
+                                    current = current.copy(
+                                        results = collected.toList(),
+                                        running = false,
+                                        error = event.message,
+                                    )
+                                    _state.value = current
+                                }
+                            }
+                            if (sawTerminal) break
+                        }
+                    } finally {
+                        reader.cancel()
+                        flushJob?.cancel()
+                        events.cancel()
                     }
                 }
                 if (!sawTerminal) {
@@ -157,7 +174,7 @@ class SearchViewModel(
                         current.copy(running = false, error = "Search ended before completing.")
                     } else {
                         current.copy(
-                            results = if (dirty) collected.toList() else current.results,
+                            results = collected.toList(),
                             running = false,
                             done = true,
                             partial = true,
@@ -173,7 +190,7 @@ class SearchViewModel(
             } catch (e: Exception) {
                 val failure = (e as? ConnectionException)?.failure ?: classifyException(e, networkAvailable = true)
                 _state.value = current.copy(
-                    results = if (dirty) collected.toList() else current.results,
+                    results = collected.toList(),
                     running = false,
                     error = failure.message,
                 )
@@ -186,6 +203,8 @@ class SearchViewModel(
         private val PROBLEM_STATES = setOf("failed", "timeout", "rate_limited")
     }
 }
+
+internal fun normalizeSearchQuery(raw: String): String = raw.trim().take(200)
 
 class SearchViewModelFactory(private val repo: LibraryRepository) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
