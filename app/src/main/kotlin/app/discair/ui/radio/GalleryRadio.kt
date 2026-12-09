@@ -290,7 +290,7 @@ private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit, s
 @Composable
 internal fun GalleryRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
-    artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    artwork: String?, stationNavigation: RadioStationNavigation, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
     onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
@@ -305,7 +305,7 @@ internal fun GalleryRadioNow(
             BoxWithConstraints(Modifier.fillMaxWidth().gallerySpot(p).padding(top = 14.dp), contentAlignment = Alignment.TopCenter) {
                 val side = minOf(maxWidth - 40.dp, GalleryRadioRules.LIVE_PRINT.dp)
                 GalleryPrint(side, Modifier.width(side), player = true) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                    RadioStationArtwork(stationNavigation, radio::play, Modifier.fillMaxWidth().aspectRatio(1f)) {
                         StationLogo(null, item.title, artwork, 72f)
                         RadioArtworkBadges(live, item, onOpenArtist, onOpenAlbum, Modifier.align(Alignment.BottomEnd))
                     }

@@ -99,6 +99,7 @@ fun RadioNowPlayingSheet(
 ) {
     val live by radio.state.collectAsState()
     val item = state.current ?: return
+    val stationNavigation = rememberRadioStationNavigation(live.stationId)
     var tint by remember { mutableStateOf<Color?>(null) }
     val ground = Ink.Ink
     val palette = app.discair.ui.theme.LocalPalette.current
@@ -111,7 +112,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isGallery()) {
         app.discair.ui.player.GalleryPlayerFrame(onDismiss) { close ->
             androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(palette.ink)) {
-                GalleryRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
+                GalleryRadioNow(state, controller, radio, sleep, live, item, artwork, stationNavigation, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
             }
         }
         return
@@ -120,7 +121,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isIndex()) {
         app.discair.ui.player.IndexPlayerFrame(onDismiss) { close ->
             androidx.activity.compose.BackHandler { close() }
-            IndexRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
+            IndexRadioNow(state, controller, radio, sleep, live, item, artwork, stationNavigation, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
         }
         return
     }
@@ -128,7 +129,7 @@ fun RadioNowPlayingSheet(
     if (app.discair.ui.common.isBento()) {
         app.discair.ui.player.BentoPlayerFrame(onDismiss) { close ->
             androidx.activity.compose.BackHandler { close() }
-            BentoRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
+            BentoRadioNow(state, controller, radio, sleep, live, item, artwork, stationNavigation, radioStatusText(state, live), close, onOpenHeard, onOpenArtist, onOpenAlbum)
         }
         return
     }
@@ -145,11 +146,11 @@ fun RadioNowPlayingSheet(
             ) {
                 // Soft Brut draws its own live-radio sheet (mockup soft-brut/radio, frame 2): CoverStackRadio.kt.
                 if (app.discair.ui.common.isCoverStack()) {
-                    CoverStackRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
+                    CoverStackRadioNow(state, controller, radio, sleep, live, item, artwork, stationNavigation, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
                     return@Column
                 }
                 if (flow) {
-                    FlowRadioNow(state, controller, radio, sleep, live, item, artwork, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
+                    FlowRadioNow(state, controller, radio, sleep, live, item, artwork, stationNavigation, radioStatusText(state, live), onDismiss, onOpenHeard, onOpenArtist, onOpenAlbum)
                     return@Column
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -162,7 +163,8 @@ fun RadioNowPlayingSheet(
                 Spacer(Modifier.height(16.dp))
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     val shape = app.discair.ui.theme.themeShape(12.dp)
-                    Box(
+                    RadioStationArtwork(
+                        stationNavigation, radio::play,
                         Modifier.widthIn(max = 480.dp).fillMaxWidth().aspectRatio(1f)
                             .then(if (palette.brutal) Modifier.brutalShadow(shape) else Modifier)
                             .clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)

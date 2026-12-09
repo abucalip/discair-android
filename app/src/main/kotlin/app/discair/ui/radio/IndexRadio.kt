@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import app.discair.player.SLEEP_TIMER_MINUTES
 import app.discair.player.sleepTimerText
 import androidx.compose.foundation.combinedClickable
@@ -334,7 +333,7 @@ internal fun IndexHeard(onBack: () -> Unit, plays: Load<List<RadioPlay>>, reload
 @Composable
 internal fun IndexRadioNow(
     state: PlayerUiState, controller: PlayerController, radio: RadioPlayback, sleep: SleepTimer, live: RadioLive, item: QueueItem,
-    artwork: String?, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
+    artwork: String?, stationNavigation: RadioStationNavigation, status: String?, onDismiss: () -> Unit, onOpenHeard: () -> Unit,
     onOpenArtist: (String) -> Unit = {}, onOpenAlbum: (String, String) -> Unit = { _, _ -> },
 ) {
     val p = LocalPalette.current
@@ -343,8 +342,10 @@ internal fun IndexRadioNow(
         IndexPlayerBar("Live radio", "Close now playing", onDismiss, listOf("Heard on radio" to onOpenHeard))
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
             // Cover first: a square plate filled edge to edge by the song's cover (or the logo), with the station logo badge once a song cover shows.
-            Box(
-                Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp).fillMaxWidth().widthIn(max = 480.dp).aspectRatio(1f).background(p.raised),
+            RadioStationArtwork(
+                stationNavigation, radio::play,
+                Modifier.padding(start = IndexRules.GUTTER.dp, end = IndexRules.GUTTER.dp, top = 6.dp)
+                    .fillMaxWidth().widthIn(max = 480.dp).aspectRatio(1f).background(p.raised),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(GalleryHomeRules.initials(item.title), color = p.text, style = IndexType.display().copy(fontSize = IndexRadioRules.PLATE_INITIALS_SP.sp, lineHeight = IndexRadioRules.PLATE_INITIALS_SP.sp), maxLines = 1)
