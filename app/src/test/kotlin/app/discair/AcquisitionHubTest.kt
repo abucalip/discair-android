@@ -22,7 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Phase 4: nothing is shown as requested, retried or dismissed before the server answers. */
+/** Acquisition actions and the downloads list. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AcquisitionHubTest {
     private class FakeApi : AcquisitionApi {
@@ -129,7 +129,7 @@ class AcquisitionHubTest {
 
     @Test fun dismissRemovesTheRowOnlyAfterTheServerConfirms() = runTest {
         val api = FakeApi()
-        api.jobs = jobs(row("B", "imported"), row("C", "queued", created = 2))
+        api.jobs = jobs(row("B", "no_matches"), row("C", "queued", created = 2))
         val hub = hub(api)
         hub.refreshOnce()
         val target = hub.jobs!!.first { it.album == "B" }
@@ -141,9 +141,34 @@ class AcquisitionHubTest {
         assertNull(hub.busy(target))
     }
 
+    @Test fun dismissingAnImportedCardIsLocalAndSurvivesSnapshots() = runTest {
+        val api = FakeApi()
+        val imported = jobs(row("B", "imported")).single()
+        val other = jobs(row("C", "queued")).single()
+        api.jobs = listOf(imported, other)
+        val hub = hub(api)
+        hub.refreshOnce()
+
+        hub.dismiss(imported)
+        assertEquals(listOf(other), hub.jobs)
+        assertTrue(api.dismissed.isEmpty())
+
+        hub.refreshOnce()
+        assertEquals(listOf(other), hub.jobs)
+        api.streamSnapshots = listOf(api.jobs)
+        hub.watch()
+        assertEquals(listOf(other), hub.jobs)
+        hub.unwatch()
+
+        val updated = imported.copy(updatedAt = 2.0)
+        api.jobs = listOf(updated)
+        hub.refreshOnce()
+        assertEquals(listOf(updated), hub.jobs)
+    }
+
     @Test fun aRefusedDismissKeepsTheRowAndSaysWhy() = runTest {
         val api = FakeApi()
-        api.jobs = jobs(row("B", "imported"))
+        api.jobs = jobs(row("B", "no_matches"))
         api.dismissFails = "Another download shares this folder."
         val hub = hub(api)
         hub.refreshOnce()

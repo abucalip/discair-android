@@ -85,6 +85,9 @@ fun DownloadsScreen(open: Opener) {
     }
     val jobs = hub.jobs
     var confirm by remember { mutableStateOf<Confirm?>(null) }
+    fun dismiss(job: AcquisitionJob) {
+        if (job.isImported) hub.dismiss(job) else confirm = Confirm.One(job)
+    }
     var swapTarget by remember { mutableStateOf<Pair<AcquisitionJob, app.discair.model.TrackProgress>?>(null) }
     val ticking = jobs.orEmpty().any { it.skipSecondsLeft(System.currentTimeMillis() / 1000.0) != null }
     val now by produceState(System.currentTimeMillis() / 1000.0, ticking) {
@@ -202,7 +205,7 @@ fun DownloadsScreen(open: Opener) {
                 ) {
                     itemsIndexed(shown, key = { _, it -> it.key }) { _, job ->
                         Column(Modifier.animateItem()) {
-                            JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) })
+                            JobRow(job, hub, now, open, onDismiss = { dismiss(job) })
                             DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
                         }
                     }
@@ -215,7 +218,7 @@ fun DownloadsScreen(open: Opener) {
                 ) else LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = app.discair.ui.LocalBottomClearance.current)) {
                     itemsIndexed(shown, key = { _, it -> it.key }) { i, job ->
                         Column(Modifier.animateItem()) {
-                            JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) }, number = IndexDownloadsRules.number(i))
+                            JobRow(job, hub, now, open, onDismiss = { dismiss(job) }, number = IndexDownloadsRules.number(i))
                             DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
                         }
                     }
@@ -224,7 +227,7 @@ fun DownloadsScreen(open: Opener) {
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = app.discair.ui.LocalBottomClearance.current)) {
                 items(jobs, key = { it.key }) { job ->
                     Column(Modifier.animateItem()) {
-                        JobRow(job, hub, now, open, onDismiss = { confirm = Confirm.One(job) })
+                        JobRow(job, hub, now, open, onDismiss = { dismiss(job) })
                         DownloadTrackListSection(job, hub, onSwapTrack = { swapTarget = job to it })
                         if (!softBrut && !flow && !gallery) RowDivider()
                     }

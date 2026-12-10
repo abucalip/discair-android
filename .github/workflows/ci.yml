@@ -41,5 +41,8 @@ jobs:
       - name: Run focused radio navigation and playback tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.ui.IndexPlayerRadioRulesTest' --tests 'app.discair.player.RadioPlaybackTest' --stacktrace
 
+      - name: Run focused acquisition tests
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.AcquisitionHubTest' --stacktrace
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
