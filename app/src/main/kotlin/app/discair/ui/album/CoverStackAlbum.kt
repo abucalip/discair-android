@@ -132,7 +132,7 @@ internal fun CoverStackAlbumContent(d: CoverStackAlbumData, open: Opener, list: 
                     MetaLine(d, open)
                     if (!d.owned) Text("Not in your library", color = p.caution, style = MaterialTheme.typography.bodyMedium)
                 }
-                if (d.albumArtists.size >= 2) AlbumArtistsRow(d.albumArtists, open)
+                if (d.albumArtists.isNotEmpty()) AlbumArtistsRow(d.albumArtists, open)
                 if (albumId != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = { play.playAlbum(albumId) }, Modifier.heightIn(min = Target)) {
                         Icon(ArtIcons.Play, contentDescription = null, Modifier.size(20.dp)); Text(" Play")
@@ -257,10 +257,13 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
                 if (current) NowPlayingIndicator(playingNow!!.isPlaying)
                 else Text("${trackNumberShown(d.tracks, i)}", color = p.textMuted, style = MaterialTheme.typography.bodySmall)
             }
-            Text(
-                t.title, Modifier.weight(1f).padding(end = 8.dp), color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-            )
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    t.title, color = p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                )
+                AlbumTrackSubtitle(albumTrackSubtitle(d.artist, t, d.info?.editionIdentity), p.textMuted)
+            }
             t.durationSeconds?.let { Text("%d:%02d".format(it / 60, it % 60), color = p.textMuted, style = MaterialTheme.typography.bodySmall) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
             if (!d.route.browseOnly && !t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }

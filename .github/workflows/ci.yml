@@ -36,7 +36,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --tests 'app.discair.model.ArtistEditionIdentityTest' --tests 'app.discair.model.WorkPageTest' --stacktrace
 
       - name: Run focused album details tests
-        run: ./gradlew testDebugUnitTest --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --tests 'app.discair.ui.FlowHomeRulesTest' --stacktrace
+        run: ./gradlew testDebugUnitTest --tests 'app.discair.ui.album.VariousArtistsAlbumTest' --tests 'app.discair.model.AlbumDossierTest' --tests 'app.discair.ui.GalleryPagesRulesTest' --tests 'app.discair.ui.FlowHomeRulesTest' --stacktrace
 
       - name: Run focused radio navigation and playback tests
         run: ./gradlew testDebugUnitTest --tests 'app.discair.ui.IndexPlayerRadioRulesTest' --tests 'app.discair.player.RadioPlaybackTest' --stacktrace

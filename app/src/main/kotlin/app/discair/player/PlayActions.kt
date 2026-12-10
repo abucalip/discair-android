@@ -26,7 +26,7 @@ fun albumTracksToSongRefs(
     SongRef(
         id = id,
         title = t.title,
-        artist = artistName,
+        artist = t.artist?.ifBlank { null } ?: artistName,
         album = albumName,
         albumId = albumId,
         track = t.number,

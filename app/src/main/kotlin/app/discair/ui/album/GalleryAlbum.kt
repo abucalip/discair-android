@@ -159,6 +159,7 @@ internal fun GalleryAlbumContent(d: CoverStackAlbumData, open: Opener, list: Laz
             // Every song of an album in the library keeps its own Get; the album-level Get stays until every track is in the library (ACQ-08).
             GalleryNote(note, Modifier.padding(top = 14.dp), trailing = if (!d.route.browseOnly && d.owned) ({ GalleryGetAlbumButton(d.artist, d.title, metadata, primary = false) }) else null)
         }
+        if (d.albumArtists.isNotEmpty()) item { AlbumArtistsRow(d.albumArtists, open) }
         item { GalleryTabs(tabs, tab, { chosen = tabs[it] }, Modifier.galleryArrive(3).padding(top = if (d.owned) 24.dp else 20.dp)) }
         when (tabs[tab]) {
             "Tracks" -> {
@@ -254,10 +255,13 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
                 if (current) GalleryPlayingBars(playingNow!!.isPlaying)
                 else Text("${trackNumberShown(d.tracks, i)}", color = p.textMuted, style = GalleryType.trackNumber)
             }
-            Text(
-                t.title, Modifier.weight(1f).padding(end = 8.dp), color = if (current) p.accent else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = GalleryType.rowTitle().copy(fontWeight = if (current) FontWeight.Bold else FontWeight.Medium),
-            )
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    t.title, color = if (current) p.accent else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = GalleryType.rowTitle().copy(fontWeight = if (current) FontWeight.Bold else FontWeight.Medium),
+                )
+                AlbumTrackSubtitle(albumTrackSubtitle(d.artist, t, d.info?.editionIdentity), p.textMuted)
+            }
             t.durationSeconds?.let { Text(GalleryPagesRules.clock(it), color = p.textMuted, style = GalleryType.time, modifier = Modifier.padding(end = 4.dp)) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
             if (!d.route.browseOnly && !t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }

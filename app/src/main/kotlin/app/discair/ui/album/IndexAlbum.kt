@@ -157,6 +157,7 @@ internal fun IndexAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                 if (!d.route.browseOnly && !d.owned) SaveButton(d.artist, d.title, metadata)
             }
         }
+        if (d.albumArtists.isNotEmpty()) item { AlbumArtistsRow(d.albumArtists, open) }
         item { IndexTabs(tabs, tab, { chosen = tabs[it] }, Modifier.indexArrive(3).padding(top = 14.dp)) }
         when (tabs[tab]) {
             "Tracks" -> {
@@ -321,10 +322,13 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
                 if (current) IndexPlayingBars(playingNow!!.isPlaying)
                 else Text("%02d".format(trackNumberShown(d.tracks, i)), style = IndexType.trackNumber(), color = p.edge, maxLines = 1)
             }
-            Text(
-                t.title, Modifier.weight(1f).padding(end = 8.dp), color = if (current) p.accent else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = IndexType.rowTitle().copy(fontWeight = if (current) FontWeight.Bold else FontWeight.Medium),
-            )
+            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    t.title, color = if (current) p.accent else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = IndexType.rowTitle().copy(fontWeight = if (current) FontWeight.Bold else FontWeight.Medium),
+                )
+                AlbumTrackSubtitle(albumTrackSubtitle(d.artist, t, d.info?.editionIdentity), p.textMuted)
+            }
             t.durationSeconds?.let { IndexLabel(IndexPagesRules.clock(it), Modifier.padding(end = 4.dp)) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
             if (!d.route.browseOnly && !t.owned) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }

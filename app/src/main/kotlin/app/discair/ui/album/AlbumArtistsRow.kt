@@ -34,7 +34,7 @@ internal fun AlbumArtistsRow(
     open: Opener,
     modifier: Modifier = Modifier,
 ) {
-    if (artists.size < 2) return
+    if (artists.isEmpty()) return
     val p = LocalPalette.current
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
