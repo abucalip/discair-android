@@ -30,7 +30,7 @@ enum class RowBusy { Retrying, Skipping, Dismissing }
 /**
  * Everything the app knows about acquisitions (contract 5.3), shared by the Get buttons and the
  * Downloads screen so they never disagree. The server decides; this class only relays and records
- * what it answered. Nothing is shown as requested, retried or dismissed before the server confirms.
+ * what it answered. Requests and server-side actions are reflected after the server confirms.
  *
  * Live progress: while the Downloads screen is [watch]ed it reads the SSE stream and falls back to
  * polling the snapshot route if the stream drops. Otherwise the list is refreshed every
@@ -43,10 +43,15 @@ class AcquisitionHub(
 ) {
     private val gets = mutableStateMapOf<String, GetState>()
     private val busy = mutableStateMapOf<String, RowBusy>()
+    private val dismissedImports = mutableStateMapOf<String, Pair<Double, Double?>>()
 
     /** Newest request first; null until the first snapshot arrives. */
-    var jobs: List<AcquisitionJob>? by mutableStateOf(null)
-        private set
+    val jobs: List<AcquisitionJob>?
+        get() = records?.filterNot { job ->
+            job.isImported && dismissedImports[job.key] == (job.createdAt to job.updatedAt)
+        }
+
+    private var records: List<AcquisitionJob>? by mutableStateOf(null)
 
     /** Set when the list could not be read; cleared by the next good snapshot. */
     var listProblem: String? by mutableStateOf(null)
@@ -192,15 +197,22 @@ class AcquisitionHub(
         }
     }
 
-    /** Removes the record and its download files. The caller has already asked the owner to confirm. */
-    fun dismiss(job: AcquisitionJob, onResult: (Boolean) -> Unit = {}) = act(job, RowBusy.Dismissing, onResult) {
-        val message = repo().dismissAcquisition(job.artist, job.album)
-        // The server removed it; drop it now so the row does not linger until the next snapshot.
-        jobs = jobs?.filterNot { it.key == job.key }
-        // A Get remembered for this album may be asked again once the record is gone.
-        gets.remove(getKey(job.artist, job.albumName))
-        if (job.isSong) gets.remove(getKey(job.artist, job.albumName, job.title))
-        message
+    /** Hides imported cards locally. Other records and their files are removed after confirmation. */
+    fun dismiss(job: AcquisitionJob, onResult: (Boolean) -> Unit = {}) {
+        if (job.isImported) {
+            dismissedImports[job.key] = job.createdAt to job.updatedAt
+            onResult(true)
+            return
+        }
+        act(job, RowBusy.Dismissing, onResult) {
+            val message = repo().dismissAcquisition(job.artist, job.album)
+            // The server removed it; drop it now so the row does not linger until the next snapshot.
+            records = records?.filterNot { it.key == job.key }
+            // A Get remembered for this album may be asked again once the record is gone.
+            gets.remove(getKey(job.artist, job.albumName))
+            if (job.isSong) gets.remove(getKey(job.artist, job.albumName, job.title))
+            message
+        }
     }
 
     /** Dismisses every imported record one by one; reports how many the server refused. */
@@ -213,7 +225,7 @@ class AcquisitionHub(
                 busy[job.key] = RowBusy.Dismissing
                 try {
                     withContext(io) { repo().dismissAcquisition(job.artist, job.album) }
-                    jobs = jobs?.filterNot { it.key == job.key }
+                    records = records?.filterNot { it.key == job.key }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -255,7 +267,7 @@ class AcquisitionHub(
     suspend fun refreshOnce() {
         try {
             val fresh = withContext(io) { repo().acquisitions() }
-            jobs = orderAcquisitions(fresh)
+            records = orderAcquisitions(fresh)
             listProblem = null
         } catch (e: CancellationException) {
             throw e
@@ -310,7 +322,7 @@ class AcquisitionHub(
                         onSnapshot = { snapshot ->
                             // Throwing ends the read and closes the connection once the screen has left.
                             if (!context.isActive) throw StopStream()
-                            jobs = orderAcquisitions(snapshot)
+                            records = orderAcquisitions(snapshot)
                             listProblem = null
                             live = true
                         },
