@@ -331,6 +331,8 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
             }
         }
 
+        if (d.albumArtists.isNotEmpty()) item { AlbumArtistsRow(d.albumArtists, open) }
+
         // Tabs strip (Songs / Info / Reviews / Booklet)
         item(key = "tabs") {
             BentoTabs(
@@ -361,7 +363,10 @@ internal fun BentoAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyL
                             val current = tr.owned && playingNow?.matches(albumId, tr.title, tr.number, tr.disc ?: 1) == true
                             BentoRow(
                                 title = tr.title,
-                                subtitle = tr.durationSeconds?.let { IndexPagesRules.clock(it) },
+                                subtitle = listOfNotNull(
+                                    albumTrackSubtitle(d.artist, tr, d.info?.editionIdentity),
+                                    tr.durationSeconds?.let { IndexPagesRules.clock(it) },
+                                ).joinToString(" · "),
                                 active = current,
                                 showDivider = i < d.tracks.lastIndex,
                                 onClick = if (tr.owned && albumId != null) ({

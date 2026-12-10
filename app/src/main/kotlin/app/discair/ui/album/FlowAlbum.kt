@@ -119,7 +119,7 @@ internal fun FlowAlbumContent(d: CoverStackAlbumData, open: Opener, list: LazyLi
             }
             item { Summary(d.tracks.size, d.tracks.sumOf { it.durationSeconds ?: 0 }, d.tracks.count { it.owned }) }
         }
-        if (d.albumArtists.size >= 2) item { AlbumArtistsRow(d.albumArtists, open) }
+        if (d.albumArtists.isNotEmpty()) item { AlbumArtistsRow(d.albumArtists, open) }
         item { InfoReviewsTabs(d.artist, d.title, d.description, d.descriptionFinished, d.booklet, mbid = d.info?.releaseGroupMbid, editionIdentity = d.info?.editionIdentity, navidromeId = d.albumId ?: d.info?.id ?: d.route.id) }
         if (d.similarAlbums.isNotEmpty()) {
             item { FlowHeading("Similar albums", Modifier.padding(top = 20.dp, bottom = 10.dp)) }
@@ -209,10 +209,13 @@ private fun SongRow(d: CoverStackAlbumData, i: Int, albumId: String?) {
                 if (current) NowPlayingIndicator(playingNow!!.isPlaying)
                 else Text("${trackNumberShown(d.tracks, i)}", color = p.textMuted, style = MaterialTheme.typography.bodySmall)
             }
-            Text(
-                t.title, Modifier.weight(1f), color = if (current) p.accentText else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    t.title, color = if (current) p.accentText else p.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal),
+                )
+                AlbumTrackSubtitle(albumTrackSubtitle(d.artist, t, d.info?.editionIdentity), p.textMuted)
+            }
             t.durationSeconds?.let { Text("%d:%02d".format(it / 60, it % 60), color = p.textMuted, style = MaterialTheme.typography.bodySmall) }
             // Only a song the library lacks has a Get slot; an owned row keeps its menu of ways to play.
             if (!d.route.browseOnly && !t.owned) Box(Modifier.size(Target), contentAlignment = Alignment.Center) { GetSongButton(d.artist, d.title, t.title, t.number, d.year) }

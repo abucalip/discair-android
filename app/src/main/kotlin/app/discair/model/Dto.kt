@@ -302,6 +302,7 @@ data class Track(
     @SerialName("sampling_rate") val samplingRate: Int? = null,
     @SerialName("bit_depth") val bitDepth: Int? = null,
     @SerialName("artwork_url") val artworkUrl: String? = null,
+    val artist: String? = null,
 )
 
 @Serializable

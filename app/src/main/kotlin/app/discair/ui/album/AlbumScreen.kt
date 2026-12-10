@@ -125,6 +125,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
     val year = info?.year ?: route.year
     var showAllSimilar by remember { mutableStateOf(false) }
     val similarArtists = remember(s.similarArtists.items) { s.similarArtists.items.shuffled().take(SIMILAR_ARTISTS_SHOWN) }
+    val albumArtists = albumArtistCards(artist, s.albumArtists.items)
     val tracks = s.tracks.items
     // The Back image (and Tray, Spine) the cover flips to. Nothing is shown, and nothing flips, until the index says there is one.
     val repoForArt = LocalRepository.current
@@ -188,7 +189,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, albumArtists,
             ),
             open, list,
         )
@@ -201,7 +202,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, albumArtists,
             ),
             open, list, onTint,
         )
@@ -214,7 +215,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, albumArtists,
             ),
             open, list,
         )
@@ -227,7 +228,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, albumArtists,
             ),
             open, list,
         )
@@ -240,7 +241,7 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
             CoverStackAlbumData(
                 route, info, title, artist, year, s.genre.genre, owned, albumId, tracks, app.discair.model.coverUrlFor(info?.artworkUrl, choice), backs,
                 editions.size, canPick, { showEditions = true }, booklet, s.description.description, page.done != Done(),
-                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, s.albumArtists.items,
+                s.similarAlbums.items, similarArtists, pathsOn, { showPaths = true }, albumArtists,
             ),
             open, list,
         )
@@ -304,8 +305,8 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                 )
             }
         }
-        if (s.albumArtists.items.size >= 2) {
-            item { AlbumArtistsRow(s.albumArtists.items, open, Modifier.padding(top = 8.dp)) }
+        if (albumArtists.isNotEmpty()) {
+            item { AlbumArtistsRow(albumArtists, open, Modifier.padding(top = 8.dp)) }
         }
         item {
             InfoReviewsTabs(
@@ -336,21 +337,13 @@ private fun AlbumContent(route: AlbumRoute, page: AlbumPage, open: Opener, list:
                         Row(Modifier.weight(1f).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             val playingNow = app.discair.ui.player.LocalPlayingNow.current
                             val isCurrent = t.owned && playingNow?.matches(albumId, t.title, t.number, t.disc ?: 1) == true
-                            val workSubtitle = app.discair.model.ArtistEditionHelpers.trackSubtitle(t.id, info?.editionIdentity)
+                            val subtitle = albumTrackSubtitle(artist, t, info?.editionIdentity, showWork = true)
                             Column(Modifier.weight(1f, fill = false)) {
                                 Text(
                                     t.title, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
-                                if (workSubtitle != null) {
-                                    Text(
-                                        workSubtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
+                                AlbumTrackSubtitle(subtitle, MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (isCurrent) app.discair.ui.player.NowPlayingIndicator(playingNow!!.isPlaying, Modifier.padding(start = 8.dp))
                         }
